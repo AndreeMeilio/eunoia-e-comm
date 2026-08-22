@@ -1,10 +1,20 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.services.contracts;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountRegisterRequest;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.RoleWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountEssentialAuthResponse;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRoleWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
 
 public interface AccountServiceContract {
-    AccountBasicResponse registerAccount(AccountRegisterRequest request);
+    AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request);
     Account checkAndGetAccount(String accountId);
+
+    AccountRoleWritingResponse accountAddRole(RoleWritingRequest request, String accountId);
+    Account accountAddRole(Account account, RoleNameEnum role);
+
+    AccountRoleWritingResponse accountRemoveRole(RoleWritingRequest request, String accountId);
+    Account accountRemoveRole(Account account, RoleNameEnum role);
 }

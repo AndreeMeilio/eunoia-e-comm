@@ -10,6 +10,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -74,17 +75,17 @@ public class Account {
             joinColumns = @JoinColumn(name = "account_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
-    private Set<Role> accountRoles;
+    private Set<Role> accountRoles = new HashSet<>();
 
     @OneToMany(mappedBy = "seller", orphanRemoval = true)
-    private Set<Product> products;
+    private Set<Product> products = new HashSet<>();
 
     @OneToMany(mappedBy = "account", orphanRemoval = true)
-    private Set<ReviewProduct> reviewProducts;
+    private Set<ReviewProduct> reviewProducts = new HashSet<>();
 
     @OneToMany(mappedBy = "account")
-    private Set<Order> orders;
+    private Set<Order> orders = new HashSet<>();
 
     @OneToMany(mappedBy = "account", orphanRemoval = true)
-    private Set<Address> addresses;
+    private Set<Address> addresses = new HashSet<>();
 }

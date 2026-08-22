@@ -1,7 +1,9 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.controllers;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.RoleWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRoleWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
@@ -23,6 +25,8 @@ public class RoleController {
 
     @Autowired
     private RoleServiceContract roleServiceContract;
+    @Autowired
+    private AccountServiceContract accountServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<RoleBasicResponse>>> getAllRoles(
@@ -87,6 +91,28 @@ public class RoleController {
                 RestApiStatusEnum.success,
                 "The role update has been successfully",
                 roleServiceContract.deleteRole(roleId)
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PostMapping("/add/{accountId}")
+    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> addAccountRole(@Valid @RequestBody RoleWritingRequest request, @PathVariable(name = "accountId") String accountId){
+        final GenericRestApiResponse<AccountRoleWritingResponse> response = new GenericRestApiResponse<>(
+                RestApiStatusEnum.success,
+                "The role update has been successfully",
+                accountServiceContract.accountAddRole(request, accountId)
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @DeleteMapping("/remove/{accountId}")
+    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> removeAccountRole(@Valid @RequestBody RoleWritingRequest request, @PathVariable(name = "accountId") String accountId){
+        final GenericRestApiResponse<AccountRoleWritingResponse> response = new GenericRestApiResponse<>(
+                RestApiStatusEnum.success,
+                "The role update has been successfully",
+                accountServiceContract.accountRemoveRole(request, accountId)
         );
 
         return new ResponseEntity<>(response, HttpStatus.OK);

@@ -36,4 +36,13 @@ public class AppExceptionHandlerConfig {
                 exception.getMessage()
         ), HttpStatus.NOT_FOUND);
     }
+
+    @ExceptionHandler(ResourceUniqueException.class)
+    public ResponseEntity<GenericRestApiResponse<String>> resourceUniqueException(ResourceUniqueException exception){
+        return new ResponseEntity<>(new GenericRestApiResponse<>(
+                RestApiStatusEnum.fail,
+                "The api request has failed",
+                exception.getMessage()
+        ), HttpStatus.NOT_FOUND);
+    }
 }
