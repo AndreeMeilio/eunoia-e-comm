@@ -2,7 +2,7 @@ package com.andreemeilioc.eunoia_e_comm.accounts.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.mappers.AccountProfileMapper;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountProfileWritingRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileBasicReadingResponse;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.AccountProfile;
@@ -39,7 +39,7 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
     }
 
     @Override
-    public AccountProfileBasicReadingResponse getDetailAccountProfile(String accountId) {
+    public AccountProfileBasicResponse getDetailAccountProfile(String accountId) {
         final Account account = accountRepository.findById(accountId).orElseThrow(() -> new ResourceNotFoundException("Account with id " + accountId + " has not found"));
 
         checkAndGetAccountProfileExistence(account);
@@ -76,7 +76,8 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
         return true;
     }
 
-    AccountProfile checkAndGetAccountProfileExistence(Account account){
+    @Override
+    public AccountProfile checkAndGetAccountProfileExistence(Account account){
         if (account.getAccountProfile() == null) throw new ResourceNotFoundException("Account with id " + account.getId() + " doesn't have account profile data");
 
         return account.getAccountProfile();

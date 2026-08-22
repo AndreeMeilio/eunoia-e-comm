@@ -10,6 +10,7 @@ public class AccountBasicResponse {
     @EqualsAndHashCode.Include
     private String id;
     private String username;
+    private String email;
     private Boolean isDisabled;
     private Boolean isBlacklisted;
 }

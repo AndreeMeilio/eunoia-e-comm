@@ -69,9 +69,10 @@ public class AccountProfile {
         this.phoneNumber = phoneNumber;
     }
 
+    public AccountProfile(String email) {
+        this.email = email;
+    }
+
     @OneToOne(mappedBy = "accountProfile")
     private Account account;
-
-    @OneToMany(mappedBy = "accountProfile", orphanRemoval = true)
-    private Set<Address> addresses;
 }

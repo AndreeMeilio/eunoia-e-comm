@@ -53,11 +53,12 @@ public class Account {
     )
     private LocalDateTime updatedAt;
 
-    public Account(String username, String password) {
+    public Account(String username, String password, AccountProfile accountProfile) {
         this.username = username;
         this.password = password;
         this.isBlacklisted = false;
         this.isDisabled = false;
+        this.accountProfile = accountProfile;
     }
 
     @OneToOne(fetch = FetchType.LAZY)
@@ -83,4 +84,7 @@ public class Account {
 
     @OneToMany(mappedBy = "account")
     private Set<Order> orders;
+
+    @OneToMany(mappedBy = "account", orphanRemoval = true)
+    private Set<Address> addresses;
 }

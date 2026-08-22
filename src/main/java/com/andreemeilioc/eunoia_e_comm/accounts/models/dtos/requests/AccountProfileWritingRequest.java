@@ -16,12 +16,12 @@ public class AccountProfileWritingRequest {
     @NotEmpty
     @Email
     private String email;
-    @Size(max = 25, message = "For firstName, maximum character is up to 25")
+    @Size(max = 25, message = "maximum character is up to 25")
     private String firstName;
-    @Size(max = 25, message = "For lastName, maximum character is up to 25")
+    @Size(max = 25, message = "maximum character is up to 25")
     private String lastName;
-    @Size(max = 25, message = "For alias, maximum character is up to 25")
+    @Size(max = 25, message = "maximum character is up to 25")
     private String alias;
-    @Size(max = 13, message = "For firstName, maximum character is up to 13")
+    @Size(max = 13, message = "maximum character is up to 13")
     private String phoneNumber;
 }

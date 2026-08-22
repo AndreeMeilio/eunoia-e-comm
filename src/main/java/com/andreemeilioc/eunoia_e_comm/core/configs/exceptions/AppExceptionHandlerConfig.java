@@ -4,11 +4,30 @@ import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.Arrays;
+import java.util.List;
+
 @RestControllerAdvice
 public class AppExceptionHandlerConfig {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<GenericRestApiResponse<List<String>>> methodArgumentNotValidExceptionHandler(MethodArgumentNotValidException exception){
+        return new ResponseEntity<>(new GenericRestApiResponse<>(
+                RestApiStatusEnum.fail,
+                "The api request has failed",
+                exception.getAllErrors().stream().map(objectError -> {
+                    FieldError error = (FieldError) objectError;
+
+                    return error.getField() + " " + error.getDefaultMessage();
+                }).toList()
+        ), HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<GenericRestApiResponse<String>> resourceNotFoundExceptionHandler(ResourceNotFoundException exception){
         return new ResponseEntity<>(new GenericRestApiResponse<>(

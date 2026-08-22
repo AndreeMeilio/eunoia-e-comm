@@ -92,6 +92,6 @@ public class Address {
     }
 
     @ManyToOne
-    @JoinColumn(name = "account_profile_id")
-    private AccountProfile accountProfile;
+    @JoinColumn(name = "account_id")
+    private Account account;
 }
