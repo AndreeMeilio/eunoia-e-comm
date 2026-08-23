@@ -6,6 +6,7 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -46,7 +47,8 @@ public class AppSecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http){
         http
                 .securityMatcher(
-                        "/api/accounts/**"
+                        "/api/accounts/**",
+                        "/api/discounts/**"
                 )
                 .authorizeHttpRequests(requests ->
                         requests
@@ -54,6 +56,24 @@ public class AppSecurityConfig {
                                 .requestMatchers("/api/accounts/role/add/**", "/api/accounts/role/remove/**").authenticated()
                                 .requestMatchers("/api/accounts/role/**").hasAnyRole(RoleNameEnum.ROLE_ADMIN.name().substring(5))
                                 .requestMatchers("/api/accounts/address/**").authenticated()
+
+                                .requestMatchers(HttpMethod.POST, "/api/discounts/**")
+                                .hasAnyRole(
+                                        RoleNameEnum.ROLE_ADMIN.name().substring(5),
+                                        RoleNameEnum.ROLE_SELLER.name().substring(5)
+                                )
+                                .requestMatchers(HttpMethod.PUT, "/api/discounts/**")
+                                .hasAnyRole(
+                                        RoleNameEnum.ROLE_ADMIN.name().substring(5),
+                                        RoleNameEnum.ROLE_SELLER.name().substring(5)
+                                )
+                                .requestMatchers(HttpMethod.DELETE, "/api/discounts/**")
+                                .hasAnyRole(
+                                        RoleNameEnum.ROLE_ADMIN.name().substring(5),
+                                        RoleNameEnum.ROLE_SELLER.name().substring(5)
+                                )
+                                
+                                .requestMatchers(HttpMethod.GET, "/api/discounts/**").permitAll()
                                 .anyRequest().permitAll()
                 )
                 .httpBasic(HttpBasicConfigurer::disable)
