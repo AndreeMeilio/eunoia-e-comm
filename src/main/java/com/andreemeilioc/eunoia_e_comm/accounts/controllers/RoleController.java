@@ -5,6 +5,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRol
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
@@ -96,23 +97,23 @@ public class RoleController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @PostMapping("/add/{accountId}")
-    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> addAccountRole(@Valid @RequestBody RoleWritingRequest request, @PathVariable(name = "accountId") String accountId){
+    @PostMapping("/add")
+    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> addAccountRole(@Valid @RequestBody RoleWritingRequest request) throws JwtTokenException {
         final GenericRestApiResponse<AccountRoleWritingResponse> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
                 "The role update has been successfully",
-                accountServiceContract.accountAddRole(request, accountId)
+                accountServiceContract.accountAddRole(request)
         );
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    @DeleteMapping("/remove/{accountId}")
-    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> removeAccountRole(@Valid @RequestBody RoleWritingRequest request, @PathVariable(name = "accountId") String accountId){
+    @DeleteMapping("/remove")
+    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> removeAccountRole(@Valid @RequestBody RoleWritingRequest request) throws JwtTokenException{
         final GenericRestApiResponse<AccountRoleWritingResponse> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
                 "The role update has been successfully",
-                accountServiceContract.accountRemoveRole(request, accountId)
+                accountServiceContract.accountRemoveRole(request)
         );
 
         return new ResponseEntity<>(response, HttpStatus.OK);

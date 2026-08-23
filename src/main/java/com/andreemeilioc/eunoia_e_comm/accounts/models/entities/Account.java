@@ -8,8 +8,11 @@ import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -19,7 +22,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class Account {
+public class Account implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @EqualsAndHashCode.Include
@@ -62,6 +65,11 @@ public class Account {
         this.accountProfile = accountProfile;
     }
 
+    public Account(String username, Set<Role> accountRoles) {
+        this.username = username;
+        this.accountRoles = accountRoles;
+    }
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(
             name = "account_profile_id",
@@ -88,4 +96,19 @@ public class Account {
 
     @OneToMany(mappedBy = "account", orphanRemoval = true)
     private Set<Address> addresses = new HashSet<>();
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return accountRoles;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return !isBlacklisted;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return !isDisabled;
+    }
 }

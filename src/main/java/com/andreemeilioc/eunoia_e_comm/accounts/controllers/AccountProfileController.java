@@ -4,6 +4,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountProf
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountProfileServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import jakarta.validation.Valid;
@@ -19,45 +20,45 @@ public class AccountProfileController {
     @Autowired
     private AccountProfileServiceContract accountProfileServiceContract;
 
-    @GetMapping("/{accountId}")
-    public ResponseEntity<GenericRestApiResponse<AccountProfileBasicResponse>> getDetailAccountProfile(@PathVariable(name = "accountId") String accountId){
+    @GetMapping
+    public ResponseEntity<GenericRestApiResponse<AccountProfileBasicResponse>> getDetailAccountProfile() throws JwtTokenException {
         final GenericRestApiResponse<AccountProfileBasicResponse> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
                 "the account profile reading has been successfully",
-                accountProfileServiceContract.getDetailAccountProfile(accountId)
+                accountProfileServiceContract.getDetailAccountProfile()
         );
 
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/{accountId}")
-    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> createAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest, @PathVariable(name = "accountId") String accountId){
+    @PostMapping
+    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> createAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest) throws JwtTokenException{
         final GenericRestApiResponse<AccountProfileWritingResponse> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
                 "The account profile writing has been successfully",
-                accountProfileServiceContract.createAccountProfile(accountProfileWritingRequest, accountId)
+                accountProfileServiceContract.createAccountProfile(accountProfileWritingRequest)
         );
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    @PutMapping("/{accountId}")
-    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> updateAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest, @PathVariable(name = "accountId") String accountId){
+    @PutMapping
+    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> updateAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest) throws JwtTokenException{
         final GenericRestApiResponse<AccountProfileWritingResponse> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
                 "The account profile writing has been successfully",
-                accountProfileServiceContract.updateAccountProfile(accountProfileWritingRequest, accountId)
+                accountProfileServiceContract.updateAccountProfile(accountProfileWritingRequest)
         );
 
         return ResponseEntity.ok(response);
     }
 
-    @DeleteMapping("/{accountId}")
-    public ResponseEntity<GenericRestApiResponse<?>> deleteAccountProfile(@PathVariable(name = "accountId") String accountId){
+    @DeleteMapping
+    public ResponseEntity<GenericRestApiResponse<?>> deleteAccountProfile() throws JwtTokenException{
         final GenericRestApiResponse<?> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
                 "The account profile writing has been successfully",
-                accountProfileServiceContract.deleteAccountProfile(accountId)
+                accountProfileServiceContract.deleteAccountProfile()
         );
 
         return ResponseEntity.ok(response);

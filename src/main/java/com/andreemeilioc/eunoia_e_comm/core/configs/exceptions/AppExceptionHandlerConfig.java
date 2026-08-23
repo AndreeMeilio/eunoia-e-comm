@@ -45,4 +45,13 @@ public class AppExceptionHandlerConfig {
                 exception.getMessage()
         ), HttpStatus.NOT_FOUND);
     }
+
+    @ExceptionHandler(JwtTokenException.class)
+    public ResponseEntity<GenericRestApiResponse<String>> jwtTokenException(JwtTokenException exception){
+        return new ResponseEntity<>(new GenericRestApiResponse<>(
+                RestApiStatusEnum.fail,
+                "The api request has failed",
+                exception.getMessage()
+        ), HttpStatus.NOT_FOUND);
+    }
 }

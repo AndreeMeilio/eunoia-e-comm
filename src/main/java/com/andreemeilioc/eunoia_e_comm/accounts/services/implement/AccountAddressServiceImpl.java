@@ -12,7 +12,9 @@ import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountAddressServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountProfileServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
+import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -38,8 +40,12 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
     @Autowired
     private AccountServiceContract accountServiceContract;
 
+    @Autowired
+    private AuthUtils authUtils;
+
     @Override
-    public Page<AccountAddressBasicResponse> getAllAccountAddress(String accountId, Integer page, Integer size, String sortBy, String sortOrder) {
+    public Page<AccountAddressBasicResponse> getAllAccountAddress(Integer page, Integer size, String sortBy, String sortOrder) throws JwtTokenException {
+        String accountId = authUtils.getActiveAccountId();
         final Pageable pageable = PageRequest.of(
                 page,
                 size,
@@ -50,8 +56,8 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
     }
 
     @Override
-    public AccountAddressWritingResponse createAccountAddress(AccountAddressWritingRequest request, String accountId) {
-        final Account account = accountServiceContract.checkAndGetAccount(accountId);
+    public AccountAddressWritingResponse createAccountAddress(AccountAddressWritingRequest request) throws JwtTokenException {
+        final Account account = authUtils.getActiveAccount();
 
         Address address = accountAddressMapper.accountAddressWritingRequestToEntity(request);
         address.setIsDefault(false);
@@ -100,8 +106,8 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
 
     @Transactional
     @Override
-    public AccountAddressBasicResponse updateDefaultAccountAddress(String accountId, String accountAddressId) {
-        Optional<Address> currentDefaultAddress = accountAddressRepository.getDefaultAccountAddressByAccountId(accountId);
+    public AccountAddressBasicResponse updateDefaultAccountAddress(String accountAddressId) throws JwtTokenException{
+        Optional<Address> currentDefaultAddress = accountAddressRepository.getDefaultAccountAddressByAccountId(authUtils.getActiveAccountId());
         Address address = accountAddressRepository.findById(accountAddressId).orElseThrow(
                 () -> new ResourceNotFoundException("Account Address with id " + accountAddressId + " has not found")
         );

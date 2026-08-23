@@ -5,6 +5,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAdd
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountAddressServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
@@ -35,15 +36,14 @@ public class AccountAddressController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{accountId}")
-    public ResponseEntity<GenericPageRestApiResponse<List<AccountAddressBasicResponse>>> getAllRoles(
-            @PathVariable(name = "accountId") String accountId,
+    @GetMapping
+    public ResponseEntity<GenericPageRestApiResponse<List<AccountAddressBasicResponse>>> getUserAccountAddresses(
             @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
             @RequestParam(name = "sortBy", required = false, defaultValue = "country") String sortBy,
             @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder
-    ){
-        Page<AccountAddressBasicResponse> addresses = accountAddressServiceContract.getAllAccountAddress(accountId, page, size, sortBy, sortOrder);
+    ) throws JwtTokenException {
+        Page<AccountAddressBasicResponse> addresses = accountAddressServiceContract.getAllAccountAddress(page, size, sortBy, sortOrder);
 
         final GenericPageRestApiResponse<List<AccountAddressBasicResponse>> response = new GenericPageRestApiResponse<>(
                 RestApiStatusEnum.success,
@@ -60,12 +60,12 @@ public class AccountAddressController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/{accountId}")
-    public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> createAddress(@Valid @RequestBody AccountAddressWritingRequest request, @PathVariable(name = "accountId") String accountId){
+    @PostMapping
+    public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> createAddress(@Valid @RequestBody AccountAddressWritingRequest request) throws JwtTokenException {
         final GenericRestApiResponse<AccountAddressWritingResponse> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
                 "The address creation has been successfully",
-                accountAddressServiceContract.createAccountAddress(request, accountId)
+                accountAddressServiceContract.createAccountAddress(request)
         );
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
@@ -93,15 +93,14 @@ public class AccountAddressController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/{accountId}/{accountAddressId}")
+    @PutMapping("/default/{accountAddressId}")
     public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> updateDefaultAccountAddress(
-            @PathVariable(name = "accountId") String accountId,
             @PathVariable(name = "accountAddressId") String accountAddressId
-    ){
+    ) throws JwtTokenException{
         final GenericRestApiResponse<AccountAddressBasicResponse> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
                 "The address default changing has been successfully",
-                accountAddressServiceContract.updateDefaultAccountAddress(accountId, accountAddressId)
+                accountAddressServiceContract.updateDefaultAccountAddress(accountAddressId)
         );
 
         return ResponseEntity.ok(response);

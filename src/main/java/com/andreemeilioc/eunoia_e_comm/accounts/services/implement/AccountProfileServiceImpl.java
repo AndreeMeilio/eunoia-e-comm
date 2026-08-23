@@ -9,7 +9,9 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.AccountProfile;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountProfileRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountProfileServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
+import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,10 +26,13 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
     @Autowired
     private AccountProfileMapper accountProfileMapper;
 
+    @Autowired
+    private AuthUtils authUtils;
+
     @Transactional
     @Override
-    public AccountProfileWritingResponse createAccountProfile(AccountProfileWritingRequest accountProfileRequest, String accountId) {
-        Account account = accountRepository.findById(accountId).orElseThrow(() -> new ResourceNotFoundException("Account with id " + accountId + " has not found"));
+    public AccountProfileWritingResponse createAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException {
+        Account account = authUtils.getActiveAccount();
 
         AccountProfile accountProfile = accountProfileMapper.accountProfileWritingDtoToEntity(accountProfileRequest);
         accountProfile.setAccount(account);
@@ -39,8 +44,8 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
     }
 
     @Override
-    public AccountProfileBasicResponse getDetailAccountProfile(String accountId) {
-        final Account account = accountRepository.findById(accountId).orElseThrow(() -> new ResourceNotFoundException("Account with id " + accountId + " has not found"));
+    public AccountProfileBasicResponse getDetailAccountProfile() throws JwtTokenException {
+        final Account account = authUtils.getActiveAccount();
 
         checkAndGetAccountProfileExistence(account);
 
@@ -51,8 +56,8 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
 
     @Transactional
     @Override
-    public AccountProfileWritingResponse updateAccountProfile(AccountProfileWritingRequest accountProfileRequest, String accountId) {
-        final Account account = accountRepository.findById(accountId).orElseThrow(() -> new ResourceNotFoundException("Account with id " + accountId + " has not found"));
+    public AccountProfileWritingResponse updateAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException{
+        final Account account = authUtils.getActiveAccount();
 
         AccountProfile accountProfile = checkAndGetAccountProfileExistence(account);
         accountProfile.setEmail(accountProfileRequest.getEmail());
@@ -66,8 +71,8 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
 
     @Transactional
     @Override
-    public Boolean deleteAccountProfile(String accountId) {
-        Account account = accountRepository.findById(accountId).orElseThrow(() -> new ResourceNotFoundException("Account with id " + accountId + " has not found"));
+    public Boolean deleteAccountProfile() throws JwtTokenException {
+        Account account = authUtils.getActiveAccount();
         AccountProfile accountProfile = checkAndGetAccountProfileExistence(account);
 
         account.setAccountProfile(null);

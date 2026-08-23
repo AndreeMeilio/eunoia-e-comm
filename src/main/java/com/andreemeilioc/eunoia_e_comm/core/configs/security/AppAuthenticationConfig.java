@@ -1,9 +1,14 @@
 package com.andreemeilioc.eunoia_e_comm.core.configs.security;
 
+import com.andreemeilioc.eunoia_e_comm.accounts.services.implement.AccountUserDetailsService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -11,8 +16,35 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class AppAuthenticationConfig {
 
     @Bean
+    public JwtValidationFilter jwtValidationFilter(){
+        return new JwtValidationFilter();
+    }
+
+    @Bean
+    public FilterRegistrationBean<JwtValidationFilter> jwtValidationFilterFilterRegistrationBean(){
+        FilterRegistrationBean<JwtValidationFilter> filterFilterRegistrationBean = new FilterRegistrationBean<>();
+        filterFilterRegistrationBean.setFilter(jwtValidationFilter());
+        filterFilterRegistrationBean.setEnabled(false);
+
+        return filterFilterRegistrationBean;
+    }
+
+    @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration){
         return authenticationConfiguration.getAuthenticationManager();
+    }
+
+    @Bean
+    public DaoAuthenticationProvider daoAuthenticationProvider(){
+        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider(userDetailsService());
+        daoAuthenticationProvider.setPasswordEncoder(passwordEncoder());
+
+        return daoAuthenticationProvider;
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService(){
+        return new AccountUserDetailsService();
     }
 
     @Bean

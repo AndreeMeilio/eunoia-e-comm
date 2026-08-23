@@ -1,9 +1,9 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.mappers.AccountMapper;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountLoginRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountRegisterRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.RoleWritingRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountEssentialAuthResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRoleWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
@@ -15,10 +15,19 @@ import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.RoleRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
+import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -37,9 +46,12 @@ public class AccountServiceImpl implements AccountServiceContract {
     private PasswordEncoder passwordEncoder;
     @Autowired
     private AccountProfileRepository accountProfileRepository;
-
+    @Autowired
+    private AuthenticationManager authenticationManager;
     @Autowired
     private RoleServiceContract roleServiceContract;
+    @Autowired
+    private AuthUtils authUtils;
 
     @Transactional
     @Override
@@ -53,10 +65,20 @@ public class AccountServiceImpl implements AccountServiceContract {
         ));
 
         try {
-            account = accountAddRole(account, RoleNameEnum.CUSTOMER);
+            account = accountAddRole(account, RoleNameEnum.ROLE_CUSTOMER);
         } catch (Exception ignored){}
 
         return accountMapper.accountEntityToEssentialAuthResponse(account);
+    }
+
+    @Override
+    public Account loginAccount(AccountLoginRequest login) {
+        UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.unauthenticated(login.getUsername(), login.getPassword());
+
+        Authentication authentication = authenticationManager.authenticate(usernamePasswordAuthenticationToken);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        return (Account) authentication.getPrincipal();
     }
 
     @Override
@@ -67,8 +89,8 @@ public class AccountServiceImpl implements AccountServiceContract {
     }
 
     @Override
-    public AccountRoleWritingResponse accountAddRole(RoleWritingRequest request, String accountId) {
-        Account account = checkAndGetAccount(accountId);
+    public AccountRoleWritingResponse accountAddRole(RoleWritingRequest request) throws JwtTokenException {
+        Account account = authUtils.getActiveAccount();
 
         return accountMapper.accountEntityToAccountRoleWritingResponse(accountAddRole(account, RoleNameEnum.valueOf(request.getRoleName())));
     }
@@ -86,8 +108,8 @@ public class AccountServiceImpl implements AccountServiceContract {
     }
 
     @Override
-    public AccountRoleWritingResponse accountRemoveRole(RoleWritingRequest request, String accountId) {
-        Account account = checkAndGetAccount(accountId);
+    public AccountRoleWritingResponse accountRemoveRole(RoleWritingRequest request) throws JwtTokenException {
+        Account account = authUtils.getActiveAccount();
 
         return accountMapper.accountEntityToAccountRoleWritingResponse(accountRemoveRole(account, RoleNameEnum.valueOf(request.getRoleName())));
     }

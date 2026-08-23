@@ -5,15 +5,16 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountPro
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.AccountProfile;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 
 public interface AccountProfileServiceContract {
-    AccountProfileWritingResponse createAccountProfile(AccountProfileWritingRequest accountProfileRequest, String accountId);
+    AccountProfileWritingResponse createAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException;
 
-    AccountProfileBasicResponse getDetailAccountProfile(String accountId);
+    AccountProfileBasicResponse getDetailAccountProfile() throws JwtTokenException;
 
-    AccountProfileWritingResponse updateAccountProfile(AccountProfileWritingRequest accountProfileRequest, String accountId);
+    AccountProfileWritingResponse updateAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException;
 
-    Boolean deleteAccountProfile(String accountId);
+    Boolean deleteAccountProfile() throws JwtTokenException;
 
     AccountProfile checkAndGetAccountProfileExistence(Account account);
 }
