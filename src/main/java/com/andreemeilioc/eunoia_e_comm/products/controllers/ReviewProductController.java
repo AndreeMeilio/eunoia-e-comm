@@ -70,4 +70,20 @@ public class ReviewProductController {
                 "The Review Product deletion has been successfully"
         );
     }
+
+    @DeleteMapping("/document/remove")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteReviewProductDocument(@RequestBody List<String> reviewProductDocumentIds){
+        return ResponseUtils.<Boolean>okGenericResponse(
+                reviewProductServiceContract.deleteReviewProductDocument(reviewProductDocumentIds),
+                "The Review Product Document deletion has been successfully"
+        );
+    }
+
+    @PostMapping("/{reviewProductId}/document/add")
+    public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> addReviewProductDocument(@RequestBody List<String> documents, @PathVariable(name = "reviewProductId") String reviewProductId){
+        return ResponseUtils.<ReviewProductBasicResponse>createdGenericResponse(
+                reviewProductServiceContract.addReviewProuctDocument(documents, reviewProductId),
+                "The Review Product Document add has been successfully"
+        );
+    }
 }

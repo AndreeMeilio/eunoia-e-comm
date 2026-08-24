@@ -39,8 +39,9 @@ public class ReviewProductDocuments {
     )
     private LocalDateTime updatedAt;
 
-    public ReviewProductDocuments(String document) {
+    public ReviewProductDocuments(String document, ReviewProduct reviewProduct) {
         this.document = document;
+        this.reviewProduct = reviewProduct;
     }
 
     @ManyToOne
