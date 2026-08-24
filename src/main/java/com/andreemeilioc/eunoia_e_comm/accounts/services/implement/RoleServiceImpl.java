@@ -1,19 +1,13 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.services.implement;
 
-import com.andreemeilioc.eunoia_e_comm.accounts.mappers.AccountMapper;
 import com.andreemeilioc.eunoia_e_comm.accounts.mappers.RoleMapper;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.RoleWritingRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRoleWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Role;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
-import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.RoleRepository;
-import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
-import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -21,9 +15,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class RoleServiceImpl implements RoleServiceContract {

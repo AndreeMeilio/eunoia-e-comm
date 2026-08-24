@@ -1,7 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.core.configs.security;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.services.implement.AccountUserDetailsService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

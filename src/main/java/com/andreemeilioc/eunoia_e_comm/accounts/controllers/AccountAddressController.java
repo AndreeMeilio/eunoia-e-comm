@@ -3,16 +3,13 @@ package com.andreemeilioc.eunoia_e_comm.accounts.controllers;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountAddressWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressWritingResponse;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountAddressServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
-import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
+import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,13 +24,10 @@ public class AccountAddressController {
 
     @GetMapping("/detail/{accountAddressId}")
     public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> getDetailAddress(@PathVariable(name = "accountAddressId") String id){
-        final GenericRestApiResponse<AccountAddressBasicResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The address request has been successfully",
-                accountAddressServiceContract.getDetailAccountAddress(id)
+        return ResponseUtils.<AccountAddressBasicResponse>okGenericResponse(
+                accountAddressServiceContract.getDetailAccountAddress(id),
+                "The address request has been successfully"
         );
-
-        return ResponseEntity.ok(response);
     }
 
     @GetMapping
@@ -43,66 +37,47 @@ public class AccountAddressController {
             @RequestParam(name = "sortBy", required = false, defaultValue = "country") String sortBy,
             @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder
     ) throws JwtTokenException {
-        Page<AccountAddressBasicResponse> addresses = accountAddressServiceContract.getAllAccountAddress(page, size, sortBy, sortOrder);
-
-        final GenericPageRestApiResponse<List<AccountAddressBasicResponse>> response = new GenericPageRestApiResponse<>(
-                RestApiStatusEnum.success,
+        return ResponseUtils.<AccountAddressBasicResponse>pageResponse(
+                accountAddressServiceContract.getAllAccountAddress(page, size, sortBy, sortOrder),
                 "The request for addresses has been successfully",
-                addresses.getContent(),
-                addresses.getTotalElements(),
-                addresses.getTotalPages(),
                 page,
                 size,
                 sortBy,
                 sortOrder
         );
-
-        return ResponseEntity.ok(response);
     }
 
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> createAddress(@Valid @RequestBody AccountAddressWritingRequest request) throws JwtTokenException {
-        final GenericRestApiResponse<AccountAddressWritingResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The address creation has been successfully",
-                accountAddressServiceContract.createAccountAddress(request)
+        return ResponseUtils.<AccountAddressWritingResponse>createdGenericResponse(
+                accountAddressServiceContract.createAccountAddress(request),
+                "The address creation has been successfully"
         );
-
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PutMapping("/{accountAddressId}")
     public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> updateAddress(@Valid @RequestBody AccountAddressWritingRequest request, @PathVariable(name = "accountAddressId") String id){
-        final GenericRestApiResponse<AccountAddressWritingResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The address update has been successfully",
-                accountAddressServiceContract.updateAccountAddress(request, id)
+        return ResponseUtils.<AccountAddressWritingResponse>okGenericResponse(
+                accountAddressServiceContract.updateAccountAddress(request, id),
+                "The address update has been successfully"
         );
-
-        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/{accountAddressId}")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteAccountAddress(@PathVariable(name = "accountAddressId") String id){
-        final GenericRestApiResponse<Boolean> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The address deletion has been successfully",
-                accountAddressServiceContract.deleteAccountAddress(id)
+        return ResponseUtils.<Boolean>okGenericResponse(
+                accountAddressServiceContract.deleteAccountAddress(id),
+                "The address deletion has been successfully"
         );
-
-        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/default/{accountAddressId}")
     public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> updateDefaultAccountAddress(
             @PathVariable(name = "accountAddressId") String accountAddressId
     ) throws JwtTokenException{
-        final GenericRestApiResponse<AccountAddressBasicResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The address default changing has been successfully",
-                accountAddressServiceContract.updateDefaultAccountAddress(accountAddressId)
+        return ResponseUtils.<AccountAddressBasicResponse>okGenericResponse(
+                accountAddressServiceContract.updateDefaultAccountAddress(accountAddressId),
+                "The address default changing has been successfully"
         );
-
-        return ResponseEntity.ok(response);
     }
 }

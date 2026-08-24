@@ -5,7 +5,6 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountAddr
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.AccountProfile;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Address;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;

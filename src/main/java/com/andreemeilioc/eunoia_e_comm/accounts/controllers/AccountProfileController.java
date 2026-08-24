@@ -5,11 +5,10 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountPro
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountProfileServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
-import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
+import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,45 +21,33 @@ public class AccountProfileController {
 
     @GetMapping
     public ResponseEntity<GenericRestApiResponse<AccountProfileBasicResponse>> getDetailAccountProfile() throws JwtTokenException {
-        final GenericRestApiResponse<AccountProfileBasicResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "the account profile reading has been successfully",
-                accountProfileServiceContract.getDetailAccountProfile()
+        return ResponseUtils.<AccountProfileBasicResponse>okGenericResponse(
+                accountProfileServiceContract.getDetailAccountProfile(),
+                "The account profile reading has been successfully"
         );
-
-        return ResponseEntity.ok(response);
     }
 
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> createAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest) throws JwtTokenException{
-        final GenericRestApiResponse<AccountProfileWritingResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The account profile writing has been successfully",
-                accountProfileServiceContract.createAccountProfile(accountProfileWritingRequest)
+        return ResponseUtils.<AccountProfileWritingResponse>createdGenericResponse(
+                accountProfileServiceContract.createAccountProfile(accountProfileWritingRequest),
+                "The account profile creation has been successfully"
         );
-
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PutMapping
     public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> updateAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest) throws JwtTokenException{
-        final GenericRestApiResponse<AccountProfileWritingResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The account profile writing has been successfully",
-                accountProfileServiceContract.updateAccountProfile(accountProfileWritingRequest)
+        return ResponseUtils.<AccountProfileWritingResponse>okGenericResponse(
+                accountProfileServiceContract.updateAccountProfile(accountProfileWritingRequest),
+                "The account profile update has been successfully"
         );
-
-        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping
-    public ResponseEntity<GenericRestApiResponse<?>> deleteAccountProfile() throws JwtTokenException{
-        final GenericRestApiResponse<?> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The account profile writing has been successfully",
-                accountProfileServiceContract.deleteAccountProfile()
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteAccountProfile() throws JwtTokenException{
+        return ResponseUtils.<Boolean>okGenericResponse(
+                accountProfileServiceContract.deleteAccountProfile(),
+                "The account profile deletion has been successfully"
         );
-
-        return ResponseEntity.ok(response);
     }
 }

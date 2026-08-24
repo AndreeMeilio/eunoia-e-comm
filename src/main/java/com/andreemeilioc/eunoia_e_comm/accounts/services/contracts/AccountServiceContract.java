@@ -8,7 +8,6 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRol
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
-import org.springframework.security.core.userdetails.UserDetailsService;
 
 public interface AccountServiceContract {
     AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request);

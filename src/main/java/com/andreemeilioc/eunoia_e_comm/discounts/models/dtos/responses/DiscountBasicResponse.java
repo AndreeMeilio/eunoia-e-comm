@@ -3,11 +3,7 @@ package com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import jakarta.persistence.Column;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import lombok.*;
-import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

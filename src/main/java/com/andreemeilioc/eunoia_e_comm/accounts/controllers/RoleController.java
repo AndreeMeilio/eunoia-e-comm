@@ -6,18 +6,14 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicR
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
-import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
+import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.validation.Valid;
-import org.hibernate.annotations.Parameter;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.awt.print.Pageable;
 import java.util.List;
 
 @RestController
@@ -36,86 +32,61 @@ public class RoleController {
             @RequestParam(name = "sortBy", required = false, defaultValue = "roleName") String sortBy,
             @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder
     ){
-        Page<RoleBasicResponse> roles = roleServiceContract.getAllRoles(page, size, sortBy, sortOrder);
-
-        final GenericPageRestApiResponse<List<RoleBasicResponse>> response = new GenericPageRestApiResponse<>(
-                RestApiStatusEnum.success,
+        return ResponseUtils.<RoleBasicResponse>pageResponse(
+                roleServiceContract.getAllRoles(page, size, sortBy, sortOrder),
                 "The request for roles has been successfully",
-                roles.getContent(),
-                roles.getTotalElements(),
-                roles.getTotalPages(),
                 page,
                 size,
                 sortBy,
                 sortOrder
         );
-
-        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{roleId}")
     public ResponseEntity<GenericRestApiResponse<RoleBasicResponse>> getSpesificRole(@PathVariable(name = "roleId") String roleId){
-        final GenericRestApiResponse<RoleBasicResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "Get spesific role has been successfully",
-                roleServiceContract.getSpesificRole(roleId)
+        return ResponseUtils.<RoleBasicResponse>okGenericResponse(
+                roleServiceContract.getSpesificRole(roleId),
+                "Get spesific role has been successfully"
         );
-
-        return ResponseEntity.ok(response);
     }
 
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<RoleBasicResponse>> createRole(@Valid @RequestBody RoleWritingRequest request){
-        final GenericRestApiResponse<RoleBasicResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The role creation has been successfully",
-                roleServiceContract.createRole(request)
+        return ResponseUtils.<RoleBasicResponse>createdGenericResponse(
+                roleServiceContract.createRole(request),
+                "The role creation has been successfully"
         );
-
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PutMapping("/{roleId}")
     public ResponseEntity<GenericRestApiResponse<RoleBasicResponse>> updateRole(@Valid @RequestBody RoleWritingRequest request, @PathVariable(name = "roleId") String roleId){
-        final GenericRestApiResponse<RoleBasicResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The role update has been successfully",
-                roleServiceContract.updateRole(request, roleId)
+        return ResponseUtils.<RoleBasicResponse>okGenericResponse(
+                roleServiceContract.updateRole(request, roleId),
+                "The role update has been successfully"
         );
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @DeleteMapping("/{roleId}")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteRole(@PathVariable(name = "roleId") String roleId){
-        final GenericRestApiResponse<Boolean> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The role update has been successfully",
-                roleServiceContract.deleteRole(roleId)
+        return ResponseUtils.<Boolean>okGenericResponse(
+                roleServiceContract.deleteRole(roleId),
+                "The role deletion has been successfully"
         );
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PostMapping("/add")
     public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> addAccountRole(@Valid @RequestBody RoleWritingRequest request) throws JwtTokenException {
-        final GenericRestApiResponse<AccountRoleWritingResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The role update has been successfully",
-                accountServiceContract.accountAddRole(request)
+        return ResponseUtils.<AccountRoleWritingResponse>createdGenericResponse(
+                accountServiceContract.accountAddRole(request),
+                "The role adding has been successfully"
         );
-
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @DeleteMapping("/remove")
     public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> removeAccountRole(@Valid @RequestBody RoleWritingRequest request) throws JwtTokenException{
-        final GenericRestApiResponse<AccountRoleWritingResponse> response = new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The role update has been successfully",
-                accountServiceContract.accountRemoveRole(request)
+        return ResponseUtils.<AccountRoleWritingResponse>okGenericResponse(
+                accountServiceContract.accountRemoveRole(request),
+                "The role removing has been successfully"
         );
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }

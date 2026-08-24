@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.CorsConfigurer;
@@ -48,7 +47,10 @@ public class AppSecurityConfig {
         http
                 .securityMatcher(
                         "/api/accounts/**",
-                        "/api/discounts/**"
+                        "/api/discounts/**",
+                        "/api/categories/**",
+                        "/api/products/**",
+                        "/api/review_products/**"
                 )
                 .authorizeHttpRequests(requests ->
                         requests
@@ -72,7 +74,7 @@ public class AppSecurityConfig {
                                         RoleNameEnum.ROLE_ADMIN.name().substring(5),
                                         RoleNameEnum.ROLE_SELLER.name().substring(5)
                                 )
-                                
+
                                 .requestMatchers(HttpMethod.GET, "/api/discounts/**").permitAll()
                                 .anyRequest().permitAll()
                 )

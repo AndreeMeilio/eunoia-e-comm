@@ -1,7 +1,5 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests;
 
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

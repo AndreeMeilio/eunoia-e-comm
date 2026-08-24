@@ -10,15 +10,17 @@ import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServic
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
+import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.validation.Valid;
-import org.apache.catalina.connector.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -39,11 +41,10 @@ public class AuthenticationController {
     public ResponseEntity<GenericRestApiResponse<AccountBasicResponse>> registerAccount(
             @Valid @RequestBody AccountRegisterRequest request
     ){
-        return new ResponseEntity<>(new GenericRestApiResponse<>(
-                RestApiStatusEnum.success,
-                "The account registration has been successfully",
-                accountServiceContract.registerAccount(request)
-        ), HttpStatus.CREATED);
+        return ResponseUtils.<AccountBasicResponse>createdGenericResponse(
+                accountServiceContract.registerAccount(request),
+                "The account registration has been successfully"
+        );
     }
 
     @PostMapping("/login")
