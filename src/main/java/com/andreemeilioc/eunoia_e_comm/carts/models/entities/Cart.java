@@ -8,6 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -43,9 +44,9 @@ public class Cart {
     private Account account;
 
     @OneToMany(mappedBy = "cart", orphanRemoval = true)
-    private Set<CartItem> cartItems;
+    private Set<CartItem> cartItems = new HashSet<>();
 
-    @ManyToOne
-    @JoinColumn(name = "product_id")
-    private Product product;
+    public Cart(Account account) {
+        this.account = account;
+    }
 }

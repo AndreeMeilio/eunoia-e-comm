@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.carts.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -43,9 +44,15 @@ public class CartItem {
     )
     private LocalDateTime updatedAt;
 
-    public CartItem(BigDecimal quantity) {
+    public CartItem(Product product, BigDecimal quantity, Cart cart) {
+        this.product = product;
         this.quantity = quantity;
+        this.cart = cart;
     }
+
+    @ManyToOne
+    @JoinColumn(name = "product_id")
+    private Product product;
 
     @ManyToOne
     @JoinColumn(name = "cart_id")
