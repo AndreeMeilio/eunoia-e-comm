@@ -71,4 +71,24 @@ public class OrderPayment {
     @ManyToOne
     @JoinColumn(name = "order_id")
     private Order order;
+
+    public OrderPayment(
+            Integer attemptCounter,
+            String paymentMethod,
+            BigDecimal paymentFee,
+            PaymentFeeTypeEnum paymentFeeType,
+            OrderPaymentStatusEnum paymentStatus,
+            LocalDateTime paymentExpired,
+            BigDecimal paymentAmount,
+            Order order
+    ) {
+        this.attemptCounter = attemptCounter;
+        this.paymentMethod = paymentMethod;
+        this.paymentFee = paymentFee;
+        this.paymentFeeType = paymentFeeType;
+        this.paymentStatus = paymentStatus;
+        this.paymentExpired = paymentExpired;
+        this.paymentAmount = paymentAmount;
+        this.order = order;
+    }
 }

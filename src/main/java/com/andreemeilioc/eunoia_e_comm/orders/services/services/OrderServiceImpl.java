@@ -6,8 +6,13 @@ import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressRepos
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.orders.mappers.OrderMapper;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderGenerateNewPaymentRequest;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderPaymentCheckStatusRequest;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderUpdateStatusRequest;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderPaymentBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.*;
 import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderItemRepository;
 import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderPaymentRepository;
@@ -24,6 +29,10 @@ import com.andreemeilioc.eunoia_e_comm.shipments.repositories.ShipmentRepository
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -142,5 +151,83 @@ public class OrderServiceImpl implements OrderServiceContract{
         order.getOrderPayments().add(orderPayment);
 
         return orderMapper.orderEntityToCompleteWritingResponse(order);
+    }
+
+    @Override
+    public Page<OrderBasicResponse> getAllOrdersByAccount(
+            Integer page,
+            Integer size,
+            String sortBy,
+            String sortOrder,
+            String status
+    ) {
+        final Account account = authUtils.getActiveAccount();
+        final Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
+        );
+
+        Page<Order> orders = Page.empty();
+
+        try {
+            orders = orderRepository.findAllByOrderStatusAndAccount(pageable, OrderStatusEnum.valueOf(status.toUpperCase()), account);
+        } catch (IllegalArgumentException exception){
+            orders = orderRepository.findAllByAccount(pageable, account);
+        }
+
+        return orders.map(order -> orderMapper.orderEntityToBasicResponse(order));
+    }
+
+    @Transactional
+    @Override
+    public OrderPaymentBasicResponse orderPaymentCheckStatus(OrderPaymentCheckStatusRequest request) {
+        OrderPayment orderPayment = orderPaymentRepository.findById(request.getOrderPaymentId()).orElseThrow(
+                () -> new ResourceNotFoundException("Order Payment with id " + request.getOrderPaymentId() + " has not found")
+        );
+        orderPayment.setPaymentStatus(OrderPaymentStatusEnum.valueOf(request.getOrderPaymentStatus()));
+        if (request.getOrderPaymentStatus().equals(OrderPaymentStatusEnum.PAID.name()))
+            orderPayment.setPaymentAmount(request.getOrderPaymentAmount());
+
+        return orderMapper.orderPaymentEntityToBasicResponse(orderPayment);
+    }
+
+    @Override
+    public OrderPaymentBasicResponse orderGenerateNewPayment(OrderGenerateNewPaymentRequest request) {
+        final Order order = orderRepository.findById(request.getOrderId()).orElseThrow(
+                () -> new ResourceNotFoundException("Order with id " + request.getOrderId() + " has not found")
+        );
+        final Payment payment = paymentRepository.findById(request.getPaymentId()).orElseThrow(
+                () -> new ResourceNotFoundException("Payment with id " + request.getPaymentId() + " has not found")
+        );
+        final OrderPayment latestPaymentOrder = orderPaymentRepository.findFirstByOrderOrderByAttemptCounterDesc(order).orElseGet(() -> {
+            OrderPayment emptyLatestPaymentOrder = new OrderPayment();
+            emptyLatestPaymentOrder.setAttemptCounter(0);
+            return emptyLatestPaymentOrder;
+        });
+
+        OrderPayment newPaymentOrder = new OrderPayment(
+                latestPaymentOrder.getAttemptCounter() + 1,
+                payment.getPaymentMethod(),
+                payment.getPaymentFee(),
+                payment.getPaymentFeeType(),
+                OrderPaymentStatusEnum.PENDING,
+                LocalDateTime.now().plusHours(paymentExpirationTime),
+                BigDecimal.ZERO,
+                order
+        );
+
+        return orderMapper.orderPaymentEntityToBasicResponse(orderPaymentRepository.save(newPaymentOrder));
+    }
+
+    @Transactional
+    @Override
+    public OrderBasicResponse orderUpdateStatus(OrderUpdateStatusRequest request) {
+        Order order = orderRepository.findById(request.getOrderId()).orElseThrow(
+                () -> new ResourceNotFoundException("Order with id " + request.getOrderId() + " has not found")
+        );
+        order.setOrderStatus(OrderStatusEnum.valueOf(request.getNewStatus()));
+
+        return orderMapper.orderEntityToBasicResponse(order);
     }
 }

@@ -1,7 +1,9 @@
 package com.andreemeilioc.eunoia_e_comm.orders.mappers;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Address;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderPaymentBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderPayment;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderShipment;
@@ -35,4 +37,12 @@ public interface OrderMapper {
             @Mapping(target = "updatedAt", ignore = true),
     })
     OrderPayment paymentToOrderPaymentEntity(Payment payment);
+
+    @Mappings({
+            @Mapping(target = "totalProducts", expression = "java(order.getOrderItems().size())")
+    })
+    OrderBasicResponse orderEntityToBasicResponse(Order order);
+
+    OrderPaymentBasicResponse orderPaymentEntityToBasicResponse(OrderPayment orderPayment);
+
 }
