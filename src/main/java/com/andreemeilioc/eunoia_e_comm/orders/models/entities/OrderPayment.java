@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.payments.models.entities.PaymentFeeTypeEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -23,11 +24,21 @@ public class OrderPayment {
 
     private Integer attemptCounter;
     @Column(
+            nullable = false,
+            length = 50
+    )
+    private String paymentMethod;
+    @Column(
+            nullable = false,
+            precision = 17,
+            scale = 2
+    )
+    private BigDecimal paymentFee;
+    @Column(
             nullable = false
     )
     @Enumerated(EnumType.STRING)
-
-    private OrderPaymentMethodEnum paymentMethod;
+    private PaymentFeeTypeEnum paymentFeeType;
     @Column(
             nullable = false
     )
@@ -55,21 +66,7 @@ public class OrderPayment {
             name = "updated_at",
             nullable = false
     )
-    private LocalDateTime updateAt;
-
-    public OrderPayment(
-            Integer attemptCounter,
-            OrderPaymentMethodEnum paymentMethod,
-            OrderPaymentStatusEnum paymentStatus,
-            LocalDateTime paymentExpired,
-            BigDecimal paymentAmount
-    ) {
-        this.attemptCounter = attemptCounter;
-        this.paymentMethod = paymentMethod;
-        this.paymentStatus = paymentStatus;
-        this.paymentExpired = paymentExpired;
-        this.paymentAmount = paymentAmount;
-    }
+    private LocalDateTime updatedAt;
 
     @ManyToOne
     @JoinColumn(name = "order_id")

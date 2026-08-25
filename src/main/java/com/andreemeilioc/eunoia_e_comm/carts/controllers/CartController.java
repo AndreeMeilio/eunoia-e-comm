@@ -1,7 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.carts.controllers;
 
 import com.andreemeilioc.eunoia_e_comm.carts.models.dtos.requests.CartItemQuantityWritingRequest;
-import com.andreemeilioc.eunoia_e_comm.carts.models.dtos.requests.CartWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.carts.models.dtos.responses.CartWithItemsResponse;
 import com.andreemeilioc.eunoia_e_comm.carts.services.contract.CartServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
@@ -36,7 +36,7 @@ public class CartController {
 
     @PostMapping("/product/add")
     public ResponseEntity<GenericRestApiResponse<CartWithItemsResponse>> addProductToCart(
-            @Valid @RequestBody CartWritingRequest request
+            @Valid @RequestBody ProductQuantityWritingRequest request
     ){
         return ResponseUtils.createdGenericResponse(
                 cartServiceContract.addItemToCart(request),

@@ -24,6 +24,7 @@ public class OrderItem {
     @Column(
             nullable = false
     )
+    @EqualsAndHashCode.Include
     private String productId;
     @Column(
             nullable = false,

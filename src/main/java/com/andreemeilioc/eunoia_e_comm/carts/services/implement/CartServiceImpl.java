@@ -3,7 +3,7 @@ package com.andreemeilioc.eunoia_e_comm.carts.services.implement;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.carts.mappers.CartMapper;
 import com.andreemeilioc.eunoia_e_comm.carts.models.dtos.requests.CartItemQuantityWritingRequest;
-import com.andreemeilioc.eunoia_e_comm.carts.models.dtos.requests.CartWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.carts.models.dtos.responses.CartItemBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.carts.models.dtos.responses.CartWithItemsResponse;
 import com.andreemeilioc.eunoia_e_comm.carts.models.entities.Cart;
@@ -23,7 +23,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class CartServiceImpl implements CartServiceContract {
@@ -40,7 +39,7 @@ public class CartServiceImpl implements CartServiceContract {
     private CartMapper cartMapper;
 
     @Override
-    public CartWithItemsResponse addItemToCart(CartWritingRequest request) {
+    public CartWithItemsResponse addItemToCart(ProductQuantityWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
         final Product product = productRepositry.findById(request.getProductId()).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")

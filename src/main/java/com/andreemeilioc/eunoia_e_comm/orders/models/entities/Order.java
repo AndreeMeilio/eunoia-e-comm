@@ -9,6 +9,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -62,27 +63,29 @@ public class Order {
             LocalDateTime orderTime,
             BigDecimal totalPriceBeforeDiscount,
             BigDecimal totalPriceAfterDiscount,
-            OrderStatusEnum orderStatus
+            OrderStatusEnum orderStatus,
+            Account account
     ) {
         this.orderTime = orderTime;
         this.totalPriceBeforeDiscount = totalPriceBeforeDiscount;
         this.totalPriceAfterDiscount = totalPriceAfterDiscount;
         this.orderStatus = orderStatus;
+        this.account = account;
     }
 
     @ManyToOne
     @JoinColumn(name = "account_id")
     private Account account;
 
-    @OneToMany(mappedBy = "order", orphanRemoval = true)
-    private Set<OrderItem> orderItems;
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST, orphanRemoval = true)
+    private Set<OrderItem> orderItems = new HashSet<>();
 
-    @OneToMany(mappedBy = "order")
-    private Set<OrderPayment> orderPayments;
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST, orphanRemoval = true)
+    private Set<OrderPayment> orderPayments = new HashSet<>();
 
-    @OneToOne(mappedBy = "order", orphanRemoval = true)
+    @OneToOne(mappedBy = "order", cascade = CascadeType.PERSIST, orphanRemoval = true)
     private OrderShipment orderShipment;
 
     @OneToMany(mappedBy = "order", orphanRemoval = true)
-    private Set<OrderDiscount> orderDiscounts;
+    private Set<OrderDiscount> orderDiscounts = new HashSet<>();
 }

@@ -1,4 +1,4 @@
-package com.andreemeilioc.eunoia_e_comm.carts.models.dtos.requests;
+package com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotEmpty;
@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CartWritingRequest {
+public class ProductQuantityWritingRequest {
     @NotEmpty
     private String productId;
     @NotNull

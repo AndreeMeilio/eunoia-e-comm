@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.ShipmentFeeTypeEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -22,17 +23,18 @@ public class OrderShipment {
     private String id;
     private LocalDateTime shippedTime;
     @Column(
-            nullable = false
+            nullable = false,
+            length = 50
     )
-    @Enumerated(EnumType.STRING)
-
-    private OrderShipmentMethodEnum shipmentMethod;
+    private String shipmentMethod;
     @Column(
             nullable = false,
             precision = 19,
             scale = 2
     )
     private BigDecimal shipmentFee;
+    @Enumerated(EnumType.STRING)
+    private ShipmentFeeTypeEnum shipmentFeeType;
     @Column(
             nullable = false,
             length = 25
@@ -81,8 +83,9 @@ public class OrderShipment {
 
     public OrderShipment(
             LocalDateTime shippedTime,
-            OrderShipmentMethodEnum shipmentMethod,
+            String shipmentMethod,
             BigDecimal shipmentFee,
+            ShipmentFeeTypeEnum shipmentFeeType,
             String country,
             String province,
             String city,
@@ -95,6 +98,7 @@ public class OrderShipment {
         this.shippedTime = shippedTime;
         this.shipmentMethod = shipmentMethod;
         this.shipmentFee = shipmentFee;
+        this.shipmentFeeType = shipmentFeeType;
         this.country = country;
         this.province = province;
         this.city = city;

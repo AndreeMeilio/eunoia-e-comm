@@ -1,0 +1,38 @@
+package com.andreemeilioc.eunoia_e_comm.orders.mappers;
+
+import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Address;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
+import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
+import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderPayment;
+import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderShipment;
+import com.andreemeilioc.eunoia_e_comm.payments.models.entities.Payment;
+import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.Shipment;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.Mappings;
+
+@Mapper(componentModel = "spring")
+public interface OrderMapper {
+    @Mappings({
+            @Mapping(source = "orderItems", target = "items"),
+            @Mapping(source = "orderShipment", target = "shipment"),
+            @Mapping(source = "orderPayments", target = "payments"),
+            @Mapping(source = "account.accountProfile.email", target = "account.email"),
+            @Mapping(target = "totalProducts", expression = "java(order.getOrderItems().size())")
+    })
+    OrderCompleteWritingResponse orderEntityToCompleteWritingResponse(Order order);
+
+    @Mappings({
+            @Mapping(target = "id", ignore = true),
+            @Mapping(target = "createdAt", ignore = true),
+            @Mapping(target = "updatedAt", ignore = true),
+    })
+    OrderShipment orderShipmentAndAddressToEntity(Shipment shipment, Address address);
+
+    @Mappings({
+            @Mapping(target = "id", ignore = true),
+            @Mapping(target = "createdAt", ignore = true),
+            @Mapping(target = "updatedAt", ignore = true),
+    })
+    OrderPayment paymentToOrderPaymentEntity(Payment payment);
+}
