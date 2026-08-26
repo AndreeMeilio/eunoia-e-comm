@@ -57,13 +57,17 @@ public class CartServiceImpl implements CartServiceContract {
         final Product product = productRepositry.findById(request.getProductId()).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
         );
-        final Optional<Discount> discount = discountRepository.findById(request.getDiscountId());
+        Discount discount = null;
+        if (request.getDiscountId() != null && !request.getDiscountId().isEmpty())
+            try {
+                discount = discountRepository.findById(request.getDiscountId()).orElseThrow();
+            } catch (Exception ignored){}
 
         Cart cart = cartRepository.findByAccount(account).orElseGet(
                 () -> cartRepository.save(new Cart(account))
         );
         CartItem cartItem = new CartItem(
-                product, request.getQuantity(), cart, discount.get()
+                product, request.getQuantity(), cart, discount
         );
         cartItem = cartItemRepository.save(cartItem);
         cart.getCartItems().add(cartItem);
@@ -131,7 +135,11 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
-        final Optional<Discount> discount = discountRepository.findById(request.getDiscountId());
+        Discount discount = null;
+        if (request.getDiscountId() != null && !request.getDiscountId().isEmpty())
+            try {
+                discount = discountRepository.findById(request.getDiscountId()).orElseThrow();
+            } catch (Exception ignored){}
 
         CartItem cartItem = cartItemRepository.findById(request.getCartItemId()).orElseThrow(
                 () -> new ResourceNotFoundException("Cart item with id " + request.getCartItemId() + " has not been found")
@@ -141,7 +149,7 @@ public class CartServiceImpl implements CartServiceContract {
             cart.getCartItems().remove(cartItem);
         } else {
             cartItem.setQuantity(request.getQuantity());
-            cartItem.setDiscount(discount.get());
+            cartItem.setDiscount(discount);
         }
 
         Set<CartItemBasicResponse> items = convertingCartItemList(cart.getCartItems());

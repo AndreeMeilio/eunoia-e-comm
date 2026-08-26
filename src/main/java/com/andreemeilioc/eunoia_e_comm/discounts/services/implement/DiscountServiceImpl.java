@@ -142,31 +142,22 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         DiscountBasicResponse discountResponse = null;
 
         if (discount != null){
-            System.out.println("ADA DISCOUNT");
             discountResponse = discountMapper.discountEntityToBasicResponse(discount);
 
             BigDecimal newPrice;
             if (discount.getDiscountValueType().equals(DiscountValueTypeEnum.PERCENTAGE)){
-                System.out.println("DISCOUNT PERCENTAGE " + discount.getDiscountValue());
                 BigDecimal discountAmount = productResponse.getProductUnitPriceBeforeDiscount()
                         .multiply(
                                 BigDecimal.valueOf(discount.getDiscountValue()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_DOWN)
                         );
 
-                System.out.println("PRODUCT BEFORE DISCOUNT " + productResponse.getProductUnitPriceBeforeDiscount());
-                System.out.println("DISCOUNT VALUE " + BigDecimal.valueOf(discount.getDiscountValue()).divide(BigDecimal.valueOf(100), RoundingMode.HALF_DOWN).setScale(2, RoundingMode.HALF_DOWN));
-                System.out.println("DISCOUNT CALCULATED AMOUNT " + discountAmount);
-                System.out.println("DISCOUNT MAX AMOUNT " + discount.getPercentageDiscountMaxAmount());
-
                 if (discount.getPercentageDiscountMaxAmount() != null && discount.getPercentageDiscountMaxAmount().compareTo(discountAmount) < 0){
-                    System.out.println("DISCOUNT PERCENTAGE MAX");
                     newPrice = productResponse
                             .getProductUnitPriceBeforeDiscount()
                             .subtract(
                                     discount.getPercentageDiscountMaxAmount()
                             ).setScale(2, RoundingMode.HALF_UP);
                 } else {
-                    System.out.println("DISCOUNT PERCENTAGE NOT MAX");
                     newPrice = productResponse
                             .getProductUnitPriceBeforeDiscount()
                             .subtract(
@@ -174,8 +165,6 @@ public class DiscountServiceImpl implements DiscountServiceContract {
                             ).setScale(2, RoundingMode.HALF_UP);
                 }
             } else {
-                System.out.println("TIDAK ADA DISCOUNT");
-
                 newPrice = productResponse
                         .getProductUnitPriceBeforeDiscount()
                         .subtract(BigDecimal.valueOf(discountResponse.getDiscountValue()))
@@ -184,7 +173,6 @@ public class DiscountServiceImpl implements DiscountServiceContract {
 
             productResponse.setProductUnitPriceAfterDiscount(newPrice);
         } else {
-            System.out.println("TIDAK ADA DISCOUNT");
             productResponse.setProductUnitPriceAfterDiscount(productResponse.getProductUnitPriceBeforeDiscount());
         }
 

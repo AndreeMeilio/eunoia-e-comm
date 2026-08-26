@@ -9,6 +9,9 @@ import com.andreemeilioc.eunoia_e_comm.carts.repositories.CartRepository;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
+import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountRepository;
+import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.orders.mappers.OrderMapper;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
@@ -24,6 +27,7 @@ import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.TotalItemPriceC
 import com.andreemeilioc.eunoia_e_comm.payments.models.entities.Payment;
 import com.andreemeilioc.eunoia_e_comm.payments.repositories.PaymentRepository;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.Shipment;
@@ -67,6 +71,10 @@ public class OrderServiceImpl implements OrderServiceContract{
     private OrderMapper orderMapper;
     @Autowired
     private AuthUtils authUtils;
+    @Autowired
+    private DiscountRepository discountRepository;
+    @Autowired
+    private DiscountServiceContract discountServiceContract;
 
     @Value("${spring.app.payment.expirationTime}")
     private Long paymentExpirationTime;
@@ -215,21 +223,21 @@ public class OrderServiceImpl implements OrderServiceContract{
         return orderMapper.orderEntityToBasicResponse(order);
     }
 
-    private OrderItem processOrderItemFromProduct(Product product, BigDecimal quantity){
-        BigDecimal tempProductUnitPriceBeforeDiscount = new BigDecimal(String.valueOf(product.getUnitPrice())).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal tempProductUnitPriceAfterDiscount = new BigDecimal(String.valueOf(product.getUnitPrice())).setScale(2, RoundingMode.HALF_UP);
+    private OrderItem processOrderItemFromProduct(Product product, BigDecimal quantity, Discount discount){
+        ProductCalculatedDiscountResponse calculatedDiscountResponse = discountServiceContract.calculateProductDiscount(product, discount);
 
         BigDecimal tempTotalPriceItem = new BigDecimal(
-                String.valueOf(tempProductUnitPriceAfterDiscount.multiply(quantity))
+                String.valueOf(calculatedDiscountResponse.getProductWithDiscount().getProductUnitPriceAfterDiscount().multiply(quantity))
         ).setScale(2, RoundingMode.HALF_UP);
 
         OrderItem tempOrderItem = new OrderItem();
         tempOrderItem.setProductId(product.getId());
         tempOrderItem.setProductName(product.getProductName());
-        tempOrderItem.setProductUnitPriceBeforeDiscount(tempProductUnitPriceBeforeDiscount);
-        tempOrderItem.setProductUnitPriceAfterDiscount(tempProductUnitPriceAfterDiscount);
-        tempOrderItem.setDiscountName("");
-        tempOrderItem.setDiscountValue(0);
+        tempOrderItem.setProductUnitPriceBeforeDiscount(calculatedDiscountResponse.getProductWithDiscount().getProductUnitPriceBeforeDiscount());
+        tempOrderItem.setProductUnitPriceAfterDiscount(calculatedDiscountResponse.getProductWithDiscount().getProductUnitPriceAfterDiscount());
+        tempOrderItem.setDiscountName(calculatedDiscountResponse.getDiscount() != null ? calculatedDiscountResponse.getDiscount().getDiscountName() : null);
+        tempOrderItem.setDiscountValue(calculatedDiscountResponse.getDiscount() != null ? calculatedDiscountResponse.getDiscount().getDiscountValue() : null);
+        tempOrderItem.setDiscountValueType(calculatedDiscountResponse.getDiscount() != null ? calculatedDiscountResponse.getDiscount().getDiscountValueType() : null);
         tempOrderItem.setQuantity(quantity);
         tempOrderItem.setTotalPrice(tempTotalPriceItem);
 
@@ -242,18 +250,31 @@ public class OrderServiceImpl implements OrderServiceContract{
         for (T product: products){
             Product tempProduct = new Product();
             BigDecimal tempQuantity = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+            Discount tempDiscount = null;
 
             if (product instanceof ProductQuantityWritingRequest){
                 tempProduct = productRepository.findById(((ProductQuantityWritingRequest) product).getProductId()).orElseThrow(
                         () -> new ResourceNotFoundException("Product with id " + ((ProductQuantityWritingRequest) product).getProductId() + " has not found")
                 );
                 tempQuantity = ((ProductQuantityWritingRequest) product).getQuantity();
+
+                if (
+                        ((ProductQuantityWritingRequest) product).getDiscountId() != null &&
+                        !(((ProductQuantityWritingRequest) product).getDiscountId().isEmpty())
+                ){
+                    try {
+                        tempDiscount = discountRepository.findById(((ProductQuantityWritingRequest) product).getDiscountId()).orElseThrow();
+                    } catch (Exception ignored){}
+                }
+
+
             } else if (product instanceof CartItem){
                 tempProduct = ((CartItem) product).getProduct();
                 tempQuantity = ((CartItem) product).getQuantity();
+                tempDiscount = ((CartItem) product).getDiscount();
             }
 
-            OrderItem tempOrderItem = processOrderItemFromProduct(tempProduct, tempQuantity);
+            OrderItem tempOrderItem = processOrderItemFromProduct(tempProduct, tempQuantity, tempDiscount);
 
             orderItems.add(tempOrderItem);
             totalPricesCallback.execute(tempOrderItem.getTotalPrice());
