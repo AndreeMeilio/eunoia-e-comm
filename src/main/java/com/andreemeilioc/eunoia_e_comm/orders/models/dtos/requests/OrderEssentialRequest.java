@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Set;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,4 +19,5 @@ public class OrderEssentialRequest {
     private String shipmentId;
     @NotEmpty
     private String paymentId;
+    private Set<String> discounts;
 }

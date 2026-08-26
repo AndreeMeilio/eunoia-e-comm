@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -29,6 +30,8 @@ public class OrderDiscount {
             nullable = false
     )
     private Integer discountValue;
+    @Enumerated(EnumType.STRING)
+    private DiscountValueTypeEnum discountValueType;
 
     @CreationTimestamp
     @Column(

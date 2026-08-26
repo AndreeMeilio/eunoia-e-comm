@@ -20,7 +20,8 @@ public interface OrderMapper {
             @Mapping(source = "orderShipment", target = "shipment"),
             @Mapping(source = "orderPayments", target = "payments"),
             @Mapping(source = "account.accountProfile.email", target = "account.email"),
-            @Mapping(target = "totalProducts", expression = "java(order.getOrderItems().size())")
+            @Mapping(target = "totalProducts", expression = "java(order.getOrderItems().size())"),
+            @Mapping(source = "orderDiscounts", target = "discounts")
     })
     OrderCompleteWritingResponse orderEntityToCompleteWritingResponse(Order order);
 

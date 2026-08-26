@@ -86,6 +86,6 @@ public class Order {
     @OneToOne(mappedBy = "order", cascade = CascadeType.PERSIST, orphanRemoval = true)
     private OrderShipment orderShipment;
 
-    @OneToMany(mappedBy = "order", orphanRemoval = true)
+    @OneToMany(mappedBy = "order", orphanRemoval = true, cascade = CascadeType.PERSIST)
     private Set<OrderDiscount> orderDiscounts = new HashSet<>();
 }

@@ -3,10 +3,14 @@ package com.andreemeilioc.eunoia_e_comm.discounts.services.contract;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCalculatedDiscountResponse;
+import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductWithDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import org.springframework.data.domain.Page;
+
+import java.util.Set;
 
 public interface DiscountServiceContract {
     DiscountBasicResponse createDiscount(DiscountWritingRequest request);
@@ -22,9 +26,21 @@ public interface DiscountServiceContract {
             String sortBy,
             String sortOrder
     );
+    Page<DiscountBasicResponse> getAllDiscountBySellerAndType(
+            String sellerId,
+            String discountType,
+            Integer page,
+            Integer size,
+            String sortBy,
+            String sortOrder
+    );
     DiscountBasicResponse getDetailDiscount(String discountId);
     DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId);
     Boolean deleteDiscount(String discountId);
 
     ProductCalculatedDiscountResponse calculateProductDiscount(Product product, Discount discount);
+
+    OrderCalculatedDiscountResponse calculateOrderDiscount(Order order, Set<Discount> discounts);
+
+
 }

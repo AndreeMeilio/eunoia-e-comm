@@ -37,6 +37,25 @@ public class DiscountController {
         );
     }
 
+    @GetMapping("/seller/{sellerId}/{discountValueType}")
+    public ResponseEntity<GenericPageRestApiResponse<List<DiscountBasicResponse>>> getAllDiscountBySellerAndType(
+            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
+            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
+            @RequestParam(name = "sortBy", required = false, defaultValue = "discountName") String sortBy,
+            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
+            @PathVariable(name = "sellerId") String sellerId,
+            @PathVariable(name = "discountValueType") String discountValueType
+    ){
+        return ResponseUtils.<DiscountBasicResponse>pageResponse(
+                discountServiceContract.getAllDiscountBySellerAndType(sellerId, discountValueType, page, size, sortBy, sortOrder),
+                "The request for discounts has been successfully",
+                page,
+                size,
+                sortBy,
+                sortOrder
+        );
+    }
+
     @GetMapping("/{discountId}")
     public ResponseEntity<GenericRestApiResponse<DiscountBasicResponse>> getDetailDiscount(@PathVariable(name = "discountId") String discountId){
         return ResponseUtils.<DiscountBasicResponse>okGenericResponse(

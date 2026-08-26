@@ -15,13 +15,11 @@ import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServi
 import com.andreemeilioc.eunoia_e_comm.orders.mappers.OrderMapper;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderPaymentBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.*;
-import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderItemRepository;
-import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderPaymentRepository;
-import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderRepository;
-import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderShipmentRepository;
+import com.andreemeilioc.eunoia_e_comm.orders.repositories.*;
 import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.OrderServiceContract;
 import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.TotalItemPriceCallback;
 import com.andreemeilioc.eunoia_e_comm.payments.models.entities.Payment;
@@ -75,6 +73,8 @@ public class OrderServiceImpl implements OrderServiceContract{
     private DiscountRepository discountRepository;
     @Autowired
     private DiscountServiceContract discountServiceContract;
+    @Autowired
+    private OrderDiscountRepository orderDiscountRepository;
 
     @Value("${spring.app.payment.expirationTime}")
     private Long paymentExpirationTime;
@@ -111,6 +111,8 @@ public class OrderServiceImpl implements OrderServiceContract{
         order.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount());
         order = processEssentialOrderData(orderRepository.save(order), orderItems, request.getShipmentId(), request.getAddressId(), request.getPaymentId());
 
+        order = processOrderDiscount(order, request.getDiscounts());
+
         return orderMapper.orderEntityToCompleteWritingResponse(order);
     }
 
@@ -141,6 +143,8 @@ public class OrderServiceImpl implements OrderServiceContract{
         order.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount());
         order.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount());
         order = processEssentialOrderData(orderRepository.save(order), orderItems, request.getShipmentId(), request.getAddressId(), request.getPaymentId());
+
+        order = processOrderDiscount(order, request.getDiscounts());
 
         return orderMapper.orderEntityToCompleteWritingResponse(order);
     }
@@ -316,6 +320,17 @@ public class OrderServiceImpl implements OrderServiceContract{
         order.setOrderItems(orderItems);
         order.setOrderShipment(orderShipment);
         order.getOrderPayments().add(orderPayment);
+
+        return order;
+    }
+
+    private Order processOrderDiscount(Order order, Set<String> discounts){
+        if (discounts != null && !discounts.isEmpty()){
+            Set<Discount> discountsOrder = discountRepository.findAllByIdInOrderByTypeDesc(discounts);
+
+            OrderCalculatedDiscountResponse orderCalculatedDiscountResponse = discountServiceContract.calculateOrderDiscount(order, discountsOrder);
+            order.setOrderDiscounts(new HashSet<>(orderDiscountRepository.saveAll(orderCalculatedDiscountResponse.getDiscounts())));
+        }
 
         return order;
     }
