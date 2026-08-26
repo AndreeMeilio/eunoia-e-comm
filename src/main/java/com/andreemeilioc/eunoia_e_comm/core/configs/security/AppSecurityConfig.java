@@ -63,21 +63,21 @@ public class AppSecurityConfig {
                                 .requestMatchers("/api/accounts/role/**").hasAnyRole(RoleNameEnum.ROLE_ADMIN.name().substring(5))
                                 .requestMatchers("/api/accounts/address/**").authenticated()
 
-                                .requestMatchers(HttpMethod.POST, "/api/discounts/**")
-                                .hasAnyRole(
-                                        RoleNameEnum.ROLE_ADMIN.name().substring(5),
-                                        RoleNameEnum.ROLE_SELLER.name().substring(5)
-                                )
-                                .requestMatchers(HttpMethod.PUT, "/api/discounts/**")
-                                .hasAnyRole(
-                                        RoleNameEnum.ROLE_ADMIN.name().substring(5),
-                                        RoleNameEnum.ROLE_SELLER.name().substring(5)
-                                )
-                                .requestMatchers(HttpMethod.DELETE, "/api/discounts/**")
-                                .hasAnyRole(
-                                        RoleNameEnum.ROLE_ADMIN.name().substring(5),
-                                        RoleNameEnum.ROLE_SELLER.name().substring(5)
-                                )
+//                                .requestMatchers(HttpMethod.POST, "/api/discounts/**")
+//                                .hasAnyRole(
+//                                        RoleNameEnum.ROLE_ADMIN.name().substring(5),
+//                                        RoleNameEnum.ROLE_SELLER.name().substring(5)
+//                                )
+//                                .requestMatchers(HttpMethod.PUT, "/api/discounts/**")
+//                                .hasAnyRole(
+//                                        RoleNameEnum.ROLE_ADMIN.name().substring(5),
+//                                        RoleNameEnum.ROLE_SELLER.name().substring(5)
+//                                )
+//                                .requestMatchers(HttpMethod.DELETE, "/api/discounts/**")
+//                                .hasAnyRole(
+//                                        RoleNameEnum.ROLE_ADMIN.name().substring(5),
+//                                        RoleNameEnum.ROLE_SELLER.name().substring(5)
+//                                )
 
                                 .requestMatchers(HttpMethod.GET, "/api/discounts/**").permitAll()
                                 .anyRequest().permitAll()

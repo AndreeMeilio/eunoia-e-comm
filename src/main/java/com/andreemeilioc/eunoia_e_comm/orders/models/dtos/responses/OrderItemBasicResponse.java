@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses;
 
+import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 
@@ -30,6 +31,7 @@ public class OrderItemBasicResponse {
     private BigDecimal productUnitPriceAfterDiscount;
     private String discountName;
     private Integer discountValue;
+    private DiscountValueTypeEnum discountValueType;
     private BigDecimal quantity;
     private BigDecimal totalPrice;
 }

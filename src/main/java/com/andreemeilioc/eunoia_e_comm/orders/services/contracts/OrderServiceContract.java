@@ -1,9 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.orders.services.contracts;
 
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderGenerateNewPaymentRequest;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderPaymentCheckStatusRequest;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderUpdateStatusRequest;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderPaymentBasicResponse;
@@ -26,4 +23,6 @@ public interface OrderServiceContract {
     OrderPaymentBasicResponse orderGenerateNewPayment(OrderGenerateNewPaymentRequest request);
 
     OrderBasicResponse orderUpdateStatus(OrderUpdateStatusRequest request);
+
+    OrderCompleteWritingResponse createOrderFromCart(OrderEssentialRequest request);
 }

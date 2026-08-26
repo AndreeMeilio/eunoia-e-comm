@@ -94,12 +94,4 @@ public class Product {
 
     @OneToMany(mappedBy = "product")
     private Set<ReviewProduct> reviewProducts;
-
-    @ManyToMany
-    @JoinTable(
-            name = "discount_products",
-            joinColumns = @JoinColumn(name = "product_id"),
-            inverseJoinColumns = @JoinColumn(name = "discount_id")
-    )
-    private Set<Discount> discounts;
 }

@@ -22,6 +22,7 @@ public class DiscountWritingRequest {
     @Pattern(regexp = "^(PERCENTAGE|FIXED)$", message = "the value of discountValueType is either PERCENTAGE or FIXED")
     private String discountValueType;
     private String description;
+    private BigDecimal percentageDiscountMaxAmount;
     @FutureOrPresent
     private LocalDateTime startDate;
     @Future
@@ -31,5 +32,6 @@ public class DiscountWritingRequest {
     @NotEmpty
     @Pattern(regexp = "^(PRODUCT|TRANSACTION)$", message = "the value of type is either PRODUCT or TRANSACTION")
     private String type;
+    private Boolean isDefault;
 }
 

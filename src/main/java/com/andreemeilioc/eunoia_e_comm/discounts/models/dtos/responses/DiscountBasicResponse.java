@@ -29,9 +29,11 @@ public class DiscountBasicResponse {
     private String discountName;
     private Integer discountValue;
     private DiscountValueTypeEnum discountValueType;
+    private BigDecimal percentageDiscountMaxAmount;
     private String description;
     private LocalDateTime startDate;
     private LocalDateTime endDate;
     private BigDecimal minimumPurchase;
     private DiscountTypeEnum type;
+    private Boolean isDefault;
 }

@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
 @JsonPropertyOrder({
         "id",
         "productName",
@@ -19,14 +19,6 @@ import java.math.BigDecimal;
         "status",
         "image"
 })
-public class ProductBasicResponse {
-    @EqualsAndHashCode.Include
-    private String id;
-    private String productName;
-    private String description;
+public class ProductBasicResponse extends ProductEssentialResponse{
     private BigDecimal unitPrice;
-    private BigDecimal stock;
-    private ProductStatusEnum status;
-    private String image;
-    private CategoryBasicResponse category;
 }

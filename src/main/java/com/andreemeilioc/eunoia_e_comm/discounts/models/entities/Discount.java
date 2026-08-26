@@ -41,6 +41,7 @@ public class Discount {
     @Enumerated(EnumType.STRING)
 
     private DiscountValueTypeEnum discountValueType;
+    private BigDecimal percentageDiscountMaxAmount;
     private String description;
     @Column(
             nullable = false
@@ -50,6 +51,8 @@ public class Discount {
             nullable = false
     )
     private LocalDateTime endDate;
+    @ColumnDefault("false")
+    private Boolean isDefault;
     @ColumnDefault("0.00")
     private BigDecimal minimumPurchase;
     @Enumerated(EnumType.STRING)
@@ -75,26 +78,27 @@ public class Discount {
             String discountName,
             Integer discountValue,
             DiscountValueTypeEnum discountValueType,
+            BigDecimal percentageDiscountMaxAmount,
             String description,
             LocalDateTime startDate,
             LocalDateTime endDate,
             BigDecimal minimumPurchase,
-            DiscountTypeEnum type
+            DiscountTypeEnum type,
+            Boolean isDefault
     ) {
         this.discountName = discountName;
         this.discountValue = discountValue;
         this.discountValueType = discountValueType;
+        this.percentageDiscountMaxAmount = percentageDiscountMaxAmount;
         this.description = description;
         this.startDate = startDate;
         this.endDate = endDate;
         this.minimumPurchase = minimumPurchase;
         this.type = type;
+        this.isDefault = isDefault;
     }
 
     @ManyToOne
-    @JoinColumn(name = "account_id")
-    private Account account;
-
-    @ManyToMany(mappedBy = "discounts")
-    private Set<Product> products;
+    @JoinColumn(name = "seller_id")
+    private Account seller;
 }

@@ -7,7 +7,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface DiscountRepository extends JpaRepository<Discount, String> {
-    Page<Discount> findAllByAccount(Pageable pageable, Account account);
+    Page<Discount> findAllBySeller(Pageable pageable, Account account);
+
+    Optional<Discount> findBySellerAndIsDefault(Account account, Boolean isDefault);
+
 }

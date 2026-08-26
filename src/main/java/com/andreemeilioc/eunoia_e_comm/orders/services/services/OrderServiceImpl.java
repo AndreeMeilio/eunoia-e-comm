@@ -3,13 +3,14 @@ package com.andreemeilioc.eunoia_e_comm.orders.services.services;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Address;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressRepository;
+import com.andreemeilioc.eunoia_e_comm.carts.models.entities.Cart;
+import com.andreemeilioc.eunoia_e_comm.carts.models.entities.CartItem;
+import com.andreemeilioc.eunoia_e_comm.carts.repositories.CartRepository;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.orders.mappers.OrderMapper;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderGenerateNewPaymentRequest;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderPaymentCheckStatusRequest;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderUpdateStatusRequest;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderPaymentBasicResponse;
@@ -19,6 +20,7 @@ import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderPaymentRepositor
 import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderRepository;
 import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderShipmentRepository;
 import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.OrderServiceContract;
+import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.TotalItemPriceCallback;
 import com.andreemeilioc.eunoia_e_comm.payments.models.entities.Payment;
 import com.andreemeilioc.eunoia_e_comm.payments.repositories.PaymentRepository;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
@@ -36,8 +38,10 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.function.Function;
 
 @Service
 public class OrderServiceImpl implements OrderServiceContract{
@@ -55,6 +59,8 @@ public class OrderServiceImpl implements OrderServiceContract{
     private ShipmentRepository shipmentRepository;
     @Autowired
     private PaymentRepository paymentRepository;
+    @Autowired
+    private CartRepository cartRepository;
     @Autowired
     private AccountAddressRepository addressRepository;
     @Autowired
@@ -79,76 +85,54 @@ public class OrderServiceImpl implements OrderServiceContract{
     public OrderCompleteWritingResponse createOrder(OrderWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
 
-        BigDecimal totalPriceForOrder = new BigDecimal("0.0");
-
-        Set<OrderItem> orderItems = new HashSet<>();
-        for (ProductQuantityWritingRequest product: request.getProducts()){
-            final Product tempProduct = productRepository.findById(product.getProductId()).orElseThrow(
-                    () -> new ResourceNotFoundException("Product with id " + product.getProductId() + " has not found")
-            );
-
-            BigDecimal tempProductUnitPriceBeforeDiscount = new BigDecimal(String.valueOf(tempProduct.getUnitPrice()));
-            BigDecimal tempProductUnitPriceAfterDiscount = new BigDecimal(String.valueOf(tempProduct.getUnitPrice()));
-
-            BigDecimal tempTotalPriceItem = new BigDecimal(
-                    String.valueOf(tempProductUnitPriceAfterDiscount.multiply(product.getQuantity()))
-            );
-
-            OrderItem tempOrderItem = new OrderItem();
-            tempOrderItem.setProductId(tempProduct.getId());
-            tempOrderItem.setProductName(tempProduct.getProductName());
-            tempOrderItem.setProductUnitPriceBeforeDiscount(tempProductUnitPriceBeforeDiscount);
-            tempOrderItem.setProductUnitPriceAfterDiscount(tempProductUnitPriceAfterDiscount);
-            tempOrderItem.setDiscountName("");
-            tempOrderItem.setDiscountValue(0);
-            tempOrderItem.setQuantity(product.getQuantity());
-            tempOrderItem.setTotalPrice(tempTotalPriceItem);
-
-            orderItems.add(tempOrderItem);
-            totalPriceForOrder = totalPriceForOrder.add(tempTotalPriceItem);
-        }
         Order order = new Order(
                 LocalDateTime.now(),
-                totalPriceForOrder,
-                totalPriceForOrder,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
                 OrderStatusEnum.PENDING,
                 account
         );
-        order = orderRepository.save(order);
 
-        final Shipment shipment = shipmentRepository.findById(request.getShipmentId()).orElseThrow(
-                () -> new ResourceNotFoundException("Shipment with id " + request.getShipmentId() + " has not found")
+        final Order immutableOrder = order;
+        Set<OrderItem> orderItems = this.<ProductQuantityWritingRequest>processAllOrderItem(request.getProducts(), (totalItemPrice -> {
+            immutableOrder.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount().add(totalItemPrice));
+            immutableOrder.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount().add(totalItemPrice));
+        }));
+
+        order.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount());
+        order.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount());
+        order = processEssentialOrderData(orderRepository.save(order), orderItems, request.getShipmentId(), request.getAddressId(), request.getPaymentId());
+
+        return orderMapper.orderEntityToCompleteWritingResponse(order);
+    }
+
+    @Transactional
+    @Override
+    public OrderCompleteWritingResponse createOrderFromCart(OrderEssentialRequest request) {
+        final Account account = authUtils.getActiveAccount();
+        final Cart cart = cartRepository.findByAccount(account).orElseThrow(
+                () -> new ResourceNotFoundException("Cart in this account has not found")
         );
-        final Address address = addressRepository.findById(request.getAddressId()).orElseThrow(
-                () -> new ResourceNotFoundException("Address with id " + request.getAddressId() + " has not found")
+        if (cart.getCartItems() == null || cart.getCartItems().isEmpty())
+            throw new ResourceUniqueException("Product in cart with id " + cart.getId() + " is empty");
+
+        Order order = new Order(
+                LocalDateTime.now(),
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                OrderStatusEnum.PENDING,
+                account
         );
 
-        OrderShipment orderShipment = orderMapper.orderShipmentAndAddressToEntity(shipment, address);
-        orderShipment.setOrder(order);
+        final Order immutableOrder = order;
+        Set<OrderItem> orderItems = this.<CartItem>processAllOrderItem(cart.getCartItems().stream().toList(), (totalItemPrice -> {
+            immutableOrder.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount().add(totalItemPrice));
+            immutableOrder.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount().add(totalItemPrice));
+        }));
 
-        final Payment payment = paymentRepository.findById(request.getPaymentId()).orElseThrow(
-                () -> new ResourceNotFoundException("Payment with id " + request.getPaymentId() + " has not found")
-        );
-
-        OrderPayment orderPayment = orderMapper.paymentToOrderPaymentEntity(payment);
-        orderPayment.setAttemptCounter(1);
-        orderPayment.setPaymentStatus(OrderPaymentStatusEnum.PENDING);
-        orderPayment.setPaymentExpired(LocalDateTime.now().plusHours(paymentExpirationTime));
-        orderPayment.setPaymentAmount(BigDecimal.ZERO);
-        orderPayment.setOrder(order);
-
-        Order finalOrder = order;
-        orderItems = new HashSet<>(
-                orderItemRepository.saveAll(orderItems.stream().peek(
-                        item -> item.setOrder(finalOrder)
-                ).toList())
-        );
-        orderShipment = orderShipmentRepository.save(orderShipment);
-        orderPayment = orderPaymentRepository.save(orderPayment);
-
-        order.setOrderItems(orderItems);
-        order.setOrderShipment(orderShipment);
-        order.getOrderPayments().add(orderPayment);
+        order.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount());
+        order.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount());
+        order = processEssentialOrderData(orderRepository.save(order), orderItems, request.getShipmentId(), request.getAddressId(), request.getPaymentId());
 
         return orderMapper.orderEntityToCompleteWritingResponse(order);
     }
@@ -229,5 +213,89 @@ public class OrderServiceImpl implements OrderServiceContract{
         order.setOrderStatus(OrderStatusEnum.valueOf(request.getNewStatus()));
 
         return orderMapper.orderEntityToBasicResponse(order);
+    }
+
+    private OrderItem processOrderItemFromProduct(Product product, BigDecimal quantity){
+        BigDecimal tempProductUnitPriceBeforeDiscount = new BigDecimal(String.valueOf(product.getUnitPrice())).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal tempProductUnitPriceAfterDiscount = new BigDecimal(String.valueOf(product.getUnitPrice())).setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal tempTotalPriceItem = new BigDecimal(
+                String.valueOf(tempProductUnitPriceAfterDiscount.multiply(quantity))
+        ).setScale(2, RoundingMode.HALF_UP);
+
+        OrderItem tempOrderItem = new OrderItem();
+        tempOrderItem.setProductId(product.getId());
+        tempOrderItem.setProductName(product.getProductName());
+        tempOrderItem.setProductUnitPriceBeforeDiscount(tempProductUnitPriceBeforeDiscount);
+        tempOrderItem.setProductUnitPriceAfterDiscount(tempProductUnitPriceAfterDiscount);
+        tempOrderItem.setDiscountName("");
+        tempOrderItem.setDiscountValue(0);
+        tempOrderItem.setQuantity(quantity);
+        tempOrderItem.setTotalPrice(tempTotalPriceItem);
+
+        return tempOrderItem;
+    }
+
+    private <T> Set<OrderItem> processAllOrderItem(List<T> products, TotalItemPriceCallback totalPricesCallback){
+
+        Set<OrderItem> orderItems = new HashSet<>();
+        for (T product: products){
+            Product tempProduct = new Product();
+            BigDecimal tempQuantity = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+
+            if (product instanceof ProductQuantityWritingRequest){
+                tempProduct = productRepository.findById(((ProductQuantityWritingRequest) product).getProductId()).orElseThrow(
+                        () -> new ResourceNotFoundException("Product with id " + ((ProductQuantityWritingRequest) product).getProductId() + " has not found")
+                );
+                tempQuantity = ((ProductQuantityWritingRequest) product).getQuantity();
+            } else if (product instanceof CartItem){
+                tempProduct = ((CartItem) product).getProduct();
+                tempQuantity = ((CartItem) product).getQuantity();
+            }
+
+            OrderItem tempOrderItem = processOrderItemFromProduct(tempProduct, tempQuantity);
+
+            orderItems.add(tempOrderItem);
+            totalPricesCallback.execute(tempOrderItem.getTotalPrice());
+        }
+
+        return orderItems;
+    }
+
+    private Order processEssentialOrderData(Order order, Set<OrderItem> orderItems, String shipmentId, String addressId, String paymentId){
+        final Shipment shipment = shipmentRepository.findById(shipmentId).orElseThrow(
+                () -> new ResourceNotFoundException("Shipment with id " + shipmentId + " has not found")
+        );
+        final Address address = addressRepository.findById(addressId).orElseThrow(
+                () -> new ResourceNotFoundException("Address with id " + addressId + " has not found")
+        );
+
+        OrderShipment orderShipment = orderMapper.orderShipmentAndAddressToEntity(shipment, address);
+        orderShipment.setOrder(order);
+
+        final Payment payment = paymentRepository.findById(paymentId).orElseThrow(
+                () -> new ResourceNotFoundException("Payment with id " + paymentId + " has not found")
+        );
+
+        OrderPayment orderPayment = orderMapper.paymentToOrderPaymentEntity(payment);
+        orderPayment.setAttemptCounter(1);
+        orderPayment.setPaymentStatus(OrderPaymentStatusEnum.PENDING);
+        orderPayment.setPaymentExpired(LocalDateTime.now().plusHours(paymentExpirationTime));
+        orderPayment.setPaymentAmount(BigDecimal.ZERO);
+        orderPayment.setOrder(order);
+
+        orderItems = new HashSet<>(
+                orderItemRepository.saveAll(orderItems.stream().peek(
+                        item -> item.setOrder(order)
+                ).toList())
+        );
+        orderShipment = orderShipmentRepository.save(orderShipment);
+        orderPayment = orderPaymentRepository.save(orderPayment);
+
+        order.setOrderItems(orderItems);
+        order.setOrderShipment(orderShipment);
+        order.getOrderPayments().add(orderPayment);
+
+        return order;
     }
 }

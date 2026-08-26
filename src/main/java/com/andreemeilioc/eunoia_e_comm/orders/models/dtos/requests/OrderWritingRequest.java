@@ -15,15 +15,8 @@ import java.util.List;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class OrderWritingRequest {
+public class OrderWritingRequest extends OrderEssentialRequest{
     @NotEmpty
     @Size(min = 1)
     private List<ProductQuantityWritingRequest> products = new ArrayList<>();
-    @NotEmpty
-    private String addressId;
-    @NotEmpty
-    private String shipmentId;
-    @NotEmpty
-    private String paymentId;
-
 }

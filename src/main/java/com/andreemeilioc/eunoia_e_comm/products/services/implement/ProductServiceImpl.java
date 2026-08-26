@@ -3,9 +3,15 @@ package com.andreemeilioc.eunoia_e_comm.products.services.implement;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
+import com.andreemeilioc.eunoia_e_comm.discounts.mappers.DiscountMapper;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.products.mappers.ProductMapper;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductWithDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Category;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.CategoryRepository;
@@ -19,6 +25,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 @Service
 public class ProductServiceImpl implements ProductServiceContract {
 
@@ -28,6 +37,8 @@ public class ProductServiceImpl implements ProductServiceContract {
     private CategoryRepository categoryRepository;
     @Autowired
     private ProductMapper productMapper;
+    @Autowired
+    private DiscountMapper discountMapper;
     @Autowired
     private AuthUtils authUtils;
 

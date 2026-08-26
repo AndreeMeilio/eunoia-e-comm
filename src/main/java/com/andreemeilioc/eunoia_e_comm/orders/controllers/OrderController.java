@@ -3,10 +3,7 @@ package com.andreemeilioc.eunoia_e_comm.orders.controllers;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderGenerateNewPaymentRequest;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderPaymentCheckStatusRequest;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderUpdateStatusRequest;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.OrderWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderPaymentBasicResponse;
@@ -57,6 +54,14 @@ public class OrderController {
         return ResponseUtils.createdGenericResponse(
                 orderServiceContract.createOrder(request),
                 "The order creation has been successfully"
+        );
+    }
+
+    @PostMapping("/cart/submit")
+    public ResponseEntity<GenericRestApiResponse<OrderCompleteWritingResponse>> createOrderFromCart(@Valid @RequestBody OrderEssentialRequest request){
+        return ResponseUtils.createdGenericResponse(
+                orderServiceContract.createOrderFromCart(request),
+                "The order creation from cart has been successfully"
         );
     }
 

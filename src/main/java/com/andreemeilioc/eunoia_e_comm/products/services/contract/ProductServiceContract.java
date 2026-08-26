@@ -1,8 +1,11 @@
 package com.andreemeilioc.eunoia_e_comm.products.services.contract;
 
 
+import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import org.springframework.data.domain.Page;
 
 public interface ProductServiceContract {
