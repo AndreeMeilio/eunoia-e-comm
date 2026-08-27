@@ -54,7 +54,8 @@ public class AppSecurityConfig {
                         "/api/carts/**",
                         "/api/shipments/**",
                         "/api/payments/**",
-                        "/api/orders/**"
+                        "/api/orders/**",
+                        "/api/wishlists/**"
                 )
                 .authorizeHttpRequests(requests ->
                         requests
