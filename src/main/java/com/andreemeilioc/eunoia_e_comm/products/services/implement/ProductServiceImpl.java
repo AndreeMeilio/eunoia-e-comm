@@ -8,14 +8,17 @@ import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountB
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.products.mappers.ProductMapper;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductStatusUpdateRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductWithDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Category;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.CategoryRepository;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
+import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductSpecification;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.ProductServiceContract;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +26,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -43,28 +47,37 @@ public class ProductServiceImpl implements ProductServiceContract {
     private AuthUtils authUtils;
 
     @Override
-    public Page<ProductBasicResponse> getAllProducts(Integer page, Integer size, String sortBy, String sortOrder) {
+    public Page<ProductBasicResponse> getAllProducts(Integer page, Integer size, String sortBy, String sortOrder, String categoryName, String key) {
         final Pageable pageable = PageRequest.of(
                 page,
                 size,
                 Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
         );
 
-        final Page<Product> products = productRepository.findAll(pageable);
+        final Specification<Product> spec = Specification
+                .where(ProductSpecification.productCategoryName(categoryName))
+                .and(ProductSpecification.productSearchProductName(key));
+
+        final Page<Product> products = productRepository.findAll(spec, pageable);
 
         return products.map(product -> productMapper.productEntityToBasicResponse(product));
     }
 
     @Override
-    public Page<ProductBasicResponse> getAllProductBySeller(Integer page, Integer size, String sortBy, String sortOrder) {
+    public Page<ProductBasicResponse> getAllProductBySeller(Integer page, Integer size, String sortBy, String sortOrder, String categoryName, String key) {
         final Account account = authUtils.getActiveAccount();
+
+        final Specification<Product> spec = Specification
+                .where(ProductSpecification.productCategoryName(categoryName))
+                .and(ProductSpecification.productSearchProductName(key))
+                .and(ProductSpecification.productBySeller(account));
         final Pageable pageable = PageRequest.of(
                 page,
                 size,
                 Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
         );
 
-        final Page<Product> products = productRepository.findAllBySeller(pageable, account);
+        final Page<Product> products = productRepository.findAll(spec, pageable);
 
         return products.map(product -> productMapper.productEntityToBasicResponse(product));
     }
@@ -125,5 +138,16 @@ public class ProductServiceImpl implements ProductServiceContract {
         productRepository.delete(product);
 
         return true;
+    }
+
+    @Transactional
+    @Override
+    public ProductBasicResponse updateProductStatus(ProductStatusUpdateRequest request) {
+        Product product = productRepository.findById(request.getProductId()).orElseThrow(
+                () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
+        );
+        product.setStatus(ProductStatusEnum.valueOf(request.getStatus()));
+
+        return productMapper.productEntityToBasicResponse(product);
     }
 }
