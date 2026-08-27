@@ -3,8 +3,11 @@ package com.andreemeilioc.eunoia_e_comm.accounts.controllers;
 import com.andreemeilioc.eunoia_e_comm.accounts.mappers.AccountMapper;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountLoginRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountRegisterRequest;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveAccountWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveBlacklistAccountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountEssentialAuthResponse;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
@@ -17,10 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")

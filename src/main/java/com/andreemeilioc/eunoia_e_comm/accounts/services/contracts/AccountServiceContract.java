@@ -1,13 +1,13 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.services.contracts;
 
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountLoginRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountRegisterRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.RoleWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountEssentialAuthResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRoleWritingResponse;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
+import org.springframework.data.domain.Page;
 
 public interface AccountServiceContract {
     AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request);
@@ -19,4 +19,18 @@ public interface AccountServiceContract {
 
     AccountRoleWritingResponse accountRemoveRole(RoleWritingRequest request) throws JwtTokenException;
     Account accountRemoveRole(Account account, RoleNameEnum role);
+
+    NonActiveAccountBasicResponse blacklistAccount(NonActiveBlacklistAccountWritingRequest request);
+    NonActiveAccountBasicResponse openBlacklistAccount(NonActiveBlacklistAccountWritingRequest request);
+    NonActiveAccountBasicResponse deactivateAccount(NonActiveAccountWritingRequest request);
+    NonActiveAccountBasicResponse activateAccount(NonActiveAccountWritingRequest request);
+    Page<NonActiveAccountBasicResponse> getAllNonActiveAccountLog(
+            Integer page,
+            Integer size,
+            String sortBy,
+            String sortOrder,
+            String accountId,
+            String actionById,
+            String actionType
+    );
 }

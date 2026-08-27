@@ -1,18 +1,13 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.mappers.AccountMapper;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountLoginRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountRegisterRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.RoleWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.accounts.mappers.NonActiveAccountMapper;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountEssentialAuthResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRoleWritingResponse;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.AccountProfile;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Role;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
-import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountProfileRepository;
-import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
-import com.andreemeilioc.eunoia_e_comm.accounts.repositories.RoleRepository;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.*;
+import com.andreemeilioc.eunoia_e_comm.accounts.repositories.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
@@ -21,6 +16,11 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueExc
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -28,6 +28,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
@@ -47,6 +48,10 @@ public class AccountServiceImpl implements AccountServiceContract {
     private AuthenticationManager authenticationManager;
     @Autowired
     private RoleServiceContract roleServiceContract;
+    @Autowired
+    private NonActiveAccountMapper nonActiveAccountMapper;
+    @Autowired
+    private NonActiveAccountLogRepository nonActiveAccountLogRepository;
     @Autowired
     private AuthUtils authUtils;
 
@@ -122,5 +127,86 @@ public class AccountServiceImpl implements AccountServiceContract {
         account = accountRepository.save(account);
 
         return account;
+    }
+
+    @Transactional
+    @Override
+    public NonActiveAccountBasicResponse blacklistAccount(NonActiveBlacklistAccountWritingRequest request) {
+        final Account actionBy = authUtils.getActiveAccount();
+
+        Account accountToBlacklisted = accountRepository.findById(request.getAccountId()).orElseThrow(
+                () -> new ResourceNotFoundException("Account with id " + request.getAccountId() + " has not found")
+        );
+        accountToBlacklisted.setIsBlacklisted(true);
+
+        return nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(
+                processNonActiveAccountLog(accountToBlacklisted, actionBy, NonActiveActionTypeEnum.BLACKLISTED, request.getReason())
+        );
+    }
+
+    @Override
+    public NonActiveAccountBasicResponse openBlacklistAccount(NonActiveBlacklistAccountWritingRequest request) {
+        final Account actionBy = authUtils.getActiveAccount();
+
+        Account accountToBlacklisted = accountRepository.findById(request.getAccountId()).orElseThrow(
+                () -> new ResourceNotFoundException("Account with id " + request.getAccountId() + " has not found")
+        );
+        accountToBlacklisted.setIsBlacklisted(false);
+
+        return nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(
+                processNonActiveAccountLog(accountToBlacklisted, actionBy, NonActiveActionTypeEnum.UNBLACKLISTED, request.getReason())
+        );
+    }
+
+    @Override
+    public NonActiveAccountBasicResponse deactivateAccount(NonActiveAccountWritingRequest request) {
+        Account account = authUtils.getActiveAccount();
+        account.setIsDisabled(true);
+
+        return nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(
+                processNonActiveAccountLog(account, account, NonActiveActionTypeEnum.DISABLED, request.getReason())
+        );
+    }
+
+    @Override
+    public NonActiveAccountBasicResponse activateAccount(NonActiveAccountWritingRequest request) {
+        Account account = authUtils.getActiveAccount();
+        account.setIsDisabled(false);
+
+        return nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(
+                processNonActiveAccountLog(account, account, NonActiveActionTypeEnum.UNDISABLED, request.getReason())
+        );
+    }
+
+    @Override
+    public Page<NonActiveAccountBasicResponse> getAllNonActiveAccountLog(Integer page, Integer size, String sortBy, String sortOrder, String accountId, String actionById, String actionType) {
+        final Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
+        );
+
+        Specification<NonActiveAccountLog> specification = Specification
+                .where(
+                        NonActiveAccountLogSpesification.accountIdEquals(accountId)
+                )
+                .and(NonActiveAccountLogSpesification.actionByIdEquals(actionById))
+                .and(NonActiveAccountLogSpesification.actionEquals(actionType));
+
+        Page<NonActiveAccountLog> nonActiveAccountLogPage = nonActiveAccountLogRepository.findAll(specification, pageable);
+
+        return nonActiveAccountLogPage.map(log -> nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(log));
+    }
+
+    private NonActiveAccountLog processNonActiveAccountLog(Account accountToBeNonActive, Account actionBy, NonActiveActionTypeEnum action, String reason){
+        NonActiveAccountLog nonActiveAccountLog = new NonActiveAccountLog(
+                action,
+                LocalDateTime.now(),
+                reason,
+                accountToBeNonActive,
+                actionBy
+        );
+
+        return nonActiveAccountLogRepository.save(nonActiveAccountLog);
     }
 }
