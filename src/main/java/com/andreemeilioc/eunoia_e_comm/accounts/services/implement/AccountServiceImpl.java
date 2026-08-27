@@ -10,6 +10,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.AuthenticationMistakeException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
@@ -203,6 +204,19 @@ public class AccountServiceImpl implements AccountServiceContract {
         return nonActiveAccountLogPage.map(log -> nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(log));
     }
 
+    @Transactional
+    @Override
+    public Boolean changePassword(AccountChangePasswordRequest request) {
+        Account account = authUtils.getActiveAccount();
+
+        UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.unauthenticated(account.getUsername(), request.getOldPassword());
+
+        authenticationManager.authenticate(usernamePasswordAuthenticationToken);
+
+        account.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        return true;
+    }
+
     private NonActiveAccountLog processNonActiveAccountLog(Account accountToBeNonActive, Account actionBy, NonActiveActionTypeEnum action, String reason){
         NonActiveAccountLog nonActiveAccountLog = new NonActiveAccountLog(
                 action,
@@ -217,10 +231,10 @@ public class AccountServiceImpl implements AccountServiceContract {
 
     private Boolean checkForActiveAccount(Account account) {
         if (account.getIsDisabled())
-            throw new JwtTokenException("Your account has been disabled");
+            throw new AuthenticationMistakeException("Your account has been disabled");
 
         if (account.getIsBlacklisted())
-            throw new JwtTokenException("Your account has been on the Blacklisted");
+            throw new AuthenticationMistakeException("Your account has been on the Blacklisted");
 
         return true;
     }

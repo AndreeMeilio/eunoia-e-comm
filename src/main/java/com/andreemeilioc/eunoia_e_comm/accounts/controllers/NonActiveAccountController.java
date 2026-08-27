@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.controllers;
 
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountChangePasswordRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveAccountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveBlacklistAccountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
@@ -72,6 +73,14 @@ public class NonActiveAccountController {
         return ResponseUtils.<NonActiveAccountBasicResponse>okGenericResponse(
                 accountServiceContract.activateAccount(request),
                 "The account activate has been successfully"
+        );
+    }
+
+    @PutMapping("/change-password")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> changePassword(@Valid @RequestBody AccountChangePasswordRequest request){
+        return ResponseUtils.<Boolean>okGenericResponse(
+                accountServiceContract.changePassword(request),
+                "The password changing has been successfully"
         );
     }
 }

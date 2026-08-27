@@ -33,4 +33,6 @@ public interface AccountServiceContract {
             String actionById,
             String actionType
     );
+
+    Boolean changePassword(AccountChangePasswordRequest request);
 }

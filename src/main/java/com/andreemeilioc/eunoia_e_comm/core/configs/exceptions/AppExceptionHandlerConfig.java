@@ -52,4 +52,13 @@ public class AppExceptionHandlerConfig {
                 exception.getMessage()
         ), HttpStatus.NOT_FOUND);
     }
+
+    @ExceptionHandler(AuthenticationMistakeException.class)
+    public ResponseEntity<GenericRestApiResponse<String>> authenticationMistakeException(AuthenticationMistakeException exception){
+        return new ResponseEntity<>(new GenericRestApiResponse<>(
+                RestApiStatusEnum.fail,
+                "The authentication has failed",
+                exception.getMessage()
+        ), HttpStatus.FORBIDDEN);
+    }
 }
