@@ -29,6 +29,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -78,9 +79,13 @@ public class AccountServiceImpl implements AccountServiceContract {
         UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.unauthenticated(login.getUsername(), login.getPassword());
 
         Authentication authentication = authenticationManager.authenticate(usernamePasswordAuthenticationToken);
-        SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        return (Account) authentication.getPrincipal();
+        Account accountAuth = (Account) authentication.getPrincipal();
+
+        if (checkForActiveAccount(Objects.requireNonNull(accountAuth)))
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        return accountAuth;
     }
 
     @Override
@@ -208,5 +213,15 @@ public class AccountServiceImpl implements AccountServiceContract {
         );
 
         return nonActiveAccountLogRepository.save(nonActiveAccountLog);
+    }
+
+    private Boolean checkForActiveAccount(Account account) {
+        if (account.getIsDisabled())
+            throw new JwtTokenException("Your account has been disabled");
+
+        if (account.getIsBlacklisted())
+            throw new JwtTokenException("Your account has been on the Blacklisted");
+
+        return true;
     }
 }
