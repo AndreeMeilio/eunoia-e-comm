@@ -23,7 +23,7 @@ public class DiscountWritingRequest {
     private String discountValueType;
     private String description;
     private BigDecimal percentageDiscountMaxAmount;
-    @FutureOrPresent
+    @NotNull
     private LocalDateTime startDate;
     @Future
     private LocalDateTime endDate;

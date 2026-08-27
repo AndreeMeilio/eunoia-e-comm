@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -86,9 +87,12 @@ public class DiscountServiceImpl implements DiscountServiceContract {
             Integer page,
             Integer size,
             String sortBy,
-            String sortOrder
+            String sortOrder,
+            String sellerId
     ) {
-        final Account account = authUtils.getActiveAccount();
+        final Account account = accountRepository.findById(sellerId).orElseThrow(
+                () -> new ResourceNotFoundException("Seller with id " + sellerId + " has not found")
+        );
         final Pageable pageable = PageRequest.of(
                 page,
                 size,
@@ -163,6 +167,48 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         discountRepository.delete(discount);
 
         return true;
+    }
+
+    @Override
+    public Discount checkForAvailabilityDiscount(String discountId, Product product, BigDecimal quantity) {
+        Discount discount = null;
+        if (discountId != null && !discountId.isEmpty()){
+            try {
+                discount = discountRepository.findById(discountId).orElseThrow();
+            } catch (Exception ignored){
+                try {
+                    discount = discountRepository.findBySellerAndIsDefault(
+                            product.getSeller(),
+                            true
+                    ).orElseThrow();
+                } catch (Exception ignoredAgain){}
+            }
+        } else {
+            try {
+                discount = discountRepository.findBySellerAndIsDefault(
+                        product.getSeller(),
+                        true
+                ).orElseThrow();
+            } catch (Exception ignoredAgain){}
+        }
+
+        if (
+                discount != null
+                && discount.getMinimumPurchase() != null
+                && discount.getMinimumPurchase().compareTo(product.getUnitPrice().multiply(quantity)) > 0
+        ){
+            discount = null;
+        }
+
+        if (
+                discount != null
+                && !(LocalDateTime.now().isAfter(discount.getStartDate())
+                && LocalDateTime.now().isBefore(discount.getEndDate()))
+        ){
+            discount = null;
+        }
+
+        return discount;
     }
 
     @Override

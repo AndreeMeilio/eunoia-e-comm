@@ -10,6 +10,7 @@ import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductWit
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import org.springframework.data.domain.Page;
 
+import java.math.BigDecimal;
 import java.util.Set;
 
 public interface DiscountServiceContract {
@@ -24,7 +25,8 @@ public interface DiscountServiceContract {
             Integer page,
             Integer size,
             String sortBy,
-            String sortOrder
+            String sortOrder,
+            String sellerId
     );
     Page<DiscountBasicResponse> getAllDiscountBySellerAndType(
             String sellerId,
@@ -37,6 +39,8 @@ public interface DiscountServiceContract {
     DiscountBasicResponse getDetailDiscount(String discountId);
     DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId);
     Boolean deleteDiscount(String discountId);
+
+    Discount checkForAvailabilityDiscount(String discountId, Product product, BigDecimal quantity);
 
     ProductCalculatedDiscountResponse calculateProductDiscount(Product product, Discount discount);
 

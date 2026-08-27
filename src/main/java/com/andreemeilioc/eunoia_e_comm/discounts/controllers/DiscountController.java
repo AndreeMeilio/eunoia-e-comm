@@ -64,15 +64,16 @@ public class DiscountController {
         );
     }
 
-    @GetMapping("/account")
+    @GetMapping("/seller/{sellerId}")
     public ResponseEntity<GenericPageRestApiResponse<List<DiscountBasicResponse>>> getAllDiscountByAccount(
             @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
             @RequestParam(name = "sortBy", required = false, defaultValue = "discountName") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder
+            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
+            @PathVariable(name = "sellerId") String sellerId
     ){
         return ResponseUtils.<DiscountBasicResponse>pageResponse(
-                discountServiceContract.getAllDiscountByAccount(page, size, sortBy, sortOrder),
+                discountServiceContract.getAllDiscountByAccount(page, size, sortBy, sortOrder, sellerId),
                 "The request for discounts has been successfully",
                 page,
                 size,

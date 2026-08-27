@@ -57,11 +57,7 @@ public class CartServiceImpl implements CartServiceContract {
         final Product product = productRepositry.findById(request.getProductId()).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
         );
-        Discount discount = null;
-        if (request.getDiscountId() != null && !request.getDiscountId().isEmpty())
-            try {
-                discount = discountRepository.findById(request.getDiscountId()).orElseThrow();
-            } catch (Exception ignored){}
+        Discount discount = discountServiceContract.checkForAvailabilityDiscount(request.getDiscountId(), product, request.getQuantity());
 
         Cart cart = cartRepository.findByAccount(account).orElseGet(
                 () -> cartRepository.save(new Cart(account))
@@ -71,7 +67,6 @@ public class CartServiceImpl implements CartServiceContract {
         );
         cartItem = cartItemRepository.save(cartItem);
         cart.getCartItems().add(cartItem);
-
 
         Set<CartItemBasicResponse> items = convertingCartItemList(cart.getCartItems());
         CartWithItemsResponse response = cartMapper.cartEntityToWithItemsResponse(cart);
@@ -135,15 +130,12 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
-        Discount discount = null;
-        if (request.getDiscountId() != null && !request.getDiscountId().isEmpty())
-            try {
-                discount = discountRepository.findById(request.getDiscountId()).orElseThrow();
-            } catch (Exception ignored){}
 
         CartItem cartItem = cartItemRepository.findById(request.getCartItemId()).orElseThrow(
                 () -> new ResourceNotFoundException("Cart item with id " + request.getCartItemId() + " has not been found")
         );
+
+        Discount discount = discountServiceContract.checkForAvailabilityDiscount(request.getDiscountId(), cartItem.getProduct(), request.getQuantity());
 
         if (request.getQuantity().compareTo(BigDecimal.ZERO) == 0){
             cart.getCartItems().remove(cartItem);
