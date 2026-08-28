@@ -17,6 +17,5 @@ public class ProductEssentialResponse {
     private String description;
     private BigDecimal stock;
     private ProductStatusEnum status;
-    private String image;
     private CategoryBasicResponse category;
 }

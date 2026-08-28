@@ -10,6 +10,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -51,7 +52,6 @@ public class Product {
             columnDefinition = "varchar default 'ACTIVE'"
     )
     private ProductStatusEnum status;
-    private String image;
 
     @CreationTimestamp
     @Column(
@@ -81,7 +81,6 @@ public class Product {
         this.unitPrice = unitPrice;
         this.stock = stock;
         this.status = status;
-        this.image = image;
     }
 
     @ManyToOne
@@ -93,5 +92,8 @@ public class Product {
     private Account seller;
 
     @OneToMany(mappedBy = "product")
-    private Set<ReviewProduct> reviewProducts;
+    private Set<ReviewProduct> reviewProducts = new HashSet<>();
+
+    @OneToMany(mappedBy = "product", orphanRemoval = true)
+    private Set<ProductImage> images = new HashSet<>();
 }

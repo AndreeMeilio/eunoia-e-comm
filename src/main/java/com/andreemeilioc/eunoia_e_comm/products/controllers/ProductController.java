@@ -9,8 +9,12 @@ import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBas
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.ProductServiceContract;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -68,9 +72,12 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> createProduct(@Valid @RequestBody ProductWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> createProduct(
+            @Valid @RequestPart("product") ProductWritingRequest request,
+            @RequestPart("images") List<MultipartFile> images
+    ){
         return ResponseUtils.<ProductBasicResponse>createdGenericResponse(
-                productServiceContract.createProduct(request),
+                productServiceContract.createProduct(request, images),
                 "The product creation has been successfully"
         );
     }
@@ -97,5 +104,40 @@ public class ProductController {
                 productServiceContract.updateProductStatus(request),
                 "The product status update has been successfully"
         );
+    }
+
+    @PostMapping("/{productId}/image/add")
+    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> addProductImage(
+            @PathVariable(name = "productId") String productId,
+            @RequestParam("images") List<MultipartFile> images
+    ) {
+        return ResponseUtils.<ProductBasicResponse>createdGenericResponse(
+                productServiceContract.addProductImages(images, productId),
+                "The product images add has been successfully"
+        );
+    };
+
+    @DeleteMapping("/image/{productImageId}")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteProductImage(@PathVariable(name = "productImageId") String productImageId){
+        return ResponseUtils.<Boolean>okGenericResponse(
+                productServiceContract.deleteProductImage(productImageId),
+                "The product image deletion has been successfully"
+        );
+    }
+
+    @DeleteMapping("/{productId}/image/clear")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> clearProductImage(@PathVariable(name = "productId") String productId){
+        return ResponseUtils.<Boolean>okGenericResponse(
+                productServiceContract.clearProductImages(productId),
+                "The product image clearing has been successfully"
+        );
+    }
+
+    @GetMapping("/image/view/{fileName}")
+    public ResponseEntity<Resource> viewProductImage(@PathVariable(name = "fileName") String fileName){
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+                .body(productServiceContract.viewProductImages(fileName));
     }
 }

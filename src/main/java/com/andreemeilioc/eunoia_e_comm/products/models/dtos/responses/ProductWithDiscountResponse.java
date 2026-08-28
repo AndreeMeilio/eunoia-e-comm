@@ -18,8 +18,7 @@ import java.math.BigDecimal;
         "productUnitPriceBeforeDiscount",
         "productUnitPriceAfterDiscount",
         "stock",
-        "status",
-        "image"
+        "status"
 })
 public class ProductWithDiscountResponse extends ProductEssentialResponse{
     private BigDecimal productUnitPriceBeforeDiscount;

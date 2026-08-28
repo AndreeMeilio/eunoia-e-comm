@@ -14,9 +14,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.random.RandomGenerator;
 
 @Service
 public class DocumentServiceImpl implements DocumentServiceContract {
@@ -25,6 +28,7 @@ public class DocumentServiceImpl implements DocumentServiceContract {
 
     @Override
     public Path uploadFileDocument(MultipartFile file, String uploadLocation, String fileName) throws IOException {
+        fileName = generateFileName(fileName);
         if (file.isEmpty()) return null;
 
         Path pathForUpload = checkForFolderExistment(uploadLocation);
@@ -68,5 +72,12 @@ public class DocumentServiceImpl implements DocumentServiceContract {
 
         path = path.normalize().toAbsolutePath();
         return path;
+    }
+
+    private String generateFileName(String preText){
+        LocalDateTime now = LocalDateTime.now();
+        String addRandomName = String.valueOf(now.getNano()) + UUID.randomUUID();
+
+        return preText + "-" + addRandomName;
     }
 }

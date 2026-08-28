@@ -29,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -103,13 +104,10 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
             try {
                 List<ReviewProductDocuments> reviewProductDocuments = new ArrayList<>();
 
-                int counterFile = 1;
                 for (MultipartFile file : documents){
-                    String fileName = reviewProduct.getId() + "-" + counterFile;
-                    Path reviewProductDocumentPath = documentServiceContract.uploadFileDocument(file, reviewProductDocumentFolderLocation, fileName);
+                    Path reviewProductDocumentPath = documentServiceContract.uploadFileDocument(file, reviewProductDocumentFolderLocation, reviewProduct.getId());
                     if (reviewProductDocumentPath != null){
                         reviewProductDocuments.add(new ReviewProductDocuments(reviewProductDocumentPath.getFileName().toString(), reviewProduct));
-                        counterFile++;
                     }
                 }
 
@@ -162,17 +160,13 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
             try {
                 List<ReviewProductDocuments> reviewProductDocuments = new ArrayList<>();
 
-                int counterFile = 1;
                 for (MultipartFile file : documents){
-                    String fileName = reviewProduct.getId() + "-" + counterFile;
-                    Path reviewProductDocumentPath = documentServiceContract.uploadFileDocument(file, reviewProductDocumentFolderLocation, fileName);
+                    Path reviewProductDocumentPath = documentServiceContract.uploadFileDocument(file, reviewProductDocumentFolderLocation, reviewProduct.getId());
                     if (reviewProductDocumentPath != null){
                         reviewProductDocuments.add(new ReviewProductDocuments(reviewProductDocumentPath.getFileName().toString(), reviewProduct));
-                        counterFile++;
                     }
                 }
 
-                reviewProduct.getReviewProductDocuments().clear();
                 reviewProduct.getReviewProductDocuments().addAll(reviewProductDocumentRepository.saveAll(reviewProductDocuments));
             } catch (IOException ignored){}
         }

@@ -24,6 +24,5 @@ public class ProductWritingRequest {
     private BigDecimal stock;
     @Pattern(regexp = "^(ACTIVE|DEACTIVATED)$", message = "the value of Product Status is either ACTIVE or DEACTIVATED")
     private String status;
-    private String image;
     private String categoryId;
 }
