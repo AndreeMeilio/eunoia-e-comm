@@ -10,6 +10,9 @@ import com.andreemeilioc.eunoia_e_comm.products.services.contract.ReviewProductS
 import jakarta.validation.Valid;
 import org.apache.tomcat.util.http.ResponseUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,7 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/review_products")
+@RequestMapping("/api/review-products")
 public class ReviewProductController {
 
     @Autowired
@@ -101,5 +104,13 @@ public class ReviewProductController {
                 reviewProductServiceContract.clearReviewProductDocuments( reviewProductId),
                 "The Review Product Document clearing has been successfully"
         );
+    }
+
+    @GetMapping("/document/view/{fileName}")
+    public ResponseEntity<Resource> viewReviewProductDocumentView(@PathVariable(name = "fileName") String fileName){
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+                .body(reviewProductServiceContract.viewReviewProductDocument(fileName));
     }
 }

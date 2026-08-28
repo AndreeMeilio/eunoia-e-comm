@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.documents.services.contract;
 
+import org.springframework.core.io.Resource;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -11,4 +12,5 @@ public interface DocumentServiceContract {
 
     void deleteFileDocument(String pathFiles) throws  IOException;
 
+    Resource viewFileDocument(String pathFile) throws IOException;
 }

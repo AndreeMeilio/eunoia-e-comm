@@ -3,6 +3,8 @@ package com.andreemeilioc.eunoia_e_comm.documents.services.implement;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.servlet.autoconfigure.MultipartProperties;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -48,6 +50,13 @@ public class DocumentServiceImpl implements DocumentServiceContract {
         Path path = Paths.get(Objects.requireNonNull(multipartProperties.getLocation())).resolve(Paths.get(pathFiles)).normalize().toAbsolutePath();
 
         Files.deleteIfExists(path);
+    }
+
+    @Override
+    public Resource viewFileDocument(String pathFile) throws IOException {
+        Path path = Paths.get(Objects.requireNonNull(multipartProperties.getLocation())).resolve(Paths.get(pathFile)).normalize().toAbsolutePath();
+
+        return new UrlResource(path.toUri());
     }
 
     private Path checkForFolderExistment(String location) throws IOException {

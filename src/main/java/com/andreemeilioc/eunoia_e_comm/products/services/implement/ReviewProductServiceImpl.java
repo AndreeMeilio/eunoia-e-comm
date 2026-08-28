@@ -18,6 +18,7 @@ import com.andreemeilioc.eunoia_e_comm.products.services.contract.ReviewProductS
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -215,5 +216,17 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         }
 
         return true;
+    }
+
+    @Override
+    public Resource viewReviewProductDocument(String fileName) {
+        Path filePath = Paths.get(reviewProductDocumentFolderLocation).resolve(Paths.get(fileName));
+
+        Resource resource = null;
+        try {
+            resource = documentServiceContract.viewFileDocument(filePath.toString());
+        } catch (IOException ignored){}
+
+        return resource;
     }
 }

@@ -50,7 +50,7 @@ public class AppSecurityConfig {
                         "/api/discounts/**",
                         "/api/categories/**",
                         "/api/products/**",
-                        "/api/review_products/**",
+                        "/api/review-products/**",
                         "/api/carts/**",
                         "/api/shipments/**",
                         "/api/payments/**",
