@@ -22,12 +22,14 @@ public interface ReviewProductServiceContract {
 
     ReviewProductWithDocumentResponse createReviewProduct(ReviewProductWritingRequest request, List<MultipartFile> documents);
 
-    ReviewProductWithDocumentResponse updateReviewProduct(ReviewProductWritingRequest request, String reviewProductId, List<MultipartFile> documents);
+    ReviewProductWithDocumentResponse updateReviewProduct(ReviewProductWritingRequest request, String reviewProductId);
 
     Boolean deleteReviewProduct(String reviewProductId);
 
     ReviewProductWithDocumentResponse addReviewProductDocument(List<MultipartFile> documents, String reviewProductId);
 
-    Boolean deleteReviewProductDocument(List<String> reviewProductDocumentIds);
+    Boolean deleteReviewProductDocument(String reviewProductDocumentId);
+
+    Boolean clearReviewProductDocuments(String reviewProductId);
 
 }

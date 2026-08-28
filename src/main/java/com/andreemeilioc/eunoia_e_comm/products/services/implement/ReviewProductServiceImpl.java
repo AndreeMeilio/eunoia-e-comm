@@ -27,9 +27,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ReviewProductServiceImpl implements ReviewProductServiceContract {
@@ -119,31 +121,12 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
 
     @Transactional
     @Override
-    public ReviewProductWithDocumentResponse updateReviewProduct(ReviewProductWritingRequest request, String reviewProductId, List<MultipartFile> documents) {
+    public ReviewProductWithDocumentResponse updateReviewProduct(ReviewProductWritingRequest request, String reviewProductId) {
         ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
         reviewProduct.setRating(request.getRating());
         reviewProduct.setComment(request.getComment());
-
-        if (documents != null && !documents.isEmpty()){
-            try {
-                List<ReviewProductDocuments> reviewProductDocuments = new ArrayList<>();
-
-                int counterFile = 1;
-                for (MultipartFile file : documents){
-                    String fileName = reviewProduct.getId() + "-" + counterFile;
-                    Path reviewProductDocumentPath = documentServiceContract.uploadFileDocument(file, reviewProductDocumentFolderLocation, fileName);
-                    if (reviewProductDocumentPath != null){
-                        reviewProductDocuments.add(new ReviewProductDocuments(reviewProductDocumentPath.getFileName().toString(), reviewProduct));
-                        counterFile++;
-                    }
-                }
-
-                reviewProduct.getReviewProductDocuments().clear();
-                reviewProduct.getReviewProductDocuments().addAll(reviewProductDocumentRepository.saveAll(reviewProductDocuments));
-            } catch (IOException ignored){}
-        }
 
         return reviewProductMapper.reviewProductEntityToWithDocumentResponse(reviewProduct);
     }
@@ -153,8 +136,18 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
-        reviewProductRepository.delete(reviewProduct);
 
+        if (reviewProduct.getReviewProductDocuments() != null && !reviewProduct.getReviewProductDocuments().isEmpty()){
+            for (ReviewProductDocuments document : reviewProduct.getReviewProductDocuments()){
+                Path path = Paths.get(reviewProductDocumentFolderLocation, document.getDocument());
+
+                try {
+                    documentServiceContract.deleteFileDocument(path.toString());
+                } catch (IOException ignored){}
+            }
+        }
+
+        reviewProductRepository.delete(reviewProduct);
         return true;
     }
 
@@ -186,9 +179,41 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         return reviewProductMapper.reviewProductEntityToWithDocumentResponse(reviewProduct);
     }
 
+    @Transactional
     @Override
-    public Boolean deleteReviewProductDocument(List<String> reviewProductDocumentIds) {
-        reviewProductDocumentRepository.deleteReviewProductDocumentByQuery(reviewProductDocumentIds);
+    public Boolean deleteReviewProductDocument(String reviewProductDocumentId) {
+        final ReviewProductDocuments reviewProductDocument = reviewProductDocumentRepository.findById(reviewProductDocumentId).orElseThrow(
+                () -> new ResourceNotFoundException("Review Product Document with id " + reviewProductDocumentId + " has not found")
+        );
+
+        try {
+            Path path = Paths.get(reviewProductDocumentFolderLocation, reviewProductDocument.getDocument());
+            documentServiceContract.deleteFileDocument(path.toString());
+        } catch (IOException ignored){}
+
+        reviewProductDocumentRepository.deleteReviewProductDocumentByQuery(List.of(reviewProductDocument.getId()));
+        return true;
+    }
+
+    @Transactional
+    @Override
+    public Boolean clearReviewProductDocuments(String reviewProductId) {
+        ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
+                () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
+        );
+
+        if (reviewProduct.getReviewProductDocuments() != null && !reviewProduct.getReviewProductDocuments().isEmpty()){
+            for (ReviewProductDocuments document : reviewProduct.getReviewProductDocuments()){
+                Path path = Paths.get(reviewProductDocumentFolderLocation, document.getDocument());
+
+                try {
+                    documentServiceContract.deleteFileDocument(path.toString());
+                } catch (IOException ignored){}
+            }
+
+            reviewProduct.getReviewProductDocuments().clear();
+        }
+
         return true;
     }
 }

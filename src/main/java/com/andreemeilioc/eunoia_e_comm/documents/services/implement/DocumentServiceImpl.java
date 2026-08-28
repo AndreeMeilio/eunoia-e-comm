@@ -43,6 +43,13 @@ public class DocumentServiceImpl implements DocumentServiceContract {
         return isUploadDocumentSuccess ? fileLocationDestination : null;
     }
 
+    @Override
+    public void deleteFileDocument(String pathFiles) throws IOException {
+        Path path = Paths.get(Objects.requireNonNull(multipartProperties.getLocation())).resolve(Paths.get(pathFiles)).normalize().toAbsolutePath();
+
+        Files.deleteIfExists(path);
+    }
+
     private Path checkForFolderExistment(String location) throws IOException {
         Path path = Paths.get(Objects.requireNonNull(multipartProperties.getLocation()));
         if (Files.notExists(path)) Files.createDirectory(path);

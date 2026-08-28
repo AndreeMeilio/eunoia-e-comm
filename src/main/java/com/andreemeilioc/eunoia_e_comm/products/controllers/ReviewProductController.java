@@ -62,12 +62,11 @@ public class ReviewProductController {
 
     @PutMapping("/{reviewProductId}")
     public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> updateReviewProduct(
-            @Valid @RequestPart("reviewProduct") ReviewProductWritingRequest request,
-            @PathVariable(name = "reviewProductId") String reviewProductId,
-            @RequestPart("documents") List<MultipartFile> documents
+            @Valid @RequestBody ReviewProductWritingRequest request,
+            @PathVariable(name = "reviewProductId") String reviewProductId
     ){
         return ResponseUtils.createdGenericResponse(
-                reviewProductServiceContract.updateReviewProduct(request, reviewProductId, documents),
+                reviewProductServiceContract.updateReviewProduct(request, reviewProductId),
                 "The Review Product update has been successfully"
         );
     }
@@ -80,10 +79,10 @@ public class ReviewProductController {
         );
     }
 
-    @DeleteMapping("/document/remove")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteReviewProductDocument(@RequestBody List<String> reviewProductDocumentIds){
+    @DeleteMapping("/document/{reviewProductDocumentId}")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteReviewProductDocument(@PathVariable(name = "reviewProductDocumentId") String reviewProductDocumentId){
         return ResponseUtils.<Boolean>okGenericResponse(
-                reviewProductServiceContract.deleteReviewProductDocument(reviewProductDocumentIds),
+                reviewProductServiceContract.deleteReviewProductDocument(reviewProductDocumentId),
                 "The Review Product Document deletion has been successfully"
         );
     }
@@ -93,6 +92,14 @@ public class ReviewProductController {
         return ResponseUtils.<ReviewProductBasicResponse>createdGenericResponse(
                 reviewProductServiceContract.addReviewProductDocument(documents, reviewProductId),
                 "The Review Product Document add has been successfully"
+        );
+    }
+
+    @DeleteMapping("/{reviewProductId}/document/clear")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> clearReviewProductDocument(@PathVariable(name = "reviewProductId") String reviewProductId){
+        return ResponseUtils.<Boolean>okGenericResponse(
+                reviewProductServiceContract.clearReviewProductDocuments( reviewProductId),
+                "The Review Product Document clearing has been successfully"
         );
     }
 }

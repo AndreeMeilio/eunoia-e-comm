@@ -9,4 +9,6 @@ public interface DocumentServiceContract {
 
     Path uploadFileDocument(MultipartFile file, String uploadLocation, String fileName) throws IOException;
 
+    void deleteFileDocument(String pathFiles) throws  IOException;
+
 }
