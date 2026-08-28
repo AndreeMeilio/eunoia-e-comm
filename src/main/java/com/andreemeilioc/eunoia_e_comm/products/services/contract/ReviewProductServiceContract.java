@@ -4,12 +4,13 @@ import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ReviewProdu
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ReviewProductBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ReviewProductWithDocumentResponse;
 import org.springframework.data.domain.Page;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 public interface ReviewProductServiceContract {
 
-    Page<ReviewProductBasicResponse> getAllReviewProduct(
+    Page<ReviewProductWithDocumentResponse> getAllReviewProduct(
             String productId,
             Integer page,
             Integer size,
@@ -19,13 +20,13 @@ public interface ReviewProductServiceContract {
 
     ReviewProductWithDocumentResponse getDetailReviewProduct(String reviewProductId);
 
-    ReviewProductWithDocumentResponse createReviewProduct(ReviewProductWritingRequest request);
+    ReviewProductWithDocumentResponse createReviewProduct(ReviewProductWritingRequest request, List<MultipartFile> documents);
 
-    ReviewProductBasicResponse updateReviewProduct(ReviewProductWritingRequest request, String reviewProductId);
+    ReviewProductWithDocumentResponse updateReviewProduct(ReviewProductWritingRequest request, String reviewProductId, List<MultipartFile> documents);
 
     Boolean deleteReviewProduct(String reviewProductId);
 
-    ReviewProductWithDocumentResponse addReviewProuctDocument(List<String> documents, String reviewProductId);
+    ReviewProductWithDocumentResponse addReviewProductDocument(List<MultipartFile> documents, String reviewProductId);
 
     Boolean deleteReviewProductDocument(List<String> reviewProductDocumentIds);
 

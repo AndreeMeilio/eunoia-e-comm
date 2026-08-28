@@ -22,5 +22,4 @@ public class ReviewProductWritingRequest {
     private String comment;
     @NotEmpty
     private String productId;
-    private List<String> documents;
 }

@@ -10,7 +10,8 @@ import org.mapstruct.Mappings;
 @Mapper(componentModel = "spring")
 public interface ReviewProductMapper {
     @Mappings({
-            @Mapping(source = "reviewProductDocuments", target = "documents")
+            @Mapping(source = "reviewProductDocuments", target = "documents"),
+            @Mapping(source = "account.accountProfile.email", target = "account.email")
     })
     ReviewProductWithDocumentResponse reviewProductEntityToWithDocumentResponse(ReviewProduct reviewProduct);
     ReviewProductBasicResponse reviewProductEntityToBasicResponse(ReviewProduct reviewProduct);
