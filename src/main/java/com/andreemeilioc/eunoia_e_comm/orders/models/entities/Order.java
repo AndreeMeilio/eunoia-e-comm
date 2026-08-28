@@ -88,4 +88,7 @@ public class Order {
 
     @OneToMany(mappedBy = "order", orphanRemoval = true, cascade = CascadeType.PERSIST)
     private Set<OrderDiscount> orderDiscounts = new HashSet<>();
+
+    @OneToMany(mappedBy = "order", orphanRemoval = true)
+    private Set<OrderStatusTrace> statusTraces = new HashSet<>();
 }

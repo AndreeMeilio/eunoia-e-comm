@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBasicResponse;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 
 import java.util.Set;
@@ -15,4 +16,5 @@ public class OrderCompleteWritingResponse extends OrderBasicResponse{
     Set<OrderPaymentBasicResponse> payments;
     AccountBasicResponse account;
     Set<OrderDiscountBasicResponse> discounts;
+    Set<OrderStatusTraceBasicResponse> statusTraces;
 }

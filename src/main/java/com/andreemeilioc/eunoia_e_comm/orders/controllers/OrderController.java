@@ -4,15 +4,17 @@ import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderPaymentBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.*;
 import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.OrderServiceContract;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.CategoryBasicResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -82,11 +84,55 @@ public class OrderController {
     }
 
     @PutMapping("/status/update")
-    public ResponseEntity<GenericRestApiResponse<OrderBasicResponse>> orderUpdateStatus(@Valid @RequestBody OrderUpdateStatusRequest request){
+    public ResponseEntity<GenericRestApiResponse<OrderBasicResponse>> orderUpdateStatus(
+            @Valid @RequestPart("orderUpdateStatus") OrderUpdateStatusRequest request,
+            @RequestPart("documents") List<MultipartFile> documents
+    ){
         return ResponseUtils.okGenericResponse(
-                orderServiceContract.orderUpdateStatus(request),
+                orderServiceContract.orderUpdateStatus(request, documents),
                 "The order status update has been successfully"
         );
     }
+
+    @GetMapping("/status/view/{statusTraceId}")
+    public ResponseEntity<GenericRestApiResponse<OrderStatusTraceWithDocumentsResponse>> getDetailStatusTrace(@PathVariable(name = "statusTraceId") String statusTraceId){
+        return ResponseUtils.okGenericResponse(
+                orderServiceContract.getDetailStatusTrace(statusTraceId),
+                "The order status detail request has been successfully"
+        );
+    }
+
+    @PostMapping("/status/{statusTraceId}/document/add")
+    public ResponseEntity<GenericRestApiResponse<OrderStatusTraceWithDocumentsResponse>> addOrderStatusTraceDocuments(@PathVariable(name = "statusTraceId") String statusTraceId, @RequestPart("documents") List<MultipartFile> documents){
+        return ResponseUtils.createdGenericResponse(
+                orderServiceContract.addOrderStatusTraceDocuments(statusTraceId, documents),
+                "The order status documents addition has been successfully"
+        );
+    }
+
+    @DeleteMapping("/status/{statusTraceId}/document/clear")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> addOrderStatusTraceDocuments(@PathVariable(name = "statusTraceId") String statusTraceId){
+        return ResponseUtils.okGenericResponse(
+                orderServiceContract.clearOrderStatusTraceDocuments(statusTraceId),
+                "The order status documents clearing has been successfully"
+        );
+    }
+
+    @DeleteMapping("/status/document/{statusTraceId}")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteOrderStatusDocument(@PathVariable(name = "statusTraceId") String statusTraceId){
+        return ResponseUtils.okGenericResponse(
+                orderServiceContract.deleteOrderStatusTraceDocuments(statusTraceId),
+                "The order status document deletion has been successfully"
+        );
+    }
+
+    @GetMapping("/status/document/view/{fileName}")
+    public ResponseEntity<Resource> viewReviewProductDocumentView(@PathVariable(name = "fileName") String fileName){
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+                .body(orderServiceContract.viewOrderStatusTraceDocument(fileName));
+    }
+
 
 }

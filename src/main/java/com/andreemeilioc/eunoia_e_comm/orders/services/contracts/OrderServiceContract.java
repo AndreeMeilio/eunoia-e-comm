@@ -1,10 +1,11 @@
 package com.andreemeilioc.eunoia_e_comm.orders.services.contracts;
 
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderPaymentBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.*;
+import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderStatusTrace;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -22,7 +23,16 @@ public interface OrderServiceContract {
     OrderPaymentBasicResponse orderPaymentCheckStatus(OrderPaymentCheckStatusRequest request);
     OrderPaymentBasicResponse orderGenerateNewPayment(OrderGenerateNewPaymentRequest request);
 
-    OrderBasicResponse orderUpdateStatus(OrderUpdateStatusRequest request);
+    OrderUpdateStatusResponse orderUpdateStatus(OrderUpdateStatusRequest request, List<MultipartFile> documents);
 
     OrderCompleteWritingResponse createOrderFromCart(OrderEssentialRequest request);
+
+    OrderStatusTraceWithDocumentsResponse getDetailStatusTrace(String statusTraceId);
+
+    OrderStatusTraceWithDocumentsResponse addOrderStatusTraceDocuments(String statusTraceId, List<MultipartFile> documents);
+
+    Boolean clearOrderStatusTraceDocuments(String statusTraceId);
+
+    Boolean deleteOrderStatusTraceDocuments(String statusTraceDocumentId);
+    Resource viewOrderStatusTraceDocument(String fileName);
 }

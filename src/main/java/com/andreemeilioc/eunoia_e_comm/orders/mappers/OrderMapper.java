@@ -1,12 +1,11 @@
 package com.andreemeilioc.eunoia_e_comm.orders.mappers;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Address;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCompleteWritingResponse;
-import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderPaymentBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderPayment;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderShipment;
+import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderStatusTrace;
 import com.andreemeilioc.eunoia_e_comm.payments.models.entities.Payment;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.Shipment;
 import org.mapstruct.Mapper;
@@ -46,4 +45,13 @@ public interface OrderMapper {
 
     OrderPaymentBasicResponse orderPaymentEntityToBasicResponse(OrderPayment orderPayment);
 
+    @Mappings({
+            @Mapping(target = "totalProducts", expression = "java(order.getOrderItems().size())")
+    })
+    OrderUpdateStatusResponse orderEntityToUpdateStatusResponse(Order order);
+
+    OrderStatusTraceBasicResponse orderStatusTraceEntityToBasicResponse(OrderStatusTrace orderStatusTrace);
+
+    OrderStatusTraceWithDocumentsResponse
+    orderStatusEntityToWithDocumentResponse(OrderStatusTrace orderStatusTrace);
 }

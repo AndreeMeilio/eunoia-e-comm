@@ -33,4 +33,5 @@ public class OrderPaymentBasicResponse {
     private OrderPaymentStatusEnum paymentStatus;
     private LocalDateTime paymentExpired;
     private BigDecimal paymentAmount;
+    private LocalDateTime paymentDate;
 }

@@ -13,6 +13,8 @@ import lombok.Setter;
 public class OrderUpdateStatusRequest {
     @NotEmpty
     private String orderId;
-    @Pattern(regexp = "^(PENDING|CONFIRMED|PROCESSING|DELIVERED|CANCELLED|COMPLETED)$", message = "the value of Order Status is either PENDING, CONFIRMED, PROCESSING, DELIVERED, CANCELLED or COMPLETED")
+    @Pattern(regexp = "^(PENDING|CONFIRMED|PROCESSING|SHIPPED|DELIVERED|CANCELLED|COMPLETED)$", message = "the value of Order Status is either PENDING, CONFIRMED, PROCESSING, SHIPPED, DELIVERED, CANCELLED, RETURNED or COMPLETED")
     private String newStatus;
+    private String traceCode;
+    private String notes;
 }

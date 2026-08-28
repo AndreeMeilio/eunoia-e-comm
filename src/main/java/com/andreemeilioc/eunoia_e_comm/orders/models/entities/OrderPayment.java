@@ -46,6 +46,7 @@ public class OrderPayment {
 
     private OrderPaymentStatusEnum paymentStatus;
     private LocalDateTime paymentExpired;
+    private LocalDateTime paymentDate;
     @Column(
             nullable = false,
             precision = 19,
