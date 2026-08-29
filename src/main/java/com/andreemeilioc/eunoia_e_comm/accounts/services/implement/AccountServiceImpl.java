@@ -68,9 +68,7 @@ public class AccountServiceImpl implements AccountServiceContract {
                 accountProfile
         ));
 
-        try {
-            account = accountAddRole(account, RoleNameEnum.ROLE_CUSTOMER);
-        } catch (Exception ignored){}
+        account = accountAddRole(account, RoleNameEnum.ROLE_CUSTOMER);
 
         return accountMapper.accountEntityToEssentialAuthResponse(account);
     }
@@ -150,6 +148,7 @@ public class AccountServiceImpl implements AccountServiceContract {
         );
     }
 
+    @Transactional
     @Override
     public NonActiveAccountBasicResponse openBlacklistAccount(NonActiveBlacklistAccountWritingRequest request) {
         final Account actionBy = authUtils.getActiveAccount();
@@ -164,6 +163,7 @@ public class AccountServiceImpl implements AccountServiceContract {
         );
     }
 
+    @Transactional
     @Override
     public NonActiveAccountBasicResponse deactivateAccount(NonActiveAccountWritingRequest request) {
         Account account = authUtils.getActiveAccount();
@@ -174,6 +174,7 @@ public class AccountServiceImpl implements AccountServiceContract {
         );
     }
 
+    @Transactional
     @Override
     public NonActiveAccountBasicResponse activateAccount(NonActiveAccountWritingRequest request) {
         Account account = authUtils.getActiveAccount();
