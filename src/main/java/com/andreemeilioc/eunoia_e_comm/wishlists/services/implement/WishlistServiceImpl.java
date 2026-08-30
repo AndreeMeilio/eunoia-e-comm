@@ -56,9 +56,7 @@ public class WishlistServiceImpl implements WishlistServiceContract {
     @Override
     public WishlistBasicResponse addProductToWishlist(WishlistWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
-        final Product product = productRepository.findById(request.getProductId()).orElseThrow(
-                () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not found")
-        );
+        final Product product = productRepository.getReferenceById(request.getProductId());
 
         Wishlist wishlist = new Wishlist(
                 null, account, product
@@ -70,9 +68,7 @@ public class WishlistServiceImpl implements WishlistServiceContract {
     @Override
     public Boolean removeProductToWishlist(WishlistWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
-        final Product product = productRepository.findById(request.getProductId()).orElseThrow(
-                () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not found")
-        );
+        final Product product = productRepository.getReferenceById(request.getProductId());
 
         wishlistRepository.deleteByAccountAndProduct(account, product);
 

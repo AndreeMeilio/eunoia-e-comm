@@ -13,6 +13,8 @@ import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
 import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountRepository;
 import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
+import com.andreemeilioc.eunoia_e_comm.inventories.models.enums.InventoryReferenceType;
+import com.andreemeilioc.eunoia_e_comm.inventories.services.contract.InventoryTransactionAuditServiceContract;
 import com.andreemeilioc.eunoia_e_comm.orders.mappers.OrderMapper;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.*;
@@ -85,6 +87,8 @@ public class OrderServiceImpl implements OrderServiceContract{
     private OrderDiscountRepository orderDiscountRepository;
     @Autowired
     private DocumentServiceContract documentServiceContract;
+    @Autowired
+    private InventoryTransactionAuditServiceContract inventoryTransactionAuditServiceContract;
 
     @Value("${spring.app.payment.expirationTime}")
     private Long paymentExpirationTime;
@@ -288,9 +292,7 @@ public class OrderServiceImpl implements OrderServiceContract{
 
     @Override
     public OrderPaymentBasicResponse orderGenerateNewPayment(OrderGenerateNewPaymentRequest request) {
-        final Order order = orderRepository.findById(request.getOrderId()).orElseThrow(
-                () -> new ResourceNotFoundException("Order with id " + request.getOrderId() + " has not found")
-        );
+        final Order order = orderRepository.getReferenceById(request.getOrderId());
         final Payment payment = paymentRepository.findById(request.getPaymentId()).orElseThrow(
                 () -> new ResourceNotFoundException("Payment with id " + request.getPaymentId() + " has not found")
         );
@@ -437,7 +439,11 @@ public class OrderServiceImpl implements OrderServiceContract{
 
         orderItems = new HashSet<>(
                 orderItemRepository.saveAll(orderItems.stream().peek(
-                        item -> item.setOrder(order)
+                        item -> {
+                            inventoryTransactionAuditServiceContract.subtractionOrderInventoryAudit(productRepository.getReferenceById(item.getProductId()), InventoryReferenceType.ORDER, order.getId(), item.getQuantity());
+
+                            item.setOrder(order);
+                        }
                 ).toList())
         );
         orderShipment = orderShipmentRepository.save(orderShipment);

@@ -63,6 +63,7 @@ public class AccountServiceImpl implements AccountServiceContract {
         AccountProfile accountProfile = accountProfileRepository.save(new AccountProfile(request.getEmail()));
 
         Account account = accountRepository.save(new Account(
+                null,
                 request.getUsername(),
                 passwordEncoder.encode(request.getPassword()),
                 accountProfile

@@ -57,17 +57,19 @@ public class Account implements UserDetails {
     )
     private LocalDateTime updatedAt;
 
-    public Account(String username, String password, AccountProfile accountProfile) {
+    public Account(String accountId, String username, Set<Role> accountRoles) {
+        this.id = accountId;
+        this.username = username;
+        this.accountRoles = accountRoles;
+    }
+
+    public Account(String accountId, String username, String password, AccountProfile accountProfile) {
+        this.id = accountId;
         this.username = username;
         this.password = password;
         this.isBlacklisted = false;
         this.isDisabled = false;
         this.accountProfile = accountProfile;
-    }
-
-    public Account(String username, Set<Role> accountRoles) {
-        this.username = username;
-        this.accountRoles = accountRoles;
     }
 
     @OneToOne(fetch = FetchType.LAZY)

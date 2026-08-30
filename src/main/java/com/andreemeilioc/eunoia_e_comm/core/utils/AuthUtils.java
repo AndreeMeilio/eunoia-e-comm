@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.core.utils;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.implement.AccountUserDetailsService;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,12 +18,16 @@ public class AuthUtils {
     @Autowired
     @Qualifier("accountUserDetailsService")
     private AccountUserDetailsService accountUserDetailsService;
+    @Autowired
+    private AccountRepository accountRepository;
 
     public Account getActiveAccount() throws JwtTokenException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || authentication.getPrincipal() == null) throw new JwtTokenException("Authentication is not valid, please re-login");
 
-        return (Account) accountUserDetailsService.loadUserByUsername(Objects.requireNonNull(authentication.getPrincipal()).toString());
+        String accountId = String.valueOf(authentication.getDetails());
+
+        return accountRepository.getReferenceById(accountId);
     }
 
     public String getActiveAccountId() throws JwtTokenException {

@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.token.Token;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -26,6 +27,8 @@ public class JwtValidationFilter extends OncePerRequestFilter {
             Account account = jwtUtils.validateAndGetAccount(token);
 
             UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.authenticated(account.getUsername(), null, account.getAccountRoles());
+
+            usernamePasswordAuthenticationToken.setDetails(account.getId());
 
             SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
 

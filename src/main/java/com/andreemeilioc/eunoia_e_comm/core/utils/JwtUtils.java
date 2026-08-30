@@ -38,12 +38,13 @@ public class JwtUtils {
         return cookie.getValue();
     }
 
-    public String generateToken(String username, Set<? extends GrantedAuthority> roles){
+    public String generateToken(String accountId, String username, Set<? extends GrantedAuthority> roles){
         String role = new ObjectMapper().writeValueAsString(roles.stream().map(GrantedAuthority::getAuthority).toList());
 
         return Jwts.builder()
                 .subject(username)
                 .claim("roles", role)
+                .claim("accountId", accountId)
                 .issuedAt(new Date())
                 .expiration(new Date(new Date().getTime() + jwtExpirationTime))
                 .signWith(generateKey())
@@ -58,12 +59,13 @@ public class JwtUtils {
                     .parseSignedClaims(token)
                     .getPayload();
 
+            String accountId = claim.get("accountId", String.class);
             String roles = claim.get("roles", String.class);
             List<String> roleList = new ObjectMapper().readValue(roles, List.class);
 
             List<Role> rolesEnum = roleList.stream().map(role -> new Role(RoleNameEnum.valueOf(role))).toList();
 
-            return new Account(claim.getSubject(), new HashSet<>(rolesEnum));
+            return new Account(accountId, claim.getSubject(), new HashSet<>(rolesEnum));
         } catch (IllegalArgumentException exception){
             throw new JwtTokenException("Token is null or empty");
         } catch (UnsupportedJwtException exception){

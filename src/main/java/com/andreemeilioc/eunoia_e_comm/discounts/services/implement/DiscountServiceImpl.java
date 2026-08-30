@@ -90,9 +90,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
             String sortOrder,
             String sellerId
     ) {
-        final Account account = accountRepository.findById(sellerId).orElseThrow(
-                () -> new ResourceNotFoundException("Seller with id " + sellerId + " has not found")
-        );
+        final Account account = accountRepository.getReferenceById(sellerId);
         final Pageable pageable = PageRequest.of(
                 page,
                 size,
@@ -106,9 +104,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
 
     @Override
     public Page<DiscountBasicResponse> getAllDiscountBySellerAndType(String sellerId, String discountType, Integer page, Integer size, String sortBy, String sortOrder) {
-        final Account seller = accountRepository.findById(sellerId).orElseThrow(
-                () -> new ResourceNotFoundException("Seller with id " + sellerId + " has not found")
-        );
+        final Account seller = accountRepository.getReferenceById(sellerId);
 
         final Pageable pageable = PageRequest.of(
                 page,

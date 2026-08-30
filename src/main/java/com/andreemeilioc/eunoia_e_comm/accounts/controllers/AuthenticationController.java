@@ -51,7 +51,7 @@ public class AuthenticationController {
     public ResponseEntity<GenericRestApiResponse<AccountEssentialAuthResponse>> login(@Valid @RequestBody AccountLoginRequest request){
         final Account account = accountServiceContract.loginAccount(request);
 
-        String generateTokenJwt = jwtUtils.generateToken(account.getUsername(), account.getAccountRoles());
+        String generateTokenJwt = jwtUtils.generateToken(account.getId(), account.getUsername(), account.getAccountRoles());
         ResponseCookie responseCookie = ResponseCookie
                 .from("token", generateTokenJwt)
                 .path("/api")

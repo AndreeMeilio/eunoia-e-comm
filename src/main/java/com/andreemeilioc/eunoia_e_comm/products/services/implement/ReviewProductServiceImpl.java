@@ -61,9 +61,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
             String sortBy,
             String sortOrder
     ) {
-        final Product product = productRepository.findById(productId).orElseThrow(
-                () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
-        );
+        final Product product = productRepository.getReferenceById(productId);
         final Pageable pageable = PageRequest.of(
                 page,
                 size,
@@ -88,9 +86,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
     @Override
     public ReviewProductWithDocumentResponse createReviewProduct(ReviewProductWritingRequest request, List<MultipartFile> documents) {
         final Account account = authUtils.getActiveAccount();
-        final Product product = productRepository.findById(request.getProductId()).orElseThrow(
-                () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
-        );
+        final Product product = productRepository.getReferenceById(request.getProductId());
 
         ReviewProduct reviewProduct = new ReviewProduct(
                 request.getRating(),

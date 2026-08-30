@@ -16,5 +16,4 @@ public class OrderCompleteWritingResponse extends OrderBasicResponse{
     Set<OrderPaymentBasicResponse> payments;
     AccountBasicResponse account;
     Set<OrderDiscountBasicResponse> discounts;
-    Set<OrderStatusTraceBasicResponse> statusTraces;
 }

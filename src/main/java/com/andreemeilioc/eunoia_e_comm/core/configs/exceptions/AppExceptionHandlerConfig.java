@@ -2,6 +2,8 @@ package com.andreemeilioc.eunoia_e_comm.core.configs.exceptions;
 
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
+import jakarta.persistence.EntityNotFoundException;
+import org.hibernate.ObjectNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -24,6 +26,15 @@ public class AppExceptionHandlerConfig {
                     return error.getField() + " " + error.getDefaultMessage();
                 }).toList()
         ), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<GenericRestApiResponse<String>> entityNotFoundExceptionHandler(EntityNotFoundException exception){
+        return new ResponseEntity<>(new GenericRestApiResponse<>(
+                RestApiStatusEnum.fail,
+                "The api request has failed",
+                exception.getMessage()
+        ), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
