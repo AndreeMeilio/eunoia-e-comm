@@ -72,4 +72,13 @@ public class AppExceptionHandlerConfig {
                 exception.getMessage()
         ), HttpStatus.FORBIDDEN);
     }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<GenericRestApiResponse<String>> runtimeExceptionHandler(RuntimeException exception){
+        return new ResponseEntity<>(new GenericRestApiResponse<>(
+                RestApiStatusEnum.error,
+                "The api request has failed",
+                exception.getMessage()
+        ), HttpStatus.INTERNAL_SERVER_ERROR);
+    }
 }

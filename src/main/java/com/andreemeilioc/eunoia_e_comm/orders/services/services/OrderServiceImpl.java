@@ -14,6 +14,7 @@ import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountRepository
 import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
 import com.andreemeilioc.eunoia_e_comm.inventories.models.enums.InventoryReferenceType;
+import com.andreemeilioc.eunoia_e_comm.inventories.services.contract.InventoryProductServiceContract;
 import com.andreemeilioc.eunoia_e_comm.inventories.services.contract.InventoryTransactionAuditServiceContract;
 import com.andreemeilioc.eunoia_e_comm.orders.mappers.OrderMapper;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
@@ -21,13 +22,12 @@ import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.*;
 import com.andreemeilioc.eunoia_e_comm.orders.repositories.*;
 import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.OrderServiceContract;
-import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.TotalItemPriceCallback;
+import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.PostProcessOrderItemCallback;
 import com.andreemeilioc.eunoia_e_comm.payments.models.entities.Payment;
 import com.andreemeilioc.eunoia_e_comm.payments.repositories.PaymentRepository;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
-import com.andreemeilioc.eunoia_e_comm.products.models.entities.ReviewProductDocuments;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.Shipment;
 import com.andreemeilioc.eunoia_e_comm.shipments.repositories.ShipmentRepository;
@@ -49,7 +49,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.function.Function;
 
 @Service
 public class OrderServiceImpl implements OrderServiceContract{
@@ -89,6 +88,8 @@ public class OrderServiceImpl implements OrderServiceContract{
     private DocumentServiceContract documentServiceContract;
     @Autowired
     private InventoryTransactionAuditServiceContract inventoryTransactionAuditServiceContract;
+    @Autowired
+    private InventoryProductServiceContract inventoryProductServiceContract;
 
     @Value("${spring.app.payment.expirationTime}")
     private Long paymentExpirationTime;
@@ -116,17 +117,20 @@ public class OrderServiceImpl implements OrderServiceContract{
                 OrderStatusEnum.PENDING,
                 account
         );
+        order = orderRepository.save(order);
 
         final Order immutableOrder = order;
-        Set<OrderItem> orderItems = this.<ProductQuantityWritingRequest>processAllOrderItem(request.getProducts(), (totalItemPrice -> {
-            immutableOrder.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount().add(totalItemPrice));
-            immutableOrder.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount().add(totalItemPrice));
+        Set<OrderItem> orderItems = this.<ProductQuantityWritingRequest>processAllOrderItem(request.getProducts(), (postItem -> {
+            immutableOrder.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount().add(postItem.getOrderItem().getTotalPrice()));
+            immutableOrder.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount().add(postItem.getOrderItem().getTotalPrice()));
+
+            inventoryProductServiceContract.processUpdateProductStock(postItem.getProduct(), postItem.getQuantity());
+            inventoryTransactionAuditServiceContract.subtractionOrderInventoryAudit(postItem.getProduct(), InventoryReferenceType.ORDER, immutableOrder.getId(), postItem.getQuantity());
         }));
 
         order.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount());
         order.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount());
-        order = processEssentialOrderData(orderRepository.save(order), orderItems, request.getShipmentId(), request.getAddressId(), request.getPaymentId());
-
+        order = processEssentialOrderData(order, orderItems, request.getShipmentId(), request.getAddressId(), request.getPaymentId());
         order = processOrderDiscount(order, request.getDiscounts());
 
         return orderMapper.orderEntityToCompleteWritingResponse(order);
@@ -149,17 +153,20 @@ public class OrderServiceImpl implements OrderServiceContract{
                 OrderStatusEnum.PENDING,
                 account
         );
+        order = orderRepository.save(order);
 
         final Order immutableOrder = order;
-        Set<OrderItem> orderItems = this.<CartItem>processAllOrderItem(cart.getCartItems().stream().toList(), (totalItemPrice -> {
-            immutableOrder.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount().add(totalItemPrice));
-            immutableOrder.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount().add(totalItemPrice));
+        Set<OrderItem> orderItems = this.<CartItem>processAllOrderItem(cart.getCartItems().stream().toList(), (postItem -> {
+            immutableOrder.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount().add(postItem.getOrderItem().getTotalPrice()));
+            immutableOrder.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount().add(postItem.getOrderItem().getTotalPrice()));
+
+            inventoryProductServiceContract.processUpdateProductStock(postItem.getProduct(), postItem.getQuantity());
+            inventoryTransactionAuditServiceContract.subtractionOrderInventoryAudit(postItem.getProduct(), InventoryReferenceType.ORDER, immutableOrder.getId(), postItem.getQuantity());
         }));
 
         order.setTotalPriceBeforeDiscount(immutableOrder.getTotalPriceBeforeDiscount());
         order.setTotalPriceAfterDiscount(immutableOrder.getTotalPriceAfterDiscount());
-        order = processEssentialOrderData(orderRepository.save(order), orderItems, request.getShipmentId(), request.getAddressId(), request.getPaymentId());
-
+        order = processEssentialOrderData(order, orderItems, request.getShipmentId(), request.getAddressId(), request.getPaymentId());
         order = processOrderDiscount(order, request.getDiscounts());
 
         return orderMapper.orderEntityToCompleteWritingResponse(order);
@@ -376,7 +383,7 @@ public class OrderServiceImpl implements OrderServiceContract{
         return tempOrderItem;
     }
 
-    private <T> Set<OrderItem> processAllOrderItem(List<T> products, TotalItemPriceCallback totalPricesCallback){
+    private <T> Set<OrderItem> processAllOrderItem(List<T> products, PostProcessOrderItemCallback postOrderItem){
 
         Set<OrderItem> orderItems = new HashSet<>();
         for (T product: products){
@@ -409,7 +416,12 @@ public class OrderServiceImpl implements OrderServiceContract{
             OrderItem tempOrderItem = processOrderItemFromProduct(tempProduct, tempQuantity, tempDiscount);
 
             orderItems.add(tempOrderItem);
-            totalPricesCallback.execute(tempOrderItem.getTotalPrice());
+
+            postOrderItem.execute(new PostProcessOrderItemResponse(
+                    tempOrderItem,
+                    tempProduct,
+                    tempQuantity
+            ));
         }
 
         return orderItems;
@@ -439,11 +451,7 @@ public class OrderServiceImpl implements OrderServiceContract{
 
         orderItems = new HashSet<>(
                 orderItemRepository.saveAll(orderItems.stream().peek(
-                        item -> {
-                            inventoryTransactionAuditServiceContract.subtractionOrderInventoryAudit(productRepository.getReferenceById(item.getProductId()), InventoryReferenceType.ORDER, order.getId(), item.getQuantity());
-
-                            item.setOrder(order);
-                        }
+                        item -> item.setOrder(order)
                 ).toList())
         );
         orderShipment = orderShipmentRepository.save(orderShipment);
