@@ -23,7 +23,7 @@ public class OrderDiscount {
 
     @Column(
             nullable = false,
-            length = 20
+            length = 25
     )
     private String discountName;
     @Column(

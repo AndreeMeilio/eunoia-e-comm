@@ -57,7 +57,7 @@ public class CartServiceImpl implements CartServiceContract {
         final Product product = productRepositry.findById(request.getProductId()).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
         );
-        Discount discount = discountServiceContract.checkForAvailabilityDiscount(request.getDiscountId(), product, request.getQuantity());
+        Discount discount = discountServiceContract.checkForAvailabilityProductDiscount(request.getDiscountId(), product, request.getQuantity());
 
         Cart cart = cartRepository.findByAccount(account).orElseGet(
                 () -> cartRepository.save(new Cart(account))
@@ -135,7 +135,7 @@ public class CartServiceImpl implements CartServiceContract {
                 () -> new ResourceNotFoundException("Cart item with id " + request.getCartItemId() + " has not been found")
         );
 
-        Discount discount = discountServiceContract.checkForAvailabilityDiscount(request.getDiscountId(), cartItem.getProduct(), request.getQuantity());
+        Discount discount = discountServiceContract.checkForAvailabilityProductDiscount(request.getDiscountId(), cartItem.getProduct(), request.getQuantity());
 
         if (request.getQuantity().compareTo(BigDecimal.ZERO) == 0){
             cart.getCartItems().remove(cartItem);

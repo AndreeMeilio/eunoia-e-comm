@@ -40,7 +40,7 @@ public interface DiscountServiceContract {
     DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId);
     Boolean deleteDiscount(String discountId);
 
-    Discount checkForAvailabilityDiscount(String discountId, Product product, BigDecimal quantity);
+    Discount checkForAvailabilityProductDiscount(String discountId, Product product, BigDecimal quantity);
 
     ProductCalculatedDiscountResponse calculateProductDiscount(Product product, Discount discount);
 

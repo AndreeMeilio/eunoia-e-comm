@@ -166,19 +166,10 @@ public class DiscountServiceImpl implements DiscountServiceContract {
     }
 
     @Override
-    public Discount checkForAvailabilityDiscount(String discountId, Product product, BigDecimal quantity) {
+    public Discount checkForAvailabilityProductDiscount(String discountId, Product product, BigDecimal quantity) {
         Discount discount = null;
         if (discountId != null && !discountId.isEmpty()){
-            try {
-                discount = discountRepository.findById(discountId).orElseThrow();
-            } catch (Exception ignored){
-                try {
-                    discount = discountRepository.findBySellerAndIsDefault(
-                            product.getSeller(),
-                            true
-                    ).orElseThrow();
-                } catch (Exception ignoredAgain){}
-            }
+            discount = discountRepository.findById(discountId).orElseThrow();
         } else {
             try {
                 discount = discountRepository.findBySellerAndIsDefault(
@@ -238,11 +229,13 @@ public class DiscountServiceImpl implements DiscountServiceContract {
             tempOrderDiscount.setDiscountValueType(discount.getDiscountValueType());
             tempOrderDiscount.setOrder(order);
 
-            if (processCalculateDiscount(totalPrice, discount).compareTo(BigDecimal.ZERO) < 0){
+            BigDecimal calculatedDiscount = processCalculateDiscount(totalPrice, discount);
+
+            if (calculatedDiscount.compareTo(BigDecimal.ZERO) < 0){
                 totalPrice = BigDecimal.ZERO;
                 break;
             } else {
-                totalPrice = processCalculateDiscount(totalPrice, discount);
+                totalPrice = calculatedDiscount;
             }
 
             tempDiscounts.add(tempOrderDiscount);

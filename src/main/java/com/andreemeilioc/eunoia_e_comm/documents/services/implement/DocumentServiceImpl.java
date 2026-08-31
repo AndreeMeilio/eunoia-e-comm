@@ -42,7 +42,6 @@ public class DocumentServiceImpl implements DocumentServiceContract {
             Files.copy(input, fileLocationDestination, StandardCopyOption.REPLACE_EXISTING);
             isUploadDocumentSuccess = true;
         } catch (IOException e){
-            System.out.println(e);
             isUploadDocumentSuccess = false;
         }
 
