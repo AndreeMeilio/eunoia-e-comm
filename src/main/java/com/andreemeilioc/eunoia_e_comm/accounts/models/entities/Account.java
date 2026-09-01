@@ -41,6 +41,8 @@ public class Account implements UserDetails {
     private Boolean isDisabled;
     @ColumnDefault("false")
     private Boolean isBlacklisted;
+    @ColumnDefault("false")
+    private Boolean isVerified;
 
     @CreationTimestamp
     @Column(

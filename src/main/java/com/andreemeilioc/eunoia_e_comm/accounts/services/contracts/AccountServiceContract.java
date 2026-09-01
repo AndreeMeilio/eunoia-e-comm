@@ -13,6 +13,8 @@ public interface AccountServiceContract {
     AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request);
     Account loginAccount(AccountLoginRequest login);
     Account checkAndGetAccount(String accountId);
+    Boolean sendVerificationAccountLink(String email);
+    Boolean verifyAccountVerification(String code);
 
     AccountRoleWritingResponse accountAddRole(RoleWritingRequest request)  throws JwtTokenException;
     Account accountAddRole(Account account, RoleNameEnum role);

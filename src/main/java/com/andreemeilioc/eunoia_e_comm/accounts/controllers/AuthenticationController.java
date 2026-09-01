@@ -17,6 +17,7 @@ import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -51,7 +52,7 @@ public class AuthenticationController {
     public ResponseEntity<GenericRestApiResponse<AccountEssentialAuthResponse>> login(@Valid @RequestBody AccountLoginRequest request){
         final Account account = accountServiceContract.loginAccount(request);
 
-        String generateTokenJwt = jwtUtils.generateToken(account.getId(), account.getUsername(), account.getAccountRoles());
+        String generateTokenJwt = jwtUtils.generateTokenForAuth(account.getId(), account.getUsername(), account.getAccountRoles());
         ResponseCookie responseCookie = ResponseCookie
                 .from("token", generateTokenJwt)
                 .path("/api")
@@ -67,5 +68,21 @@ public class AuthenticationController {
         );
 
         return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, responseCookie.toString()).body(response);
+    }
+
+    @PostMapping("/send-verification")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> sendVerificationCode(@RequestParam(name = "email") String email){
+        return ResponseUtils.okGenericResponse(
+                accountServiceContract.sendVerificationAccountLink(email),
+                "The account validation email has been sent"
+        );
+    }
+
+    @GetMapping("/verify")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> verifyAccountEmailVerification(@RequestParam(name = "code") String code){
+        return ResponseUtils.okGenericResponse(
+                accountServiceContract.verifyAccountVerification(code),
+                "The account verification email has been successfully"
+        );
     }
 }

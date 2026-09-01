@@ -10,11 +10,11 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
-import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.AuthenticationMistakeException;
-import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
-import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
-import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.*;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
+import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
+import com.andreemeilioc.eunoia_e_comm.mailers.services.contract.EmailServiceContract;
+import io.jsonwebtoken.Claims;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -29,9 +29,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class AccountServiceImpl implements AccountServiceContract {
@@ -55,20 +57,39 @@ public class AccountServiceImpl implements AccountServiceContract {
     @Autowired
     private NonActiveAccountLogRepository nonActiveAccountLogRepository;
     @Autowired
+    private AccountVerificationRepository accountVerificationRepository;
+    @Autowired
+    private EmailServiceContract emailServiceContract;
+    @Autowired
     private AuthUtils authUtils;
+    @Autowired
+    private JwtUtils jwtUtils;
 
     @Transactional
     @Override
     public AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request) {
-        AccountProfile accountProfile = accountProfileRepository.save(new AccountProfile(request.getEmail()));
+        // VERIFICATION EMAIL AND USERNAME IF ALREADY EXISTS OR BEING DISABLED OR BLACKLISTS
+        final Account checkExistsAccount = accountRepository.findByUsername(request.getUsername());
+        final AccountProfile checkExistsAccountProfileByEmail = accountProfileRepository.findByEmail(request.getEmail());
 
+        if (checkExistsAccount != null){
+            if (!checkExistsAccount.isAccountNonLocked()) throw new BussinessRequirementInvalidException("username is being used and it has been on the blacklist");
+
+            if (!checkExistsAccount.isEnabled()) throw new BussinessRequirementInvalidException("username is being used and currently disabled, please activate again");
+
+            throw new BussinessRequirementInvalidException("username has already been used by other");
+        }
+
+        if (checkExistsAccountProfileByEmail != null) throw new BussinessRequirementInvalidException("email has already been used by other");
+
+        // PROCESS NEW ACCOUNT
+        AccountProfile accountProfile = accountProfileRepository.save(new AccountProfile(request.getEmail()));
         Account account = accountRepository.save(new Account(
                 null,
                 request.getUsername(),
                 passwordEncoder.encode(request.getPassword()),
                 accountProfile
         ));
-
         account = accountAddRole(account, RoleNameEnum.ROLE_CUSTOMER);
 
         return accountMapper.accountEntityToEssentialAuthResponse(account);
@@ -77,12 +98,12 @@ public class AccountServiceImpl implements AccountServiceContract {
     @Override
     public Account loginAccount(AccountLoginRequest login) {
         UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.unauthenticated(login.getUsername(), login.getPassword());
-
         Authentication authentication = authenticationManager.authenticate(usernamePasswordAuthenticationToken);
 
         Account accountAuth = (Account) authentication.getPrincipal();
 
-        if (checkForActiveAccount(Objects.requireNonNull(accountAuth)))
+        if (checkForActiveAccount(Objects.requireNonNull(accountAuth))
+        && checkForVerifiedAccount(accountAuth))
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
         return accountAuth;
@@ -93,6 +114,62 @@ public class AccountServiceImpl implements AccountServiceContract {
         return accountRepository.findById(accountId).orElseThrow(
                 () -> new ResourceNotFoundException("Account with id " + accountId + " has not found")
         );
+    }
+
+    @Transactional
+    @Override
+    public Boolean sendVerificationAccountLink(String email) {
+        final Account account = accountRepository.findByAccountProfileEmail(email).orElseThrow(
+                () -> new ResourceNotFoundException("Account with email " + email + " has not found")
+        );
+
+        accountVerificationRepository.deleteAllAccountVerificationQuery(account);
+
+        final String codeVerification = passwordEncoder.encode(UUID.randomUUID().toString().concat(account.getUsername()).concat(email));
+        final Map<String, String> dataClaims = Map.of(
+                "codeVerification", URLEncoder.encode(codeVerification, StandardCharsets.UTF_8)
+        );
+        final String token = jwtUtils.generateTokenForData(email, dataClaims);
+
+        final AccountVerification accountVerificationData = new AccountVerification(
+                codeVerification,
+                LocalDateTime.now(),
+                null,
+                account
+        );
+
+        accountVerificationRepository.save(accountVerificationData);
+        emailServiceContract.sendVerificationAccountToEmail(email, token);
+
+        return true;
+    }
+
+    @Transactional
+    @Override
+    public Boolean verifyAccountVerification(String code) {
+        if (code == null || code.isEmpty())
+            throw new BussinessRequirementInvalidException("Proses verification account has failed");
+
+        final Claims claims = jwtUtils.validateAndGetData(code);
+        final String codeVerification = URLDecoder.decode(claims.get("codeVerification").toString(), StandardCharsets.UTF_8);
+        final String emailAccount = claims.getSubject();
+
+        Account account = accountRepository.findByAccountProfileEmail(emailAccount).orElseThrow(
+                () -> new ResourceNotFoundException("Account for verification has not found")
+        );
+
+        AccountVerification accountVerification = accountVerificationRepository.findByAccount(account).orElseThrow(
+                () -> new AuthenticationMistakeException("The verification data has not found")
+        );
+
+        if (!codeVerification.equals(accountVerification.getCode()))
+            throw new AuthenticationMistakeException("The verification code has not match with our database");
+
+        accountVerification.setVerifiedAt(LocalDateTime.now());
+        account.setIsVerified(true);
+        account.setIsDisabled(false);
+
+        return true;
     }
 
     @Override
@@ -169,6 +246,7 @@ public class AccountServiceImpl implements AccountServiceContract {
     public NonActiveAccountBasicResponse deactivateAccount(NonActiveAccountWritingRequest request) {
         Account account = authUtils.getActiveAccount();
         account.setIsDisabled(true);
+        account.setIsVerified(false);
 
         return nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(
                 processNonActiveAccountLog(account, account, NonActiveActionTypeEnum.DISABLED, request.getReason())
@@ -233,10 +311,17 @@ public class AccountServiceImpl implements AccountServiceContract {
 
     private Boolean checkForActiveAccount(Account account) {
         if (account.getIsDisabled())
-            throw new AuthenticationMistakeException("Your account has been disabled");
+            throw new AuthenticationMistakeException("Your account has been disabled, please verify your account email again");
 
         if (account.getIsBlacklisted())
             throw new AuthenticationMistakeException("Your account has been on the Blacklisted");
+
+        return true;
+    }
+
+    private Boolean checkForVerifiedAccount(Account account){
+        if (account.getIsVerified() == null || !account.getIsVerified())
+            throw new AuthenticationMistakeException("Your account has not been verified yet");
 
         return true;
     }

@@ -24,7 +24,7 @@ public class JwtValidationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         try {
             String token = jwtUtils.getTokenFromCookies(request);
-            Account account = jwtUtils.validateAndGetAccount(token);
+            Account account = jwtUtils.validateAndGetAccountForAuth(token);
 
             UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.authenticated(account.getUsername(), null, account.getAccountRoles());
 
