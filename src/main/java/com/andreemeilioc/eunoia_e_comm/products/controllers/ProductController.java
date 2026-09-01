@@ -32,10 +32,11 @@ public class ProductController {
             @RequestParam(name = "sortBy", required = false, defaultValue = "productName") String sortBy,
             @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
             @RequestParam(name = "categoryName", required = false) String categoryName,
+            @RequestParam(name = "sellerId", required = false) String sellerId,
             @RequestParam(name = "s", required = false) String key
     ){
         return ResponseUtils.<ProductBasicResponse>pageResponse(
-                productServiceContract.getAllProducts(page, size, sortBy, sortOrder, categoryName, key),
+                productServiceContract.getAllProducts(page, size, sortBy, sortOrder, categoryName, sellerId, key),
                 "The request for products has been successfully",
                 page,
                 size,

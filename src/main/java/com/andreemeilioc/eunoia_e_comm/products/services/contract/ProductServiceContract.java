@@ -21,6 +21,7 @@ public interface ProductServiceContract {
             String sortBy,
             String sortOrder,
             String categoryName,
+            String sellerId,
             String key
     );
     Page<ProductBasicResponse> getAllProductBySeller(

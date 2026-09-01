@@ -136,7 +136,7 @@ public class OrderServiceImpl implements OrderServiceContract{
         // PROCESS ORDER ITEM SNAPSHOT & PRODUCT QUANTITY & INVENTORY AUDIT
         Order finalOrder = order;
         List<OrderItem> orderitems = itemsChecked.stream().map(item -> {
-            inventoryProductServiceContract.processUpdateProductStock(item.getProduct(), item.getQuantity());
+            inventoryProductServiceContract.processUpdateProductStockDecreasion(item.getProduct(), item.getQuantity());
             inventoryTransactionAuditServiceContract.subtractionOrderInventoryAudit(item.getProduct(), InventoryReferenceType.ORDER, finalOrder.getId(), item.getQuantity());
 
             final OrderItem orderItem = processOrderItemFromProduct(item.getProduct(), item.getQuantity(), item.getDiscount(), finalOrder);
@@ -193,7 +193,7 @@ public class OrderServiceImpl implements OrderServiceContract{
         // PROCESS ORDER ITEM SNAPSHOT & PRODUCT QUANTITY & INVENTORY AUDIT
         Order finalOrder = order;
         List<OrderItem> orderitems = itemsChecked.stream().map(item -> {
-            inventoryProductServiceContract.processUpdateProductStock(item.getProduct(), item.getQuantity());
+            inventoryProductServiceContract.processUpdateProductStockDecreasion(item.getProduct(), item.getQuantity());
             inventoryTransactionAuditServiceContract.subtractionOrderInventoryAudit(item.getProduct(), InventoryReferenceType.ORDER, finalOrder.getId(), item.getQuantity());
 
             final OrderItem orderItem = processOrderItemFromProduct(item.getProduct(), item.getQuantity(), item.getDiscount(), finalOrder);
@@ -309,6 +309,13 @@ public class OrderServiceImpl implements OrderServiceContract{
         // CHECK WHETHER ORDER CANCELATION AVAILABLE WITH THE CURRENT STATUS ORDER
         if (!allowedOrderCancelationOrderStatus.contains(order.getOrderStatus()))
             throw new BussinessRequirementInvalidException("Current order status does not allowed you to cancel");
+
+        // PROSES PRODUCT QUANTITY
+        for (OrderItem orderItem: order.getOrderItems()){
+            Product product = productRepository.getReferenceById(orderItem.getProductId());
+            inventoryProductServiceContract.processUpdateProductStockIncreasion(product, orderItem.getQuantity());
+            inventoryTransactionAuditServiceContract.additionOrderInventoryAudit(product, InventoryReferenceType.ORDER_CANCEL, order.getId(), orderItem.getQuantity());
+        }
 
         Map<String, Object> orderProssedStatusTrace = processOrderUpdateStatusTrace(order, OrderStatusEnum.CANCELLED, null, request.getReason(), null);
 

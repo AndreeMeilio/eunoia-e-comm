@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.products.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.mappers.DiscountMapper;
@@ -52,6 +53,8 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Autowired
     private DiscountMapper discountMapper;
     @Autowired
+    private AccountRepository accountRepository;
+    @Autowired
     private AuthUtils authUtils;
     @Autowired
     private ProductImageRepository productImageRepository;
@@ -62,16 +65,22 @@ public class ProductServiceImpl implements ProductServiceContract {
     private String productUploadDir;
 
     @Override
-    public Page<ProductBasicResponse> getAllProducts(Integer page, Integer size, String sortBy, String sortOrder, String categoryName, String key) {
+    public Page<ProductBasicResponse> getAllProducts(Integer page, Integer size, String sortBy, String sortOrder, String categoryName, String sellerId, String key) {
         final Pageable pageable = PageRequest.of(
                 page,
                 size,
                 Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
         );
 
+        Optional<Account> seller = Optional.empty();
+        if (sellerId != null){
+            seller = accountRepository.findById(sellerId);
+        }
+
         final Specification<Product> spec = Specification
                 .where(ProductSpecification.productCategoryName(categoryName))
-                .and(ProductSpecification.productSearchProductName(key));
+                .and(ProductSpecification.productSearchProductName(key))
+                .and(ProductSpecification.productBySeller(seller.get()));
 
         final Page<Product> products = productRepository.findAll(spec, pageable);
 

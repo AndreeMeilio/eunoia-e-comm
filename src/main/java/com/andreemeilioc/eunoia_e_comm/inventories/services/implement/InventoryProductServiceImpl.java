@@ -17,11 +17,17 @@ public class InventoryProductServiceImpl implements InventoryProductServiceContr
 
     @Transactional
     @Override
-    public void processUpdateProductStock(Product product, BigDecimal quantity) {
+    public void processUpdateProductStockDecreasion(Product product, BigDecimal quantity) {
         final BigDecimal newStockNumber = product.getStock().subtract(quantity);
         if (newStockNumber.compareTo(BigDecimal.ZERO) < 0)
             throw new RuntimeException("Stock product is not enough for order");
 
+        product.setStock(newStockNumber);
+    }
+
+    @Override
+    public void processUpdateProductStockIncreasion(Product product, BigDecimal quantity) {
+        final BigDecimal newStockNumber = product.getStock().add(quantity);
         product.setStock(newStockNumber);
     }
 }
