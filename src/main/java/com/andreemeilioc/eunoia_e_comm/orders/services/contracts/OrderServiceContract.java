@@ -35,4 +35,6 @@ public interface OrderServiceContract {
 
     Boolean deleteOrderStatusTraceDocuments(String statusTraceDocumentId);
     Resource viewOrderStatusTraceDocument(String fileName);
+
+    OrderCancelationResponse cancelOrder(OrderCancelationRequest request);
 }

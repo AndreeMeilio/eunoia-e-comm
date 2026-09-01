@@ -73,6 +73,15 @@ public class AppExceptionHandlerConfig {
         ), HttpStatus.FORBIDDEN);
     }
 
+    @ExceptionHandler(BussinessRequirementInvalidException.class)
+    public ResponseEntity<GenericRestApiResponse<String>> bussinessRequirementInvalidExceptionHandler(BussinessRequirementInvalidException exception){
+        return new ResponseEntity<>(new GenericRestApiResponse<>(
+                RestApiStatusEnum.fail,
+                "The bussiness requirement to do this service is invalid",
+                exception.getMessage()
+        ), HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<GenericRestApiResponse<String>> runtimeExceptionHandler(RuntimeException exception){
         return new ResponseEntity<>(new GenericRestApiResponse<>(

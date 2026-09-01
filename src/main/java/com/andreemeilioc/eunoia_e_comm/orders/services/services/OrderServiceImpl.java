@@ -6,6 +6,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressRepos
 import com.andreemeilioc.eunoia_e_comm.carts.models.entities.Cart;
 import com.andreemeilioc.eunoia_e_comm.carts.models.entities.CartItem;
 import com.andreemeilioc.eunoia_e_comm.carts.repositories.CartRepository;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
@@ -47,10 +48,7 @@ import java.math.RoundingMode;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class OrderServiceImpl implements OrderServiceContract{
@@ -97,6 +95,11 @@ public class OrderServiceImpl implements OrderServiceContract{
     private Long paymentExpirationTime;
     @Value("${spring.app.orders-status-traces.resource.location}")
     private String orderStatusTraceDocumentLocation;
+
+    List<OrderStatusEnum> allowedOrderCancelationOrderStatus = List.of(
+            OrderStatusEnum.PENDING,
+            OrderStatusEnum.CONFIRMED
+    );
 
     @Override
     public OrderCompleteWritingResponse detailOrder(String orderId) {
@@ -296,6 +299,26 @@ public class OrderServiceImpl implements OrderServiceContract{
         return resource;
     }
 
+    @Transactional
+    @Override
+    public OrderCancelationResponse cancelOrder(OrderCancelationRequest request) {
+        Order order = orderRepository.findById(request.getOrderId()).orElseThrow(
+                () -> new ResourceNotFoundException("Order with id " + request.getOrderId() + " has not found")
+        );
+
+        // CHECK WHETHER ORDER CANCELATION AVAILABLE WITH THE CURRENT STATUS ORDER
+        if (!allowedOrderCancelationOrderStatus.contains(order.getOrderStatus()))
+            throw new BussinessRequirementInvalidException("Current order status does not allowed you to cancel");
+
+        Map<String, Object> orderProssedStatusTrace = processOrderUpdateStatusTrace(order, OrderStatusEnum.CANCELLED, null, request.getReason(), null);
+
+        OrderCancelationResponse orderCancelationResponse = orderMapper.orderEntityToCancelationResponse((Order) orderProssedStatusTrace.get("order"));
+        orderCancelationResponse.setStatusChangeDate(((OrderStatusTrace) orderProssedStatusTrace.get("orderStatusTrace")).getStatusChangeDate());
+        orderCancelationResponse.setReason(((OrderStatusTrace) orderProssedStatusTrace.get("orderStatusTrace")).getNotes());
+
+        return orderCancelationResponse;
+    }
+
     @Override
     public Page<OrderBasicResponse> getAllOrdersByAccount(
             Integer page,
@@ -370,36 +393,15 @@ public class OrderServiceImpl implements OrderServiceContract{
                 () -> new ResourceNotFoundException("Order with id " + request.getOrderId() + " has not found")
         );
 
-        OrderStatusTrace orderStatusTrace = new OrderStatusTrace(
-                request.getTraceCode(),
-                request.getNotes(),
-                order.getOrderStatus(),
-                OrderStatusEnum.valueOf(request.getNewStatus()),
-                LocalDateTime.now(),
-                order
+        return orderMapper.orderEntityToUpdateStatusResponse(
+                (Order) processOrderUpdateStatusTrace(
+                        order,
+                        OrderStatusEnum.valueOf(request.getNewStatus()),
+                        request.getTraceCode(),
+                        request.getNotes(),
+                        documents
+                ).get("order")
         );
-
-        orderStatusTrace = orderStatusTraceRepository.save(orderStatusTrace);
-
-        if (documents != null && !documents.isEmpty()){
-            try {
-                List<OrderStatusTraceDocument> orderStatusTraceDocuments = new ArrayList<>();
-
-                for (MultipartFile file : documents){
-                    Path orderStatusTraceDocumentPath = documentServiceContract.uploadFileDocument(file, orderStatusTraceDocumentLocation, orderStatusTrace.getId());
-                    if (orderStatusTraceDocumentPath != null){
-                        orderStatusTraceDocuments.add(new OrderStatusTraceDocument(orderStatusTraceDocumentPath.getFileName().toString(), orderStatusTrace));
-                    }
-                }
-
-                orderStatusTrace.getDocuments().addAll(orderStatusTraceDocumentRepository.saveAll(orderStatusTraceDocuments));
-            } catch (IOException ignored){}
-        }
-
-        order.setOrderStatus(OrderStatusEnum.valueOf(request.getNewStatus()));
-        order.getStatusTraces().add(orderStatusTrace);
-
-        return orderMapper.orderEntityToUpdateStatusResponse(order);
     }
 
     private <T> List<PostCheckAvailabilityProductQuantityResponse> checkAvailabilityQuantityAndDiscountProduct(List<T> products){
@@ -482,50 +484,6 @@ public class OrderServiceImpl implements OrderServiceContract{
         return tempOrderItem;
     }
 
-//    private <T> Set<OrderItem> processAllOrderItem(List<T> products, PostProcessOrderItemCallback postOrderItem){
-//
-//        Set<OrderItem> orderItems = new HashSet<>();
-//        for (T product: products){
-//            Product tempProduct = new Product();
-//            BigDecimal tempQuantity = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-//            Discount tempDiscount = null;
-//
-//            if (product instanceof ProductQuantityWritingRequest){
-//                tempProduct = productRepository.findById(((ProductQuantityWritingRequest) product).getProductId()).orElseThrow(
-//                        () -> new ResourceNotFoundException("Product with id " + ((ProductQuantityWritingRequest) product).getProductId() + " has not found")
-//                );
-//                tempQuantity = ((ProductQuantityWritingRequest) product).getQuantity();
-//
-//                if (
-//                        ((ProductQuantityWritingRequest) product).getDiscountId() != null &&
-//                        !(((ProductQuantityWritingRequest) product).getDiscountId().isEmpty())
-//                ){
-//                    try {
-//                        tempDiscount = discountRepository.findById(((ProductQuantityWritingRequest) product).getDiscountId()).orElseThrow();
-//                    } catch (Exception ignored){}
-//                }
-//
-//
-//            } else if (product instanceof CartItem){
-//                tempProduct = ((CartItem) product).getProduct();
-//                tempQuantity = ((CartItem) product).getQuantity();
-//                tempDiscount = ((CartItem) product).getDiscount();
-//            }
-//
-//            OrderItem tempOrderItem = processOrderItemFromProduct(tempProduct, tempQuantity, tempDiscount);
-//
-//            orderItems.add(tempOrderItem);
-//
-//            postOrderItem.execute(new PostProcessOrderItemResponse(
-//                    tempOrderItem,
-//                    tempProduct,
-//                    tempQuantity
-//            ));
-//        }
-//
-//        return orderItems;
-//    }
-
     private Order processEssentialOrderData(Order order, Shipment shipment, Payment payment, Address address){
 
         OrderShipment orderShipment = orderMapper.orderShipmentAndAddressToEntity(shipment, address);
@@ -556,5 +514,47 @@ public class OrderServiceImpl implements OrderServiceContract{
         }
 
         return order;
+    }
+
+    private Map<String, Object> processOrderUpdateStatusTrace(
+            Order order,
+            OrderStatusEnum newStatus,
+            String traceCode,
+            String notes,
+            List<MultipartFile> documents
+    ){
+        OrderStatusTrace orderStatusTrace = new OrderStatusTrace(
+                traceCode,
+                notes,
+                order.getOrderStatus(),
+                newStatus,
+                LocalDateTime.now(),
+                order
+        );
+
+        orderStatusTrace = orderStatusTraceRepository.save(orderStatusTrace);
+
+        if (documents != null && !documents.isEmpty()){
+            try {
+                List<OrderStatusTraceDocument> orderStatusTraceDocuments = new ArrayList<>();
+
+                for (MultipartFile file : documents){
+                    Path orderStatusTraceDocumentPath = documentServiceContract.uploadFileDocument(file, orderStatusTraceDocumentLocation, orderStatusTrace.getId());
+                    if (orderStatusTraceDocumentPath != null){
+                        orderStatusTraceDocuments.add(new OrderStatusTraceDocument(orderStatusTraceDocumentPath.getFileName().toString(), orderStatusTrace));
+                    }
+                }
+
+                orderStatusTrace.getDocuments().addAll(orderStatusTraceDocumentRepository.saveAll(orderStatusTraceDocuments));
+            } catch (IOException ignored){}
+        }
+
+        order.setOrderStatus(newStatus);
+        order.getStatusTraces().add(orderStatusTrace);
+
+        return Map.of(
+                "order", order,
+                "orderStatusTrace", orderStatusTrace
+        );
     }
 }

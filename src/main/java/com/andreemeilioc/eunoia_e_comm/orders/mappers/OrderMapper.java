@@ -54,4 +54,12 @@ public interface OrderMapper {
 
     OrderStatusTraceWithDocumentsResponse
     orderStatusEntityToWithDocumentResponse(OrderStatusTrace orderStatusTrace);
+
+    @Mappings({
+            @Mapping(target = "statusChangeDate", ignore = true),
+            @Mapping(target = "reason", ignore = true),
+            @Mapping(target = "totalProducts", expression = "java(order.getOrderItems().size())")
+
+    })
+    OrderCancelationResponse orderEntityToCancelationResponse(Order order);
 }

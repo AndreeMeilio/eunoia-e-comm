@@ -134,5 +134,12 @@ public class OrderController {
                 .body(orderServiceContract.viewOrderStatusTraceDocument(fileName));
     }
 
+    @DeleteMapping("/status/cancel")
+    public ResponseEntity<GenericRestApiResponse<OrderCancelationResponse>> cancelStatusOrder(@Valid @RequestBody OrderCancelationRequest request){
+        return ResponseUtils.okGenericResponse(
+                orderServiceContract.cancelOrder(request),
+                "The order cancelation has been successfully"
+        );
+    }
 
 }
