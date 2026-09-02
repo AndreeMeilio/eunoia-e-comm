@@ -43,11 +43,21 @@ public class AccountProfileController {
         );
     }
 
-    @DeleteMapping
-    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteAccountProfile() throws JwtTokenException{
+    @DeleteMapping("/clear")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> clearAccountProfile() throws JwtTokenException{
         return ResponseUtils.<Boolean>okGenericResponse(
-                accountProfileServiceContract.deleteAccountProfile(),
-                "The account profile deletion has been successfully"
+                accountProfileServiceContract.clearAccountProfile(),
+                "The account profile clearing has been successfully"
+        );
+    }
+
+    @PutMapping("/change-email")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> changeEmailAccountProfile(
+            @RequestParam(name = "email") String email
+    ) {
+        return ResponseUtils.<Boolean>okGenericResponse(
+                accountProfileServiceContract.changeEmailAccountProfile(email),
+                "The account profile email has been change, please check your new email to verify email so you can login again"
         );
     }
 }

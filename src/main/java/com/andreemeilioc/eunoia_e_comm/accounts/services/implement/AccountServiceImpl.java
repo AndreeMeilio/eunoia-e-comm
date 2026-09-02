@@ -118,14 +118,14 @@ public class AccountServiceImpl implements AccountServiceContract {
 
     @Transactional
     @Override
-    public Boolean sendVerificationAccountLink(String email) {
-        final Account account = accountRepository.findByAccountProfileEmail(email).orElseThrow(
+    public Boolean sendVerificationAccountLink(String email, Account preAccount) {
+        final Account account = preAccount != null ? preAccount : accountRepository.findByAccountProfileEmail(email).orElseThrow(
                 () -> new ResourceNotFoundException("Account with email " + email + " has not found")
         );
 
         accountVerificationRepository.deleteAllAccountVerificationQuery(account);
 
-        final String codeVerification = passwordEncoder.encode(UUID.randomUUID().toString().concat(account.getUsername()).concat(email));
+        final String codeVerification = authUtils.generateCodeVerification(account.getUsername(), email);
         final Map<String, String> dataClaims = Map.of(
                 "codeVerification", URLEncoder.encode(codeVerification, StandardCharsets.UTF_8)
         );

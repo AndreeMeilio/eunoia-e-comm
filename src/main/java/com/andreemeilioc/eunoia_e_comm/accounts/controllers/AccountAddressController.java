@@ -35,10 +35,11 @@ public class AccountAddressController {
             @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
             @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
             @RequestParam(name = "sortBy", required = false, defaultValue = "country") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder
+            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
+            @RequestParam(name = "s", required = false) String searchKey
     ) throws JwtTokenException {
         return ResponseUtils.<AccountAddressBasicResponse>pageResponse(
-                accountAddressServiceContract.getAllAccountAddress(page, size, sortBy, sortOrder),
+                accountAddressServiceContract.getAllAccountAddress(page, size, sortBy, sortOrder, searchKey),
                 "The request for addresses has been successfully",
                 page,
                 size,

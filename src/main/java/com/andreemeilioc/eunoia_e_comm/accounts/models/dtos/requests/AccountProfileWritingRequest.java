@@ -13,9 +13,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AccountProfileWritingRequest {
-    @NotEmpty
-    @Email
-    private String email;
     @Size(max = 25, message = "maximum character is up to 25")
     private String firstName;
     @Size(max = 25, message = "maximum character is up to 25")

@@ -73,7 +73,7 @@ public class AuthenticationController {
     @PostMapping("/send-verification")
     public ResponseEntity<GenericRestApiResponse<Boolean>> sendVerificationCode(@RequestParam(name = "email") String email){
         return ResponseUtils.okGenericResponse(
-                accountServiceContract.sendVerificationAccountLink(email),
+                accountServiceContract.sendVerificationAccountLink(email, null),
                 "The account validation email has been sent"
         );
     }

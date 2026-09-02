@@ -14,7 +14,9 @@ public interface AccountProfileServiceContract {
 
     AccountProfileWritingResponse updateAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException;
 
-    Boolean deleteAccountProfile() throws JwtTokenException;
+    Boolean clearAccountProfile() throws JwtTokenException;
 
     AccountProfile checkAndGetAccountProfileExistence(Account account);
+
+    Boolean changeEmailAccountProfile(String newEmail);
 }

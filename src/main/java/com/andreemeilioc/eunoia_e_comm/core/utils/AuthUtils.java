@@ -8,9 +8,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
+import java.util.UUID;
 
 @Component
 public class AuthUtils {
@@ -20,6 +22,8 @@ public class AuthUtils {
     private AccountUserDetailsService accountUserDetailsService;
     @Autowired
     private AccountRepository accountRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     public Account getActiveAccount() throws JwtTokenException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -36,5 +40,9 @@ public class AuthUtils {
 
     public String getActiveAccountUsername() throws JwtTokenException{
         return getActiveAccount().getUsername();
+    }
+
+    public String generateCodeVerification(String username, String email){
+        return passwordEncoder.encode(UUID.randomUUID().toString().concat(username).concat(email));
     }
 }

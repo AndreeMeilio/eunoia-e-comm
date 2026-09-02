@@ -11,7 +11,8 @@ public interface AccountAddressServiceContract {
             Integer page,
             Integer size,
             String sortBy,
-            String sortOrder
+            String sortOrder,
+            String key
     ) throws JwtTokenException;
     AccountAddressWritingResponse createAccountAddress(AccountAddressWritingRequest request) throws JwtTokenException;
     AccountAddressBasicResponse getDetailAccountAddress(String accountAddressId);
