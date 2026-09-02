@@ -174,7 +174,12 @@ public class AccountServiceImpl implements AccountServiceContract {
 
     @Override
     public AccountRoleWritingResponse accountAddRole(RoleWritingRequest request) throws JwtTokenException {
-        Account account = authUtils.getActiveAccount();
+        final Account actionBy = authUtils.getActiveAccount();
+        if (actionBy.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_ADMIN))) throw new BussinessRequirementInvalidException("You are forbidden to add another account roles");
+
+        Account account = accountRepository.findById(request.getAccountId()).orElseThrow(
+                () -> new ResourceNotFoundException("Account with id " + request.getAccountId() + " has not found")
+        );
 
         return accountMapper.accountEntityToAccountRoleWritingResponse(accountAddRole(account, RoleNameEnum.valueOf(request.getRoleName())));
     }
@@ -193,8 +198,13 @@ public class AccountServiceImpl implements AccountServiceContract {
 
     @Override
     public AccountRoleWritingResponse accountRemoveRole(RoleWritingRequest request) throws JwtTokenException {
-        Account account = authUtils.getActiveAccount();
+        final Account actionBy = authUtils.getActiveAccount();
+        if (actionBy.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_ADMIN))) throw new BussinessRequirementInvalidException("You are forbidden to add another account roles");
 
+        Account account = accountRepository.findById(request.getAccountId()).orElseThrow(
+                () -> new ResourceNotFoundException("Account with id " + request.getAccountId() + " has not found")
+        );
+        
         return accountMapper.accountEntityToAccountRoleWritingResponse(accountRemoveRole(account, RoleNameEnum.valueOf(request.getRoleName())));
     }
 
