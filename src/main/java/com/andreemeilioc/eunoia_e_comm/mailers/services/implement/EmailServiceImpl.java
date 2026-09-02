@@ -6,7 +6,7 @@ import org.apache.tomcat.util.digester.DocumentProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
-import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.*;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
@@ -55,7 +55,12 @@ public class EmailServiceImpl implements EmailServiceContract {
                     "Eunoia E-Commerce Team\n");
 
             mailSender.send(mailMessage);
-        } catch (UnknownHostException | RuntimeException e) {
+        } catch (MailException e){
+            throw new BussinessRequirementInvalidException("The mail configuration is invalid, please contact admin");
+        } catch (
+                UnknownHostException |
+                RuntimeException e
+        ) {
             throw new RuntimeException("Sending email has failed");
         }
     }
