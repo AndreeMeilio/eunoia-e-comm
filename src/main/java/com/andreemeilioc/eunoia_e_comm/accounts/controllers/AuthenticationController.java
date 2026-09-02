@@ -1,10 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.controllers;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.mappers.AccountMapper;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountLoginRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountRegisterRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveAccountWritingRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveBlacklistAccountWritingRequest;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountEssentialAuthResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
@@ -83,6 +80,22 @@ public class AuthenticationController {
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.verifyAccountVerification(code),
                 "The account verification email has been successfully"
+        );
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> sendEmailForgotPassword(@RequestParam(name = "email") String email){
+        return ResponseUtils.okGenericResponse(
+                accountServiceContract.sendEmailForgotPassword(email),
+                "The forgot password form email has been sent"
+        );
+    }
+
+    @PutMapping("/forgot-password/submit")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> updateNewPasswordFromForgotPassword(@Valid @RequestBody AccountForgotPasswordRequest request){
+        return ResponseUtils.okGenericResponse(
+                accountServiceContract.updatePasswordFromForgotPassword(request),
+                "The account password has been updated"
         );
     }
 }

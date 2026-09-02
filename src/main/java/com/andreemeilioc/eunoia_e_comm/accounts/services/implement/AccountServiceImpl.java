@@ -123,7 +123,7 @@ public class AccountServiceImpl implements AccountServiceContract {
                 () -> new ResourceNotFoundException("Account with email " + email + " has not found")
         );
 
-        accountVerificationRepository.deleteAllAccountVerificationQuery(account);
+        accountVerificationRepository.deleteAllAccountVerificationQuery(account, AccountVerificationType.EMAIL_VERIFICATION);
 
         final String codeVerification = authUtils.generateCodeVerification(account.getUsername(), email);
         final Map<String, String> dataClaims = Map.of(
@@ -135,7 +135,8 @@ public class AccountServiceImpl implements AccountServiceContract {
                 codeVerification,
                 LocalDateTime.now(),
                 null,
-                account
+                account,
+                AccountVerificationType.EMAIL_VERIFICATION
         );
 
         accountVerificationRepository.save(accountVerificationData);
@@ -158,7 +159,7 @@ public class AccountServiceImpl implements AccountServiceContract {
                 () -> new ResourceNotFoundException("Account for verification has not found")
         );
 
-        AccountVerification accountVerification = accountVerificationRepository.findByAccount(account).orElseThrow(
+        AccountVerification accountVerification = accountVerificationRepository.findByAccountAndType(account, AccountVerificationType.EMAIL_VERIFICATION).orElseThrow(
                 () -> new AuthenticationMistakeException("The verification data has not found")
         );
 
@@ -204,7 +205,7 @@ public class AccountServiceImpl implements AccountServiceContract {
         Account account = accountRepository.findById(request.getAccountId()).orElseThrow(
                 () -> new ResourceNotFoundException("Account with id " + request.getAccountId() + " has not found")
         );
-        
+
         return accountMapper.accountEntityToAccountRoleWritingResponse(accountRemoveRole(account, RoleNameEnum.valueOf(request.getRoleName())));
     }
 
@@ -304,6 +305,59 @@ public class AccountServiceImpl implements AccountServiceContract {
         authenticationManager.authenticate(usernamePasswordAuthenticationToken);
 
         account.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        return true;
+    }
+
+    @Transactional
+    @Override
+    public Boolean sendEmailForgotPassword(String email) {
+        final Account account = accountRepository.findByAccountProfileEmail(email).orElseThrow(
+                () -> new ResourceNotFoundException("Account by email " + email + " has not found")
+        );
+
+        accountVerificationRepository.deleteAllAccountVerificationQuery(account, AccountVerificationType.FORGOT_PASSWORD);
+
+        final String codeVerification = authUtils.generateCodeVerification(account.getUsername(), account.getAccountProfile().getEmail());
+        final Map<String, String> dataClaims = Map.of(
+                "codeVerification", URLEncoder.encode(codeVerification, StandardCharsets.UTF_8)
+        );
+        final String token = jwtUtils.generateTokenForData(email, dataClaims);
+
+        final AccountVerification accountVerificationData = new AccountVerification(
+                codeVerification,
+                LocalDateTime.now(),
+                null,
+                account,
+                AccountVerificationType.FORGOT_PASSWORD
+        );
+
+        accountVerificationRepository.save(accountVerificationData);
+        emailServiceContract.sendVerificationFormForgotPassword(account.getAccountProfile().getEmail(), token);
+
+        return true;
+    }
+
+    @Transactional
+    @Override
+    public Boolean updatePasswordFromForgotPassword(AccountForgotPasswordRequest request) {
+        final Claims claims = jwtUtils.validateAndGetData(request.getCode());
+        final String codeVerification = URLDecoder.decode(claims.get("codeVerification").toString(), StandardCharsets.UTF_8);
+        final String emailAccount = claims.getSubject();
+
+        Account account = accountRepository.findByAccountProfileEmail(emailAccount).orElseThrow(
+                () -> new ResourceNotFoundException("Account for verification has not found")
+        );
+
+        AccountVerification accountVerification = accountVerificationRepository.findByAccountAndType(account, AccountVerificationType.FORGOT_PASSWORD).orElseThrow(
+                () -> new AuthenticationMistakeException("The verification data has not found")
+        );
+
+        if (!codeVerification.equals(accountVerification.getCode()))
+            throw new AuthenticationMistakeException("The verification code has not match with our database");
+
+        accountVerification.setVerifiedAt(LocalDateTime.now());
+        account.setPassword(passwordEncoder.encode(request.getNewPassword()));
+
         return true;
     }
 

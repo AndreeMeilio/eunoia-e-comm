@@ -2,6 +2,7 @@ package com.andreemeilioc.eunoia_e_comm.accounts.repositories;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.AccountVerification;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.AccountVerificationType;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -16,9 +17,9 @@ public interface AccountVerificationRepository extends JpaRepository<AccountVeri
     Optional<AccountVerification> findFirstByAccountOrderByCreatedAtDesc(Account account);
     @Transactional
     @Modifying
-    @Query("delete from AccountVerification a where a.account = :account")
-    void deleteAllAccountVerificationQuery(Account account);
+    @Query("delete from AccountVerification a where a.account = :account and a.type = :type")
+    void deleteAllAccountVerificationQuery(Account account, AccountVerificationType type);
 
-    Optional<AccountVerification> findByAccount(Account account);
+    Optional<AccountVerification> findByAccountAndType(Account account, AccountVerificationType type);
 
 }

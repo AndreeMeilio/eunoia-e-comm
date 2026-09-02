@@ -37,4 +37,6 @@ public interface AccountServiceContract {
     );
 
     Boolean changePassword(AccountChangePasswordRequest request);
+    Boolean sendEmailForgotPassword(String email);
+    Boolean updatePasswordFromForgotPassword(AccountForgotPasswordRequest request);
 }
