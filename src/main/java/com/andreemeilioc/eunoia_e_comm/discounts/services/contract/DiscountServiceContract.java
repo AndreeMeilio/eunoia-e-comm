@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.services.contract;
 
+import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountProductAddedRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
@@ -39,12 +40,10 @@ public interface DiscountServiceContract {
     DiscountBasicResponse getDetailDiscount(String discountId);
     DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId);
     Boolean deleteDiscount(String discountId);
-
     Discount checkForAvailabilityProductDiscount(String discountId, Product product, BigDecimal quantity);
-
     ProductCalculatedDiscountResponse calculateProductDiscount(Product product, Discount discount);
-
     OrderCalculatedDiscountResponse calculateOrderDiscount(Order order, Set<Discount> discounts);
+    DiscountBasicResponse updateProductAllowedDiscount(DiscountProductAddedRequest request, String discountId);
 
 
 }

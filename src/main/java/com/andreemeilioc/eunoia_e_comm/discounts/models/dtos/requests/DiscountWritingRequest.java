@@ -33,5 +33,6 @@ public class DiscountWritingRequest {
     @Pattern(regexp = "^(PRODUCT|TRANSACTION)$", message = "the value of type is either PRODUCT or TRANSACTION")
     private String type;
     private Boolean isDefault;
+    private DiscountProductAddedRequest productsAdded;
 }
 

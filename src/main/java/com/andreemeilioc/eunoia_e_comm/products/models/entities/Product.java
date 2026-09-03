@@ -96,4 +96,7 @@ public class Product {
 
     @OneToMany(mappedBy = "product", orphanRemoval = true)
     private Set<ProductImage> images = new HashSet<>();
+
+    @ManyToMany(mappedBy = "allowedProducts")
+    private Set<Discount> availableDiscount;
 }

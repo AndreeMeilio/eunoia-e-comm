@@ -2,11 +2,14 @@ package com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses;
 
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Getter @Setter
 @NoArgsConstructor
@@ -36,4 +39,5 @@ public class DiscountBasicResponse {
     private BigDecimal minimumPurchase;
     private DiscountTypeEnum type;
     private Boolean isDefault;
+    private Set<ProductBasicResponse> allowedProducts;
 }

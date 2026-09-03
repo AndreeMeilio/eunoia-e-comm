@@ -101,4 +101,12 @@ public class Discount {
     @ManyToOne
     @JoinColumn(name = "seller_id")
     private Account seller;
+
+    @ManyToMany
+    @JoinTable(
+            name = "discount_allowed_products",
+            joinColumns = @JoinColumn(name = "discount_id"),
+            inverseJoinColumns = @JoinColumn(name = "product_id")
+    )
+    private Set<Product> allowedProducts;
 }

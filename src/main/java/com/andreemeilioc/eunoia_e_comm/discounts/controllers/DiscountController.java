@@ -3,6 +3,7 @@ package com.andreemeilioc.eunoia_e_comm.discounts.controllers;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountProductAddedRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
@@ -102,6 +103,17 @@ public class DiscountController {
         return ResponseUtils.<Boolean>okGenericResponse(
                 discountServiceContract.deleteDiscount(discountId),
                 "The discount deletion has been successfully"
+        );
+    }
+
+    @PutMapping("/update-products/{discountId}")
+    public ResponseEntity<GenericRestApiResponse<DiscountBasicResponse>> updateProductAllowed(
+            @Valid @RequestBody DiscountProductAddedRequest request,
+            @PathVariable(name = "discountId") String discountId
+    ){
+        return ResponseUtils.<DiscountBasicResponse>okGenericResponse(
+                discountServiceContract.updateProductAllowedDiscount(request, discountId),
+                "The discount product added has been successfully updated"
         );
     }
 

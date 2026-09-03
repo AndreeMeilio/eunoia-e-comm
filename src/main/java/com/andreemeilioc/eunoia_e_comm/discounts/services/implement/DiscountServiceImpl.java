@@ -1,10 +1,14 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.mappers.DiscountMapper;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountProductAddedRequest;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountProductAddedTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
@@ -20,6 +24,7 @@ import com.andreemeilioc.eunoia_e_comm.products.mappers.ProductMapper;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductWithDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
+import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -31,10 +36,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class DiscountServiceImpl implements DiscountServiceContract {
@@ -50,21 +52,34 @@ public class DiscountServiceImpl implements DiscountServiceContract {
     @Autowired
     private AccountRepository accountRepository;
     @Autowired
+    private ProductRepository productRepository;
+    @Autowired
     private AuthUtils authUtils;
 
     @Transactional
     @Override
     public DiscountBasicResponse createDiscount(DiscountWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
+        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
+            throw new BussinessRequirementInvalidException("You are forbidden to do this service");
 
         Discount discount = discountMapper.discountWritingRequestToEntity(request);
         discount.setSeller(account);
 
-        Optional<Discount> discountDefault = discountRepository.findBySellerAndIsDefault(account, true);
+        System.out.println(discount.getIsDefault());
 
-        if (request.getIsDefault() != null && request.getIsDefault()){
+        Optional<Discount> discountDefault = null;
+        if (discount.getIsDefault() != null && discount.getIsDefault()) {
+            discountDefault = discountRepository.findBySellerAndIsDefaultAndType(account, true, discount.getType());
             discountDefault.ifPresent(value -> value.setIsDefault(false));
+        } else if (!discountRepository.existsBySellerAndType(account, discount.getType())) {
+            discount.setIsDefault(true);
+        } else {
+            discount.setIsDefault(false);
         }
+
+        // PROCESS PRODUCT ALLOWED
+        processDiscountProductAdded(account, discount, request.getProductsAdded().getProductAddedType(), request.getProductsAdded().getProducts());
 
         return discountMapper.discountEntityToBasicResponse(discountRepository.save(discount));
     }
@@ -130,14 +145,23 @@ public class DiscountServiceImpl implements DiscountServiceContract {
     @Override
     public DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId) {
         final Account account = authUtils.getActiveAccount();
+        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
+            throw new BussinessRequirementInvalidException("You are forbidden to do this service");
+
         Discount discount = discountRepository.findById(discountId).orElseThrow(
                 () -> new ResourceNotFoundException("The discount with id " + discountId + " has not been found")
         );
+        if (!discount.getSeller().equals(account))
+            throw new BussinessRequirementInvalidException("You are forbidden to do this service");
 
-        Optional<Discount> discountDefault = discountRepository.findBySellerAndIsDefault(account, true);
-
-        if (request.getIsDefault() != null && request.getIsDefault() && discountDefault.isPresent() && !discountDefault.get().equals(discount)){
+        Optional<Discount> discountDefault = null;
+        if (discount.getIsDefault() != null && discount.getIsDefault()) {
+            discountDefault = discountRepository.findBySellerAndIsDefaultAndType(account, true, discount.getType());
             discountDefault.ifPresent(value -> value.setIsDefault(false));
+        } else if (!discountRepository.existsBySellerAndType(account, discount.getType())) {
+            discount.setIsDefault(true);
+        } else {
+            discount.setIsDefault(false);
         }
 
         discount.setDiscountName(request.getDiscountName());
@@ -149,17 +173,22 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         discount.setEndDate(request.getEndDate());
         discount.setMinimumPurchase(request.getMinimumPurchase());
         discount.setType(DiscountTypeEnum.valueOf(request.getType()));
-        discount.setIsDefault(request.getIsDefault());
 
         return discountMapper.discountEntityToBasicResponse(discount);
     }
 
+    @Transactional
     @Override
     public Boolean deleteDiscount(String discountId) {
+        final Account account = authUtils.getActiveAccount();
         Discount discount = discountRepository.findById(discountId).orElseThrow(
                 () -> new ResourceNotFoundException("The discount with id " + discountId + " has not been found")
         );
+        if (!discount.getSeller().equals(account))
+            throw new BussinessRequirementInvalidException("You are forbidden to do this service");
 
+        discountRepository.updateDiscountToNull(discount);
+        discount.getAllowedProducts().clear();
         discountRepository.delete(discount);
 
         return true;
@@ -172,9 +201,10 @@ public class DiscountServiceImpl implements DiscountServiceContract {
             discount = discountRepository.findById(discountId).orElseThrow();
         } else {
             try {
-                discount = discountRepository.findBySellerAndIsDefault(
+                discount = discountRepository.findBySellerAndIsDefaultAndType(
                         product.getSeller(),
-                        true
+                        true,
+                        DiscountTypeEnum.PRODUCT
                 ).orElseThrow();
             } catch (Exception ignoredAgain){}
         }
@@ -249,6 +279,20 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         );
     }
 
+    @Transactional
+    @Override
+    public DiscountBasicResponse updateProductAllowedDiscount(DiscountProductAddedRequest request, String discountId) {
+        final Account seller = authUtils.getActiveAccount();
+        Discount discount = discountRepository.findById(discountId).orElseThrow(
+                () -> new ResourceNotFoundException("Discount with id " + discountId + " has not found")
+        );
+        if (!discount.getSeller().equals(seller)) throw new BussinessRequirementInvalidException("You are forbidden to update this discount");
+
+        discount = processDiscountProductAdded(seller, discount, request.getProductAddedType(), request.getProducts());
+
+        return discountMapper.discountEntityToBasicResponse(discount);
+    }
+
     private BigDecimal processCalculateDiscount(BigDecimal beforeDiscount, Discount discount){
         BigDecimal newPrice;
         if (discount.getDiscountValueType().equals(DiscountValueTypeEnum.PERCENTAGE)){
@@ -275,5 +319,35 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         }
 
         return newPrice;
+    }
+
+    @Transactional
+    private Discount processDiscountProductAdded(
+            Account seller,
+            Discount discount,
+            String type,
+            List<String> productIds
+    ){
+        try {
+            discount.getAllowedProducts().clear();
+
+            final DiscountProductAddedTypeEnum productAddedType = DiscountProductAddedTypeEnum.valueOf(type);
+            if (!productAddedType.equals(DiscountProductAddedTypeEnum.NONE) && discount.getType().equals(DiscountTypeEnum.PRODUCT)) {
+                Set<Product> products = Collections.emptySet();
+                if (productAddedType.equals(DiscountProductAddedTypeEnum.ALL)) {
+                    products = productRepository.findAllBySeller(seller);
+                } else if (productAddedType.equals(DiscountProductAddedTypeEnum.INCLUDE)) {
+                    products = productRepository.findAllBySellerAndIdIn(seller, productIds);
+                } else if (productAddedType.equals(DiscountProductAddedTypeEnum.EXCLUDE)) {
+                    products = productRepository.findAllBySellerAndIdNotIn(seller, productIds);
+                }
+
+                discount.setAllowedProducts(products);
+            }
+
+            return discount;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 }

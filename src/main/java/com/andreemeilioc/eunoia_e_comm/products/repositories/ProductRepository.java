@@ -9,6 +9,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Set;
+
 @Repository
 public interface ProductRepository extends JpaRepository<Product, String>, JpaSpecificationExecutor<Product> {
+    Set<Product> findAllBySeller(Account seller);
+    Set<Product> findAllBySellerAndIdIn(Account seller, List<String> productIds);
+    Set<Product> findAllBySellerAndIdNotIn(Account seller, List<String> productIds);
 }

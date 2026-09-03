@@ -7,6 +7,9 @@ import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTy
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,11 +19,12 @@ import java.util.Set;
 @Repository
 public interface DiscountRepository extends JpaRepository<Discount, String> {
     Page<Discount> findAllBySeller(Pageable pageable, Account account);
-
     Page<Discount> findAllBySellerAndType(Pageable pageable, Account seller, DiscountTypeEnum discountType);
-
-    Optional<Discount> findBySellerAndIsDefault(Account account, Boolean isDefault);
-
+    Optional<Discount> findBySellerAndIsDefaultAndType(Account account, Boolean isDefault, DiscountTypeEnum type);
     Set<Discount> findAllByIdInOrderByTypeDesc(Set<String> ids);
+    boolean existsBySellerAndType(Account seller, DiscountTypeEnum type);
 
+    @Modifying
+    @Query("update CartItem ci set ci.discount = null where ci.discount = :discount")
+    int updateDiscountToNull(@Param("discount") Discount discount);
 }
