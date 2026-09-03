@@ -71,6 +71,7 @@ public class ProductServiceImpl implements ProductServiceContract {
 
     @Override
     public Page<ProductBasicResponse> getAllProducts(Integer page, Integer size, String sortBy, String sortOrder, String categoryName, String sellerId, String key) {
+        final Account account = authUtils.getActiveAccount();
         final Pageable pageable = PageRequest.of(
                 page,
                 size,
@@ -82,10 +83,14 @@ public class ProductServiceImpl implements ProductServiceContract {
             seller = accountRepository.findById(sellerId);
         }
 
-        final Specification<Product> spec = Specification
+        Specification<Product> spec = Specification
                 .where(ProductSpecification.productCategoryName(categoryName))
                 .and(ProductSpecification.productSearchProductName(key))
                 .and(ProductSpecification.productBySeller(seller.get()));
+
+        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER) || role.getRoleName().equals(RoleNameEnum.ROLE_ADMIN))){
+            spec = spec.and(ProductSpecification.statusActivationProduct(ProductStatusEnum.ACTIVE));
+        }
 
         final Page<Product> products = productRepository.findAll(spec, pageable);
 
@@ -168,16 +173,14 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Override
     public ProductBasicResponse updateProduct(ProductWritingRequest request, String productId) {
         final Account account = authUtils.getActiveAccount();
-        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
-            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
-
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
+        checkForTheProductOwnerShip(account, product);
+
         product.setProductName(request.getProductName());
         product.setDescription(request.getDescription());
         product.setUnitPrice(request.getUnitPrice());
-        product.setStock(request.getStock());
 
         try {
             Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow();
@@ -191,12 +194,10 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Override
     public Boolean deleteProduct(String productId) {
         final Account account = authUtils.getActiveAccount();
-        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
-            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
-
         final Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
+        checkForTheProductOwnerShip(account, product);
 
         if (product.getImages() != null && !product.getImages().isEmpty()){
             for (ProductImage image : product.getImages()){
@@ -214,11 +215,13 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public ProductBasicResponse updateProductStatus(ProductStatusUpdateRequest request) {
+        final Account account = authUtils.getActiveAccount();
         Product product = productRepository.findById(request.getProductId()).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
         );
-        product.setStatus(ProductStatusEnum.valueOf(request.getStatus()));
+        checkForTheProductOwnerShip(account, product);
 
+        product.setStatus(ProductStatusEnum.valueOf(request.getStatus()));
         if (product.getStatus().equals(ProductStatusEnum.DEACTIVATED)){
             cartItemRepository.deleteCartItemWithSpecificProduct(product);
         }
@@ -229,9 +232,11 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public ProductBasicResponse addProductImages(List<MultipartFile> images, String productId) {
+        final Account account = authUtils.getActiveAccount();
         final Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
+        checkForTheProductOwnerShip(account, product);
 
         if (images != null && !images.isEmpty()){
             try {
@@ -259,9 +264,11 @@ public class ProductServiceImpl implements ProductServiceContract {
 
     @Override
     public Boolean deleteProductImage(String productImageId) {
+        final Account account = authUtils.getActiveAccount();
         final ProductImage productImage = productImageRepository.findById(productImageId).orElseThrow(
                 () -> new ResourceNotFoundException("Product image with id " + productImageId + " has not found")
         );
+        checkForTheProductOwnerShip(account, productImage.getProduct());
 
         try {
             Path path = Paths.get(productUploadDir, productImage.getProductImage());
@@ -276,9 +283,11 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public Boolean clearProductImages(String productId) {
+        final Account account = authUtils.getActiveAccount();
         final Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not found")
         );
+        checkForTheProductOwnerShip(account, product);
 
         if (product.getImages() != null && !product.getImages().isEmpty()){
             for (ProductImage productImage: product.getImages()){
@@ -304,5 +313,12 @@ public class ProductServiceImpl implements ProductServiceContract {
         } catch (IOException ignored){}
 
         return resource;
+    }
+
+    private void checkForTheProductOwnerShip(Account seller, Product product){
+        if (seller.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
+            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
+        if (!product.getSeller().equals(seller))
+            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
     }
 }
