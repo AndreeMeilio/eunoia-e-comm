@@ -24,6 +24,7 @@ public class Category {
             nullable = false
     )
     private String categoryName;
+    private String categoryDescription;
 
     @CreationTimestamp
     @Column(
@@ -40,8 +41,9 @@ public class Category {
     )
     private LocalDateTime updatedAt;
 
-    public Category(String categoryName) {
+    public Category(String categoryName, String categoryDescription) {
         this.categoryName = categoryName;
+        this.categoryDescription = categoryDescription;
     }
 
     @OneToMany(mappedBy = "category")

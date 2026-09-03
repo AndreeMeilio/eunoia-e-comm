@@ -86,7 +86,7 @@ public class OrderController {
     @PutMapping("/status/update")
     public ResponseEntity<GenericRestApiResponse<OrderBasicResponse>> orderUpdateStatus(
             @Valid @RequestPart("orderUpdateStatus") OrderUpdateStatusRequest request,
-            @RequestPart("documents") List<MultipartFile> documents
+            @RequestPart(value = "documents", required = false) List<MultipartFile> documents
     ){
         return ResponseUtils.okGenericResponse(
                 orderServiceContract.orderUpdateStatus(request, documents),
@@ -103,7 +103,10 @@ public class OrderController {
     }
 
     @PostMapping("/status/{statusTraceId}/document/add")
-    public ResponseEntity<GenericRestApiResponse<OrderStatusTraceWithDocumentsResponse>> addOrderStatusTraceDocuments(@PathVariable(name = "statusTraceId") String statusTraceId, @RequestPart("documents") List<MultipartFile> documents){
+    public ResponseEntity<GenericRestApiResponse<OrderStatusTraceWithDocumentsResponse>> addOrderStatusTraceDocuments(
+            @PathVariable(name = "statusTraceId") String statusTraceId,
+            @RequestPart("documents") List<MultipartFile> documents
+    ){
         return ResponseUtils.createdGenericResponse(
                 orderServiceContract.addOrderStatusTraceDocuments(statusTraceId, documents),
                 "The order status documents addition has been successfully"

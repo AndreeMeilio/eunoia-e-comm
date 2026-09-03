@@ -10,4 +10,5 @@ public class CategoryBasicResponse {
     @EqualsAndHashCode.Include
     private String id;
     private String categoryName;
+    private String categoryDescription;
 }

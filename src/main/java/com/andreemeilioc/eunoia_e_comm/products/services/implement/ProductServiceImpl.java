@@ -1,7 +1,10 @@
 package com.andreemeilioc.eunoia_e_comm.products.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
+import com.andreemeilioc.eunoia_e_comm.carts.repositories.CartItemRepository;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.mappers.DiscountMapper;
@@ -60,6 +63,8 @@ public class ProductServiceImpl implements ProductServiceContract {
     private ProductImageRepository productImageRepository;
     @Autowired
     private DocumentServiceContract documentServiceContract;
+    @Autowired
+    private CartItemRepository cartItemRepository;
 
     @Value("${spring.app.products.resource.location}")
     private String productUploadDir;
@@ -119,6 +124,8 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Override
     public ProductBasicResponse createProduct(ProductWritingRequest request, List<MultipartFile> images) {
         final Account account = authUtils.getActiveAccount();
+        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
+            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
 
         Product product = productMapper.productWritingRequestToEntity(request);
         product.setSeller(account);
@@ -160,6 +167,10 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public ProductBasicResponse updateProduct(ProductWritingRequest request, String productId) {
+        final Account account = authUtils.getActiveAccount();
+        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
+            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
+
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
@@ -179,6 +190,10 @@ public class ProductServiceImpl implements ProductServiceContract {
 
     @Override
     public Boolean deleteProduct(String productId) {
+        final Account account = authUtils.getActiveAccount();
+        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
+            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
+
         final Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
@@ -203,6 +218,10 @@ public class ProductServiceImpl implements ProductServiceContract {
                 () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
         );
         product.setStatus(ProductStatusEnum.valueOf(request.getStatus()));
+
+        if (product.getStatus().equals(ProductStatusEnum.DEACTIVATED)){
+            cartItemRepository.deleteCartItemWithSpecificProduct(product);
+        }
 
         return productMapper.productEntityToBasicResponse(product);
     }

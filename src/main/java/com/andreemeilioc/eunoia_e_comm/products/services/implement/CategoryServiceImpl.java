@@ -6,6 +6,8 @@ import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.CategoryWri
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.CategoryBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Category;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.CategoryRepository;
+import com.andreemeilioc.eunoia_e_comm.products.repositories.CategorySpecification;
+import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.CategoryServiceContract;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +15,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 public class CategoryServiceImpl implements CategoryServiceContract {
@@ -28,7 +33,8 @@ public class CategoryServiceImpl implements CategoryServiceContract {
             Integer page,
             Integer size,
             String sortBy,
-            String sortOrder
+            String sortOrder,
+            String key
     ) {
         final Pageable pageable = PageRequest.of(
                 page,
@@ -36,7 +42,9 @@ public class CategoryServiceImpl implements CategoryServiceContract {
                 Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
         );
 
-        final Page<Category> categories = categoryRepository.findAll(pageable);
+        final Specification<Category> specification = CategorySpecification.searchCategory(key);
+
+        final Page<Category> categories = categoryRepository.findAll(specification, pageable);
 
         return categories.map(category -> categoryMapper.categoryEntityToBasicResponse(category));
     }
@@ -50,10 +58,16 @@ public class CategoryServiceImpl implements CategoryServiceContract {
         );
     }
 
+    @Transactional
     @Override
     public CategoryBasicResponse createCategory(CategoryWritingRequest request) {
+        Category category = categoryRepository.save(new Category(request.getCategoryName(), request.getCategoryDescription()));
+        if (request.getProducts() != null && !request.getProducts().isEmpty()){
+            categoryRepository.updateProductToSpecificCategory(category, request.getProducts());
+        }
+
         return categoryMapper.categoryEntityToBasicResponse(
-                categoryRepository.save(new Category(request.getCategoryName()))
+                category
         );
     }
 
@@ -68,13 +82,39 @@ public class CategoryServiceImpl implements CategoryServiceContract {
         return categoryMapper.categoryEntityToBasicResponse(category);
     }
 
+    @Transactional
     @Override
     public Boolean deleteCategory(String categoryId) {
         final Category category = categoryRepository.findById(categoryId).orElseThrow(
                 () -> new ResourceNotFoundException("Category with id " + categoryId + " has not been found")
         );
+        categoryRepository.updateProductCategoryToNull(category);
         categoryRepository.delete(category);
 
         return true;
+    }
+
+    @Override
+    public CategoryBasicResponse addProductToCategory(String categoryId, List<String> products) {
+        final Category category = categoryRepository.findById(categoryId).orElseThrow(
+                () -> new ResourceNotFoundException("Category with id " + categoryId + " has not found")
+        );
+
+        if (products != null && !products.isEmpty())
+            categoryRepository.updateProductToSpecificCategory(category, products);
+
+        return categoryMapper.categoryEntityToBasicResponse(category);
+    }
+
+    @Override
+    public CategoryBasicResponse removeProductFromCategory(String categoryId, List<String> products) {
+        final Category category = categoryRepository.findById(categoryId).orElseThrow(
+                () -> new ResourceNotFoundException("Category with id " + categoryId + " has not found")
+        );
+
+        if (products != null && !products.isEmpty())
+            categoryRepository.updateProductRemoveFromSpecificCategory(category, products);
+
+        return categoryMapper.categoryEntityToBasicResponse(category);
     }
 }

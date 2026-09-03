@@ -75,7 +75,7 @@ public class ProductController {
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> createProduct(
             @Valid @RequestPart("product") ProductWritingRequest request,
-            @RequestPart("images") List<MultipartFile> images
+            @RequestPart(name = "images", required = false) List<MultipartFile> images
     ){
         return ResponseUtils.<ProductBasicResponse>createdGenericResponse(
                 productServiceContract.createProduct(request, images),

@@ -55,7 +55,7 @@ public class ReviewProductController {
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> createReviewProduct(
             @Valid @RequestPart("reviewProduct") ReviewProductWritingRequest request,
-            @RequestPart("documents") List<MultipartFile> documents
+            @RequestPart(value = "documents", required = false) List<MultipartFile> documents
     ){
         return ResponseUtils.createdGenericResponse(
                 reviewProductServiceContract.createReviewProduct(request, documents),
@@ -91,7 +91,9 @@ public class ReviewProductController {
     }
 
     @PostMapping("/{reviewProductId}/document/add")
-    public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> addReviewProductDocument(@RequestPart("documents") List<MultipartFile> documents, @PathVariable (name = "reviewProductId") String reviewProductId){
+    public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> addReviewProductDocument(
+            @RequestPart("documents") List<MultipartFile> documents,
+            @PathVariable (name = "reviewProductId") String reviewProductId){
         return ResponseUtils.<ReviewProductBasicResponse>createdGenericResponse(
                 reviewProductServiceContract.addReviewProductDocument(documents, reviewProductId),
                 "The Review Product Document add has been successfully"
