@@ -68,6 +68,8 @@ public class ProductServiceImpl implements ProductServiceContract {
 
     @Value("${spring.app.products.resource.location}")
     private String productUploadDir;
+    @Value("${spring.app.max-image-upload-per-product}")
+    private Integer maxImagePerProduct;
 
     @Override
     public Page<ProductBasicResponse> getAllProducts(Integer page, Integer size, String sortBy, String sortOrder, String categoryName, String sellerId, String key) {
@@ -128,24 +130,25 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public ProductBasicResponse createProduct(ProductWritingRequest request, List<MultipartFile> images) {
+        boolean uploadWithImage = false;
+        if (images != null && !images.isEmpty()){
+            if (images.size() > maxImagePerProduct) throw new BussinessRequirementInvalidException("The maximum images file can be upload per product is 5");
+            uploadWithImage = true;
+        }
+
         final Account account = authUtils.getActiveAccount();
         if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
             throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
 
+        final Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow(
+                () -> new ResourceNotFoundException("Category with id " + request.getCategoryId() + " has not found")
+        );
         Product product = productMapper.productWritingRequestToEntity(request);
         product.setSeller(account);
-
-        if (request.getCategoryId() != null){
-            try {
-                Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow();
-
-                product.setCategory(category);
-            } catch (Exception ignored){}
-        }
-
+        product.setCategory(category);
         product = productRepository.save(product);
 
-        if (images != null && !images.isEmpty()){
+        if (uploadWithImage){
             try {
                 List<ProductImage> productImages = new ArrayList<>();
 
@@ -163,7 +166,9 @@ public class ProductServiceImpl implements ProductServiceContract {
                 }
 
                 product.setImages(new HashSet<>(productImageRepository.saveAll(productImages)));
-            } catch (IOException ignored){}
+            } catch (IOException ignored){
+                throw new BussinessRequirementInvalidException("the Product creation failed when uploading the images");
+            }
         }
 
         return productMapper.productEntityToBasicResponse(product);
@@ -173,6 +178,9 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Override
     public ProductBasicResponse updateProduct(ProductWritingRequest request, String productId) {
         final Account account = authUtils.getActiveAccount();
+        final Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow(
+                () -> new ResourceNotFoundException("Category with id " + request.getCategoryId() + " has not found")
+        );
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
@@ -181,12 +189,7 @@ public class ProductServiceImpl implements ProductServiceContract {
         product.setProductName(request.getProductName());
         product.setDescription(request.getDescription());
         product.setUnitPrice(request.getUnitPrice());
-
-        try {
-            Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow();
-
-            product.setCategory(category);
-        } catch (Exception ignored){}
+        product.setCategory(category);
 
         return productMapper.productEntityToBasicResponse(product);
     }
@@ -238,10 +241,13 @@ public class ProductServiceImpl implements ProductServiceContract {
         );
         checkForTheProductOwnerShip(account, product);
 
+        final int allowedSizeImageToUpload = maxImagePerProduct - product.getImages().size();
+
         if (images != null && !images.isEmpty()){
+            if (images.size() > allowedSizeImageToUpload) throw new BussinessRequirementInvalidException("The maximum images file can be upload per product is 5. The product has already " + product.getImages().size() + " images");
+
             try {
                 List<ProductImage> productImages = new ArrayList<>();
-
                 for (MultipartFile file : images){
                     Path imageProductPath = documentServiceContract.uploadFileDocument(file, productUploadDir, product.getId());
                     if (imageProductPath != null){
@@ -256,7 +262,9 @@ public class ProductServiceImpl implements ProductServiceContract {
                 }
 
                 product.getImages().addAll(new HashSet<>(productImageRepository.saveAll(productImages)));
-            } catch (IOException ignored){}
+            } catch (IOException ignored){
+                throw new BussinessRequirementInvalidException("the Product creation failed when uploading the images");
+            }
         }
 
         return productMapper.productEntityToBasicResponse(product);

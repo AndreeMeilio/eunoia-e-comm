@@ -91,6 +91,7 @@ public class AccountServiceImpl implements AccountServiceContract {
                 accountProfile
         ));
         account = accountAddRole(account, RoleNameEnum.ROLE_CUSTOMER);
+        account.setIsVerified(false);
 
         return accountMapper.accountEntityToEssentialAuthResponse(account);
     }

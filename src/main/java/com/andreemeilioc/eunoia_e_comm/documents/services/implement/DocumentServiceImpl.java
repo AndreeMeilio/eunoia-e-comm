@@ -1,7 +1,9 @@
 package com.andreemeilioc.eunoia_e_comm.documents.services.implement;
 
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.servlet.autoconfigure.MultipartProperties;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -26,14 +28,16 @@ public class DocumentServiceImpl implements DocumentServiceContract {
     @Autowired
     private MultipartProperties multipartProperties;
 
+    @Value("${spring.app.allowed-images-extension}")
+    private List<String> allowedImagesExtension;
+
     @Override
     public Path uploadFileDocument(MultipartFile file, String uploadLocation, String fileName) throws IOException {
         fileName = generateFileName(fileName);
         if (file.isEmpty()) return null;
 
         Path pathForUpload = checkForFolderExistment(uploadLocation);
-
-        String extensionFile = List.of(Objects.requireNonNull(file.getOriginalFilename()).split("\\.")).getLast();
+        String extensionFile = getExtensionName(file.getOriginalFilename());
         Path fileLocationDestination = pathForUpload.resolve(Paths.get(fileName + "." + extensionFile)).normalize().toAbsolutePath();
 
         boolean isUploadDocumentSuccess = false;
@@ -78,5 +82,14 @@ public class DocumentServiceImpl implements DocumentServiceContract {
         String addRandomName = String.valueOf(now.getNano()) + UUID.randomUUID();
 
         return preText + "-" + addRandomName;
+    }
+
+    private String getExtensionName(String fullOriginalName){
+        String extensionFile = List.of(Objects.requireNonNull(fullOriginalName).split("\\.")).getLast();
+
+        if (allowedImagesExtension.stream().noneMatch(extension -> extension.equals(extensionFile)))
+            throw new BussinessRequirementInvalidException("Extension file of images upload only allowed " + allowedImagesExtension.toString());
+
+        return extensionFile;
     }
 }

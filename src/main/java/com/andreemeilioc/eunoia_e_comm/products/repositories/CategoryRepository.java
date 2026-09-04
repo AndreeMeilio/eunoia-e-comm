@@ -14,6 +14,8 @@ import java.util.List;
 @Repository
 public interface CategoryRepository extends JpaRepository<Category, String> , JpaSpecificationExecutor<Category> {
 
+    boolean existsByCategoryNameIgnoreCase(String categoryName);
+
     @Modifying
     @Query("update Product pd set pd.category = null where pd.category = :category")
     void updateProductCategoryToNull(@Param("category") Category category);

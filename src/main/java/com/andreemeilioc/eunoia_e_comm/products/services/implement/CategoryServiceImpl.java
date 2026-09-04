@@ -1,6 +1,8 @@
 package com.andreemeilioc.eunoia_e_comm.products.services.implement;
 
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
 import com.andreemeilioc.eunoia_e_comm.products.mappers.CategoryMapper;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.CategoryWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.CategoryBasicResponse;
@@ -27,6 +29,8 @@ public class CategoryServiceImpl implements CategoryServiceContract {
     private CategoryRepository categoryRepository;
     @Autowired
     private CategoryMapper categoryMapper;
+    @Autowired
+    private ProductRepository productRepository;
 
     @Override
     public Page<CategoryBasicResponse> getAllCategories(
@@ -61,6 +65,9 @@ public class CategoryServiceImpl implements CategoryServiceContract {
     @Transactional
     @Override
     public CategoryBasicResponse createCategory(CategoryWritingRequest request) {
+        if (categoryRepository.existsByCategoryNameIgnoreCase(request.getCategoryName()))
+            throw new ResourceUniqueException("Category " + request.getCategoryName() + " is already exists");
+
         Category category = categoryRepository.save(new Category(request.getCategoryName(), request.getCategoryDescription()));
         if (request.getProducts() != null && !request.getProducts().isEmpty()){
             categoryRepository.updateProductToSpecificCategory(category, request.getProducts());
@@ -74,6 +81,9 @@ public class CategoryServiceImpl implements CategoryServiceContract {
     @Transactional
     @Override
     public CategoryBasicResponse updateCategory(CategoryWritingRequest request, String categoryId) {
+        if (categoryRepository.existsByCategoryNameIgnoreCase(request.getCategoryName()))
+            throw new ResourceUniqueException("Category " + request.getCategoryName() + "is already exists");
+
         Category category = categoryRepository.findById(categoryId).orElseThrow(
                 () -> new ResourceNotFoundException("Category with id " + categoryId + " has not been found")
         );
@@ -88,7 +98,9 @@ public class CategoryServiceImpl implements CategoryServiceContract {
         final Category category = categoryRepository.findById(categoryId).orElseThrow(
                 () -> new ResourceNotFoundException("Category with id " + categoryId + " has not been found")
         );
-        categoryRepository.updateProductCategoryToNull(category);
+        if (productRepository.existsByCategory(category))
+            throw new BussinessRequirementInvalidException("Category " + category.getCategoryName() + " is bound to several products");
+
         categoryRepository.delete(category);
 
         return true;

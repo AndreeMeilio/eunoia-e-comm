@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.products.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
@@ -52,6 +53,8 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
 
     @Value("${spring.app.review-documents.resource.location}")
     private String reviewProductDocumentFolderLocation;
+    @Value("${spring.app.max-image-review-per-product}")
+    private int maxImageReviewPerProduct;
 
     @Override
     public Page<ReviewProductWithDocumentResponse> getAllReviewProduct(
@@ -85,8 +88,20 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
     @Transactional
     @Override
     public ReviewProductWithDocumentResponse createReviewProduct(ReviewProductWritingRequest request, List<MultipartFile> documents) {
+        boolean uploadWithDocument = false;
+        if (documents != null && !documents.isEmpty()){
+            if (documents.size() > maxImageReviewPerProduct) throw new BussinessRequirementInvalidException("The maximum images file can be upload per review is 5");
+
+            uploadWithDocument = true;
+        }
+
         final Account account = authUtils.getActiveAccount();
         final Product product = productRepository.getReferenceById(request.getProductId());
+
+        if (product.getSeller().equals(account))
+            throw new BussinessRequirementInvalidException("You cannot add review product to your own product");
+        if (reviewProductRepository.existsByAccountAndProduct(account, product))
+            throw new BussinessRequirementInvalidException("You already add review to this product, use update review instead");
 
         ReviewProduct reviewProduct = new ReviewProduct(
                 request.getRating(),
@@ -96,7 +111,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         reviewProduct.setAccount(account);
         reviewProduct = reviewProductRepository.save(reviewProduct);
 
-        if (documents != null && !documents.isEmpty()){
+        if (uploadWithDocument){
             try {
                 List<ReviewProductDocuments> reviewProductDocuments = new ArrayList<>();
 
@@ -108,7 +123,9 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
                 }
 
                 reviewProduct.setReviewProductDocuments(new HashSet<>(reviewProductDocumentRepository.saveAll(reviewProductDocuments)));
-            } catch (IOException ignored){}
+            } catch (IOException ignored){
+                throw new BussinessRequirementInvalidException("The review creation failed because of the upload images");
+            }
         }
 
         return reviewProductMapper.reviewProductEntityToWithDocumentResponse(reviewProduct);
@@ -117,9 +134,13 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
     @Transactional
     @Override
     public ReviewProductWithDocumentResponse updateReviewProduct(ReviewProductWritingRequest request, String reviewProductId) {
+        final Account account = authUtils.getActiveAccount();
         ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
+        if (!reviewProduct.getAccount().equals(account))
+            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
+
         reviewProduct.setRating(request.getRating());
         reviewProduct.setComment(request.getComment());
 
@@ -128,9 +149,12 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
 
     @Override
     public Boolean deleteReviewProduct(String reviewProductId) {
+        final Account account = authUtils.getActiveAccount();
         ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
+        if (!reviewProduct.getAccount().equals(account))
+            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
 
         if (reviewProduct.getReviewProductDocuments() != null && !reviewProduct.getReviewProductDocuments().isEmpty()){
             for (ReviewProductDocuments document : reviewProduct.getReviewProductDocuments()){
@@ -148,11 +172,17 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
 
     @Override
     public ReviewProductWithDocumentResponse addReviewProductDocument(List<MultipartFile> documents, String reviewProductId) {
+        final Account account = authUtils.getActiveAccount();
         final ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
+        if (!reviewProduct.getAccount().equals(account))
+            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
 
+        final int allowedSizeImageToUpload = maxImageReviewPerProduct - reviewProduct.getReviewProductDocuments().size();
         if (documents != null && !documents.isEmpty()){
+            if (documents.size() > allowedSizeImageToUpload) throw new BussinessRequirementInvalidException("The maximum images file can be upload per review is 5. The review has already " + reviewProduct.getReviewProductDocuments().size() + " images");
+
             try {
                 List<ReviewProductDocuments> reviewProductDocuments = new ArrayList<>();
 
@@ -164,7 +194,9 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
                 }
 
                 reviewProduct.getReviewProductDocuments().addAll(reviewProductDocumentRepository.saveAll(reviewProductDocuments));
-            } catch (IOException ignored){}
+            } catch (IOException ignored){
+                throw new BussinessRequirementInvalidException("The review document addition failed because of the upload images");
+            }
         }
 
         return reviewProductMapper.reviewProductEntityToWithDocumentResponse(reviewProduct);
@@ -173,9 +205,12 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
     @Transactional
     @Override
     public Boolean deleteReviewProductDocument(String reviewProductDocumentId) {
+        final Account account = authUtils.getActiveAccount();
         final ReviewProductDocuments reviewProductDocument = reviewProductDocumentRepository.findById(reviewProductDocumentId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product Document with id " + reviewProductDocumentId + " has not found")
         );
+        if (!reviewProductDocument.getReviewProduct().getAccount().equals(account))
+            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
 
         try {
             Path path = Paths.get(reviewProductDocumentFolderLocation, reviewProductDocument.getDocument());
@@ -189,9 +224,12 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
     @Transactional
     @Override
     public Boolean clearReviewProductDocuments(String reviewProductId) {
+        final Account account = authUtils.getActiveAccount();
         ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
+        if (!reviewProduct.getAccount().equals(account))
+            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
 
         if (reviewProduct.getReviewProductDocuments() != null && !reviewProduct.getReviewProductDocuments().isEmpty()){
             for (ReviewProductDocuments document : reviewProduct.getReviewProductDocuments()){
