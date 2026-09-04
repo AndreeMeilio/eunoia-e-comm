@@ -3,6 +3,7 @@ package com.andreemeilioc.eunoia_e_comm.discounts.services.contract;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountProductAddedRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountWithAllowedProductResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
@@ -15,7 +16,7 @@ import java.math.BigDecimal;
 import java.util.Set;
 
 public interface DiscountServiceContract {
-    DiscountBasicResponse createDiscount(DiscountWritingRequest request);
+    DiscountWithAllowedProductResponse createDiscount(DiscountWritingRequest request);
     Page<DiscountBasicResponse> getAllDiscount(
             Integer page,
             Integer size,
@@ -37,13 +38,13 @@ public interface DiscountServiceContract {
             String sortBy,
             String sortOrder
     );
-    DiscountBasicResponse getDetailDiscount(String discountId);
+    DiscountWithAllowedProductResponse getDetailDiscount(String discountId);
     DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId);
     Boolean deleteDiscount(String discountId);
     Discount checkForAvailabilityProductDiscount(String discountId, Product product, BigDecimal quantity);
     ProductCalculatedDiscountResponse calculateProductDiscount(Product product, Discount discount);
     OrderCalculatedDiscountResponse calculateOrderDiscount(Order order, Set<Discount> discounts);
-    DiscountBasicResponse updateProductAllowedDiscount(DiscountProductAddedRequest request, String discountId);
+    DiscountWithAllowedProductResponse updateProductAllowedDiscount(DiscountProductAddedRequest request, String discountId);
 
 
 }

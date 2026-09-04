@@ -39,5 +39,4 @@ public class DiscountBasicResponse {
     private BigDecimal minimumPurchase;
     private DiscountTypeEnum type;
     private Boolean isDefault;
-    private Set<ProductBasicResponse> allowedProducts;
 }

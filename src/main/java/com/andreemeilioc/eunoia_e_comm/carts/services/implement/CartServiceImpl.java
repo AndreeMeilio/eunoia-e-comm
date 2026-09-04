@@ -10,6 +10,7 @@ import com.andreemeilioc.eunoia_e_comm.carts.models.entities.CartItem;
 import com.andreemeilioc.eunoia_e_comm.carts.repositories.CartItemRepository;
 import com.andreemeilioc.eunoia_e_comm.carts.repositories.CartRepository;
 import com.andreemeilioc.eunoia_e_comm.carts.services.contract.CartServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
@@ -18,6 +19,7 @@ import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServi
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,17 +56,25 @@ public class CartServiceImpl implements CartServiceContract {
     @Override
     public CartWithItemsResponse addItemToCart(ProductQuantityWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
-        final Product product = productRepositry.findById(request.getProductId()).orElseThrow(
-                () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
+        Product product = checkForProductAvailability(
+                productRepositry.findById(request.getProductId()).orElseThrow(
+                        () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
+                ),
+                request.getQuantity()
         );
-        Discount discount = discountServiceContract.checkForAvailabilityProductDiscount(request.getDiscountId(), product, request.getQuantity());
-
         Cart cart = cartRepository.findByAccount(account).orElseGet(
                 () -> cartRepository.save(new Cart(account))
         );
-        CartItem cartItem = new CartItem(
-                product, request.getQuantity(), cart, discount
+
+        Product finalProduct = product;
+        CartItem cartItem = cartItemRepository.findByCartAndProduct(cart, product).orElseGet(
+                () -> new CartItem(
+                        finalProduct, BigDecimal.ZERO, cart, null
+                )
         );
+        BigDecimal newQuantity = cartItem.getQuantity().add(request.getQuantity());
+        cartItem.setQuantity(newQuantity);
+        cartItem.setDiscount(discountServiceContract.checkForAvailabilityProductDiscount(request.getDiscountId(), product, newQuantity));
         cartItem = cartItemRepository.save(cartItem);
         cart.getCartItems().add(cartItem);
 
@@ -81,6 +91,8 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
+        if (!cart.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to remove item from this cart");
+
         final Product product = productRepositry.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
@@ -102,6 +114,7 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
+        if (!cart.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to get detail from this cart");
 
         final Set<CartItemBasicResponse> items = convertingCartItemList(cart.getCartItems());
 
@@ -118,6 +131,8 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
+        if (!cart.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to clear item cart");
+
         cart.getCartItems().clear();
 
         return calculatePrices(cartMapper.cartEntityToWithItemsResponse(cart));
@@ -130,6 +145,7 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
+        if (!cart.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to update the quantity of the item from this cart");
 
         CartItem cartItem = cartItemRepository.findById(request.getCartItemId()).orElseThrow(
                 () -> new ResourceNotFoundException("Cart item with id " + request.getCartItemId() + " has not been found")
@@ -149,6 +165,16 @@ public class CartServiceImpl implements CartServiceContract {
         response.setItems(items);
 
         return calculatePrices(response);
+    }
+
+    private Product checkForProductAvailability(Product product, BigDecimal quantity){
+        if (product.getStatus().equals(ProductStatusEnum.DEACTIVATED))
+            throw new BussinessRequirementInvalidException("Product with id " + product.getId() + " has been deactivated");
+
+        if (product.getStock().compareTo(quantity) < 0)
+            throw new BussinessRequirementInvalidException("Product stock only has " + product.getStock() + " items left");
+
+        return product;
     }
 
     private Set<CartItemBasicResponse> convertingCartItemList(Set<CartItem> listItems){

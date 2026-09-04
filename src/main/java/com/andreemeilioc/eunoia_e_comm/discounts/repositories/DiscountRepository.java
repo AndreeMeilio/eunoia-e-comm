@@ -4,6 +4,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,7 +25,11 @@ public interface DiscountRepository extends JpaRepository<Discount, String> {
     Set<Discount> findAllByIdInOrderByTypeDesc(Set<String> ids);
     boolean existsBySellerAndType(Account seller, DiscountTypeEnum type);
 
+    Discount findBySellerAndIsDefaultAndTypeAndAllowedProductsContains(Account account, Boolean isDefault, DiscountTypeEnum type, Product product);
+
     @Modifying
     @Query("update CartItem ci set ci.discount = null where ci.discount = :discount")
     int updateDiscountToNull(@Param("discount") Discount discount);
+
+    boolean existsByIdAndAllowedProductsContains(String discountId, Product product);
 }
