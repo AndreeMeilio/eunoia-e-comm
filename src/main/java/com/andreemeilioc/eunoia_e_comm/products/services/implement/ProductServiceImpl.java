@@ -24,6 +24,7 @@ import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductImageReposit
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductSpecification;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.ProductServiceContract;
+import com.andreemeilioc.eunoia_e_comm.wishlists.repositories.WishlistRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -57,6 +58,8 @@ public class ProductServiceImpl implements ProductServiceContract {
     private DiscountMapper discountMapper;
     @Autowired
     private AccountRepository accountRepository;
+    @Autowired
+    private WishlistRepository wishlistRepository;
     @Autowired
     private AuthUtils authUtils;
     @Autowired
@@ -194,6 +197,7 @@ public class ProductServiceImpl implements ProductServiceContract {
         return productMapper.productEntityToBasicResponse(product);
     }
 
+    @Transactional
     @Override
     public Boolean deleteProduct(String productId) {
         final Account account = authUtils.getActiveAccount();
@@ -211,6 +215,8 @@ public class ProductServiceImpl implements ProductServiceContract {
             }
         }
 
+        wishlistRepository.deleteByProduct(product);
+        cartItemRepository.deleteCartItemWithSpecificProduct(product);
         productRepository.delete(product);
         return true;
     }
@@ -226,6 +232,7 @@ public class ProductServiceImpl implements ProductServiceContract {
 
         product.setStatus(ProductStatusEnum.valueOf(request.getStatus()));
         if (product.getStatus().equals(ProductStatusEnum.DEACTIVATED)){
+            wishlistRepository.deleteByProduct(product);
             cartItemRepository.deleteCartItemWithSpecificProduct(product);
         }
 

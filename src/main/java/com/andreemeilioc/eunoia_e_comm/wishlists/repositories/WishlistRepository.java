@@ -14,4 +14,8 @@ public interface WishlistRepository extends JpaRepository<Wishlist, String>, Jpa
     @Modifying
     @Transactional
     void deleteByAccountAndProduct(Account account, Product product);
+
+    @Modifying
+    @Transactional
+    void deleteByProduct(Product product);
 }

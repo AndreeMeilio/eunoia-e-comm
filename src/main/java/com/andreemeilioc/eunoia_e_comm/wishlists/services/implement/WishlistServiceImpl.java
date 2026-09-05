@@ -2,9 +2,11 @@ package com.andreemeilioc.eunoia_e_comm.wishlists.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Role;
+import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.wishlists.mappers.WishlistMapper;
 import com.andreemeilioc.eunoia_e_comm.wishlists.models.dtos.requests.WishlistWritingRequest;
@@ -57,6 +59,7 @@ public class WishlistServiceImpl implements WishlistServiceContract {
     public WishlistBasicResponse addProductToWishlist(WishlistWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
         final Product product = productRepository.getReferenceById(request.getProductId());
+        if (product.getStatus().equals(ProductStatusEnum.DEACTIVATED)) throw new BussinessRequirementInvalidException("This product status is deactivated, you can't add it to wishlist");
 
         Wishlist wishlist = new Wishlist(
                 null, account, product
