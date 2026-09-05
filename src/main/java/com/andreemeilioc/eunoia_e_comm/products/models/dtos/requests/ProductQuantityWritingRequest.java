@@ -17,7 +17,7 @@ public class ProductQuantityWritingRequest {
     @NotEmpty
     private String productId;
     @NotNull
-    @DecimalMin("0.0")
+    @DecimalMin("1.0")
     private BigDecimal quantity;
     private String discountId;
 }

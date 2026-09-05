@@ -32,4 +32,10 @@ public interface DiscountRepository extends JpaRepository<Discount, String> {
     int updateDiscountToNull(@Param("discount") Discount discount);
 
     boolean existsByIdAndAllowedProductsContains(String discountId, Product product);
+
+    @Query("""
+            select d from Discount d
+            where d.id in :discountIds and d.type = 'TRANSACTION'
+            order by d.discountValueType desc, d.percentageDiscountMaxAmount asc""")
+    List<Discount> getDiscountTransactions(@Param("discountIds") Set<String> discountIds);
 }

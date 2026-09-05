@@ -6,6 +6,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -32,7 +33,7 @@ public class OrderDiscount {
     private Integer discountValue;
     @Enumerated(EnumType.STRING)
     private DiscountValueTypeEnum discountValueType;
-
+    private BigDecimal percentageDiscountMaxAmount;
     @CreationTimestamp
     @Column(
             name = "created_at",

@@ -51,6 +51,7 @@ public class OrderItem {
     private Integer discountValue;
     @Enumerated(EnumType.STRING)
     private DiscountValueTypeEnum discountValueType;
+    private BigDecimal percentageDiscountMaxAmount;
     @Column(
             nullable = false,
             precision = 19,

@@ -32,6 +32,7 @@ public class OrderItemBasicResponse {
     private String discountName;
     private Integer discountValue;
     private DiscountValueTypeEnum discountValueType;
+    private BigDecimal percentageDiscountMaxAmount;
     private BigDecimal quantity;
     private BigDecimal totalPrice;
 }

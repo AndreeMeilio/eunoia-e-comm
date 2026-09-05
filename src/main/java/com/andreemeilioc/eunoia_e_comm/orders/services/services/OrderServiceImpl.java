@@ -11,6 +11,7 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundE
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountRepository;
 import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
@@ -28,6 +29,7 @@ import com.andreemeilioc.eunoia_e_comm.payments.repositories.PaymentRepository;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.Shipment;
 import com.andreemeilioc.eunoia_e_comm.shipments.repositories.ShipmentRepository;
@@ -119,6 +121,8 @@ public class OrderServiceImpl implements OrderServiceContract{
                 request.getAddressId(),
                 request.getPaymentId()
         );
+        if (request.getProducts() == null || request.getProducts().isEmpty())
+            throw new BussinessRequirementInvalidException("Product item of the order cannot be empty");
 
         // VERIFICATION PRODUCT QUANTITY AVAILABLE
         List<PostCheckAvailabilityProductQuantityResponse> itemsChecked = this.<ProductQuantityWritingRequest>checkAvailabilityQuantityAndDiscountProduct(request.getProducts());
@@ -136,10 +140,10 @@ public class OrderServiceImpl implements OrderServiceContract{
         // PROCESS ORDER ITEM SNAPSHOT & PRODUCT QUANTITY & INVENTORY AUDIT
         Order finalOrder = order;
         List<OrderItem> orderitems = itemsChecked.stream().map(item -> {
+            final OrderItem orderItem = processOrderItemFromProduct(item.getProduct(), item.getQuantity(), item.getDiscount(), finalOrder);
+
             inventoryProductServiceContract.processUpdateProductStockDecreasion(item.getProduct(), item.getQuantity());
             inventoryTransactionAuditServiceContract.subtractionOrderInventoryAudit(item.getProduct(), InventoryReferenceType.ORDER, finalOrder.getId(), item.getQuantity());
-
-            final OrderItem orderItem = processOrderItemFromProduct(item.getProduct(), item.getQuantity(), item.getDiscount(), finalOrder);
 
             finalOrder.setTotalPriceBeforeDiscount(finalOrder.getTotalPriceBeforeDiscount().add(orderItem.getTotalPrice()));
             finalOrder.setTotalPriceAfterDiscount(finalOrder.getTotalPriceAfterDiscount().add(orderItem.getTotalPrice()));
@@ -148,16 +152,19 @@ public class OrderServiceImpl implements OrderServiceContract{
         }).toList();
         order.setOrderItems(new HashSet<>(orderItemRepository.saveAll(orderitems)));
         order.setTotalPriceBeforeDiscount(finalOrder.getTotalPriceBeforeDiscount());
-        order.setTotalPriceAfterDiscount(finalOrder.getTotalPriceAfterDiscount());
 
-        // PROCESS DISCOUNT ORDER
-        order = processOrderDiscount(order, request.getDiscounts());
-
-        // PROCESS ESSENTIAL ORDER DATA
-        order = processEssentialOrderData(order, orderVerification.getShipment(), orderVerification.getPayment(), orderVerification.getAddress());
-
-        // RETURN DATA
-        return orderMapper.orderEntityToCompleteWritingResponse(order);
+        return orderMapper.orderEntityToCompleteWritingResponse(
+                processEssentialOrderData(
+                        processOrderDiscount(
+                                order,
+                                request.getDiscounts(),
+                                itemsChecked.getFirst().getProduct().getSeller()
+                        ),
+                        orderVerification.getShipment(),
+                        orderVerification.getPayment(),
+                        orderVerification.getAddress()
+                )
+        );
     }
 
     @Transactional
@@ -193,10 +200,10 @@ public class OrderServiceImpl implements OrderServiceContract{
         // PROCESS ORDER ITEM SNAPSHOT & PRODUCT QUANTITY & INVENTORY AUDIT
         Order finalOrder = order;
         List<OrderItem> orderitems = itemsChecked.stream().map(item -> {
+            final OrderItem orderItem = processOrderItemFromProduct(item.getProduct(), item.getQuantity(), item.getDiscount(), finalOrder);
+
             inventoryProductServiceContract.processUpdateProductStockDecreasion(item.getProduct(), item.getQuantity());
             inventoryTransactionAuditServiceContract.subtractionOrderInventoryAudit(item.getProduct(), InventoryReferenceType.ORDER, finalOrder.getId(), item.getQuantity());
-
-            final OrderItem orderItem = processOrderItemFromProduct(item.getProduct(), item.getQuantity(), item.getDiscount(), finalOrder);
 
             finalOrder.setTotalPriceBeforeDiscount(finalOrder.getTotalPriceBeforeDiscount().add(orderItem.getTotalPrice()));
             finalOrder.setTotalPriceAfterDiscount(finalOrder.getTotalPriceAfterDiscount().add(orderItem.getTotalPrice()));
@@ -204,15 +211,21 @@ public class OrderServiceImpl implements OrderServiceContract{
             return orderItem;
         }).toList();
         order.setOrderItems(new HashSet<>(orderItemRepository.saveAll(orderitems)));
+        order.setTotalPriceBeforeDiscount(finalOrder.getTotalPriceBeforeDiscount());
 
-        // PROCESS DISCOUNT ORDER
-        order = processOrderDiscount(order, request.getDiscounts());
+        return orderMapper.orderEntityToCompleteWritingResponse(
+                processEssentialOrderData(
+                        processOrderDiscount(
+                                order,
+                                request.getDiscounts(),
+                                itemsChecked.getFirst().getProduct().getSeller()
+                        ),
+                        orderVerification.getShipment(),
+                        orderVerification.getPayment(),
+                        orderVerification.getAddress()
+                )
+        );
 
-        // PROCESS ESSENTIAL ORDER DATA
-        order = processEssentialOrderData(order, orderVerification.getShipment(), orderVerification.getPayment(), orderVerification.getAddress());
-
-        // RETURN DATA
-        return orderMapper.orderEntityToCompleteWritingResponse(order);
     }
 
     @Override
@@ -412,35 +425,32 @@ public class OrderServiceImpl implements OrderServiceContract{
     }
 
     private <T> List<PostCheckAvailabilityProductQuantityResponse> checkAvailabilityQuantityAndDiscountProduct(List<T> products){
-
         List<PostCheckAvailabilityProductQuantityResponse> items = new ArrayList<>();
         for (T product: products){
             Product tempProduct = new Product();
             BigDecimal tempQuantity = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
-            Discount tempDiscount = null;
+
+            String tempDiscountId = null;
+            Discount tempDiscount;
 
             if (product instanceof ProductQuantityWritingRequest){
                 tempProduct = productRepository.findById(((ProductQuantityWritingRequest) product).getProductId()).orElseThrow(
                         () -> new ResourceNotFoundException("Product with id " + ((ProductQuantityWritingRequest) product).getProductId() + " has not found")
                 );
                 tempQuantity = ((ProductQuantityWritingRequest) product).getQuantity();
-
-                if (
-                        ((ProductQuantityWritingRequest) product).getDiscountId() != null
-                        && !(((ProductQuantityWritingRequest) product).getDiscountId().isEmpty())
-                ){
-                    tempDiscount = discountRepository.findById(((ProductQuantityWritingRequest) product).getDiscountId()).orElseThrow(
-                            () -> new ResourceNotFoundException("Discount with id " + ((ProductQuantityWritingRequest) product).getProductId() + " has not found")
-                    );
-                }
+                tempDiscountId = ((ProductQuantityWritingRequest) product).getDiscountId();
             } else if (product instanceof CartItem){
                 tempProduct = ((CartItem) product).getProduct();
                 tempQuantity = ((CartItem) product).getQuantity();
-                tempDiscount = ((CartItem) product).getDiscount();
+                tempDiscountId = ((CartItem) product).getDiscount() != null ? ((CartItem) product).getDiscount().getId() : null;
             }
 
+            if (tempProduct.getStatus().equals(ProductStatusEnum.DEACTIVATED))
+                throw new ResourceUniqueException("Product with id " + tempProduct.getId() + " has been deactivated");
             if (tempProduct.getStock().compareTo(tempQuantity) < 0)
                 throw new ResourceNotFoundException("Product stock with id " + tempProduct.getId() + " has not met the quantity requirement");
+
+            tempDiscount = discountServiceContract.checkForAvailabilityProductDiscount(tempDiscountId, tempProduct, tempQuantity);
 
             items.add(new PostCheckAvailabilityProductQuantityResponse(
                     tempProduct,
@@ -452,17 +462,23 @@ public class OrderServiceImpl implements OrderServiceContract{
         return items;
     }
 
-    private OrderVerificationDataResponse orderVerificationEssentialsData(String shipmentId, String addressId, String paymentId){
+    private <T> OrderVerificationDataResponse orderVerificationEssentialsData(String shipmentId, String addressId, String paymentId){
         final Account account = authUtils.getActiveAccount();
         final Shipment shipment = shipmentRepository.findById(shipmentId).orElseThrow(
                 () -> new ResourceNotFoundException("Shipment with id " + shipmentId + " has not found")
         );
-        final Address address = addressRepository.findById(addressId).orElseThrow(
+        final Address address = addressId != null ? addressRepository.findById(addressId).orElseThrow(
                 () -> new ResourceNotFoundException("Address with id " + addressId + " has not found")
+        ) : addressRepository.getDefaultAccountAddressByAccountId(account.getId()).orElseThrow(
+                () -> new ResourceNotFoundException("You don't have default address to process the order")
         );
+
         final Payment payment = paymentRepository.findById(paymentId).orElseThrow(
                 () -> new ResourceNotFoundException("Payment with id " + paymentId + " has not found")
         );
+
+        if (!address.getAccount().equals(account))
+            throw new BussinessRequirementInvalidException("You are forbidden to use this address");
 
         return new OrderVerificationDataResponse(
                 account, shipment, address, payment
@@ -470,7 +486,10 @@ public class OrderServiceImpl implements OrderServiceContract{
     }
 
     private OrderItem processOrderItemFromProduct(Product product, BigDecimal quantity, Discount discount, Order order){
-        ProductCalculatedDiscountResponse calculatedDiscountResponse = discountServiceContract.calculateProductDiscount(product, discount);
+        ProductCalculatedDiscountResponse calculatedDiscountResponse = discountServiceContract.calculateProductDiscount(
+                product,
+                discount
+        );
 
         BigDecimal tempTotalPriceItem = new BigDecimal(
                 String.valueOf(calculatedDiscountResponse.getProductWithDiscount().getProductUnitPriceAfterDiscount().multiply(quantity))
@@ -484,6 +503,7 @@ public class OrderServiceImpl implements OrderServiceContract{
         tempOrderItem.setDiscountName(calculatedDiscountResponse.getDiscount() != null ? calculatedDiscountResponse.getDiscount().getDiscountName() : null);
         tempOrderItem.setDiscountValue(calculatedDiscountResponse.getDiscount() != null ? calculatedDiscountResponse.getDiscount().getDiscountValue() : null);
         tempOrderItem.setDiscountValueType(calculatedDiscountResponse.getDiscount() != null ? calculatedDiscountResponse.getDiscount().getDiscountValueType() : null);
+        tempOrderItem.setPercentageDiscountMaxAmount(calculatedDiscountResponse.getDiscount() != null ? calculatedDiscountResponse.getDiscount().getPercentageDiscountMaxAmount() : null);
         tempOrderItem.setQuantity(quantity);
         tempOrderItem.setTotalPrice(tempTotalPriceItem);
         tempOrderItem.setOrder(order);
@@ -512,12 +532,19 @@ public class OrderServiceImpl implements OrderServiceContract{
         return order;
     }
 
-    private Order processOrderDiscount(Order order, Set<String> discounts){
+    private Order processOrderDiscount(Order order, Set<String> discounts, Account seller){
         if (discounts != null && !discounts.isEmpty()){
-            Set<Discount> discountsOrder = discountRepository.findAllByIdInOrderByTypeDesc(discounts);
+            List<Discount> discountsOrder = discountRepository.getDiscountTransactions(discounts);
 
-            OrderCalculatedDiscountResponse orderCalculatedDiscountResponse = discountServiceContract.calculateOrderDiscount(order, discountsOrder);
+            OrderCalculatedDiscountResponse orderCalculatedDiscountResponse = discountServiceContract.calculateOrderDiscount(order, discountsOrder, false);
+            order.setTotalPriceAfterDiscount(orderCalculatedDiscountResponse.getOrder().getTotalPriceAfterDiscount());
             order.setOrderDiscounts(new HashSet<>(orderDiscountRepository.saveAll(orderCalculatedDiscountResponse.getDiscounts())));
+        } else {
+            try {
+                OrderCalculatedDiscountResponse orderCalculatedDiscountResponse = discountServiceContract.calculateOrderDiscount(order, List.of(discountRepository.findBySellerAndIsDefaultAndType(seller, true, DiscountTypeEnum.TRANSACTION).orElseThrow()), true);
+                order.setTotalPriceAfterDiscount(orderCalculatedDiscountResponse.getOrder().getTotalPriceAfterDiscount());
+                order.setOrderDiscounts(new HashSet<>(orderDiscountRepository.saveAll(orderCalculatedDiscountResponse.getDiscounts())));
+            } catch (Exception ignored){}
         }
 
         return order;

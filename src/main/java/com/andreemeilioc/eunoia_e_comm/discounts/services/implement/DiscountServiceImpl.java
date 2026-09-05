@@ -215,24 +215,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
             );
         }
 
-        // CHECK FOR MINIMUM PURCHASE PRODUCT
-        if (
-                discount != null
-                && discount.getMinimumPurchase() != null
-                && discount.getMinimumPurchase().compareTo(product.getUnitPrice().multiply(quantity)) > 0
-        ){
-            discount = null;
-        }
-
-        // CHECK FOR DATE VALID DISCOUNT
-        if (
-                discount != null
-                && !(LocalDateTime.now().isAfter(discount.getStartDate())
-                && LocalDateTime.now().isBefore(discount.getEndDate()))
-        ){
-            discount = null;
-        }
-
+        discount = checkValidityDiscount(discount, product.getUnitPrice().multiply(quantity), discountId);
         return discount;
     }
 
@@ -255,20 +238,25 @@ public class DiscountServiceImpl implements DiscountServiceContract {
     }
 
     @Override
-    public OrderCalculatedDiscountResponse calculateOrderDiscount(Order order, Set<Discount> discounts) {
+    public OrderCalculatedDiscountResponse calculateOrderDiscount(Order order, List<Discount> discounts, boolean isDefault) {
         List<OrderDiscount> tempDiscounts = new ArrayList<>();
 
         BigDecimal totalPrice = order.getTotalPriceBeforeDiscount();
-
+        System.out.println(discounts.size());
         for (Discount discount : discounts){
+            discount = checkValidityDiscount(discount, totalPrice, isDefault ? null : discount.getId());
+            if (discount == null) continue;
+
             OrderDiscount tempOrderDiscount = new OrderDiscount();
             tempOrderDiscount.setDiscountName(discount.getDiscountName());
             tempOrderDiscount.setDiscountValue(discount.getDiscountValue());
             tempOrderDiscount.setDiscountValueType(discount.getDiscountValueType());
+            tempOrderDiscount.setPercentageDiscountMaxAmount(discount.getPercentageDiscountMaxAmount());
+
             tempOrderDiscount.setOrder(order);
 
             BigDecimal calculatedDiscount = processCalculateDiscount(totalPrice, discount);
-
+            System.out.println(calculatedDiscount);
             if (calculatedDiscount.compareTo(BigDecimal.ZERO) < 0){
                 totalPrice = BigDecimal.ZERO;
                 break;
@@ -278,7 +266,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
 
             tempDiscounts.add(tempOrderDiscount);
         }
-
+        System.out.println(totalPrice);
         order.setTotalPriceAfterDiscount(totalPrice);
 
         return new OrderCalculatedDiscountResponse(
@@ -302,14 +290,20 @@ public class DiscountServiceImpl implements DiscountServiceContract {
     }
 
     private BigDecimal processCalculateDiscount(BigDecimal beforeDiscount, Discount discount){
-        BigDecimal newPrice;
+        BigDecimal newPrice = beforeDiscount;
         if (discount.getDiscountValueType().equals(DiscountValueTypeEnum.PERCENTAGE)){
             BigDecimal discountAmount = beforeDiscount
                     .multiply(
                             BigDecimal.valueOf(discount.getDiscountValue()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_DOWN)
                     );
+            System.out.println(discountAmount);
 
-            if (discount.getPercentageDiscountMaxAmount() != null && discount.getPercentageDiscountMaxAmount().compareTo(discountAmount) < 0){
+            if (
+                    discount.getPercentageDiscountMaxAmount() != null
+                    && discount.getPercentageDiscountMaxAmount().compareTo(BigDecimal.ZERO) > 0
+                    && discount.getPercentageDiscountMaxAmount().compareTo(discountAmount) < 0
+
+            ){
                 newPrice = beforeDiscount
                         .subtract(
                                 discount.getPercentageDiscountMaxAmount()
@@ -319,12 +313,16 @@ public class DiscountServiceImpl implements DiscountServiceContract {
                         .subtract(
                                 discountAmount
                         ).setScale(2, RoundingMode.HALF_UP);
+
+                System.out.println(newPrice);
             }
         } else {
             newPrice = beforeDiscount
                     .subtract(BigDecimal.valueOf(discount.getDiscountValue()))
                     .setScale(2, RoundingMode.HALF_UP);
         }
+
+        System.out.println(newPrice);
 
         return newPrice;
     }
@@ -357,5 +355,34 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         } catch (Exception ignored) {
             return null;
         }
+    }
+
+    private Discount getNullOrThrowErrorIfIdRequested(String discountId, String message){
+        if (discountId != null && !discountId.isEmpty())
+            throw new BussinessRequirementInvalidException(message);
+
+        return null;
+    }
+
+    private Discount checkValidityDiscount(Discount discount, BigDecimal totalPurchase, String explicitId){
+        // CHECK FOR MINIMUM PURCHASE PRODUCT
+        if (
+                discount != null
+                        && discount.getMinimumPurchase() != null
+                        && discount.getMinimumPurchase().compareTo(totalPurchase) > 0
+        ){
+            discount = getNullOrThrowErrorIfIdRequested(explicitId, "Discount with id " + explicitId + " has not met the minimum purchase requirement");
+        }
+
+        // CHECK FOR DATE VALID DISCOUNT
+        if (
+                discount != null
+                        && !(LocalDateTime.now().isAfter(discount.getStartDate())
+                        && LocalDateTime.now().isBefore(discount.getEndDate()))
+        ){
+            discount = getNullOrThrowErrorIfIdRequested(explicitId, "Discount with id " + explicitId + " has expired");
+        }
+
+        return discount;
     }
 }
