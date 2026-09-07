@@ -1,6 +1,8 @@
 package com.andreemeilioc.eunoia_e_comm.wishlists.controllers;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -23,18 +25,11 @@ public class WishlistController {
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<WishlistBasicResponse>>> getAllAccountWishlists(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "accountId") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder
-    ){
+            @PageParam(defaultSortBy = "accountId") PageParamRequest param
+            ){
         return ResponseUtils.<WishlistBasicResponse>pageResponse(
-                wishlistServiceContract.getAllAccountWishlist(page, size, sortBy, sortOrder),
-                "The request for wishlists has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                wishlistServiceContract.getAllAccountWishlist(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+                "The request for wishlists has been successfully"
         );
     }
 

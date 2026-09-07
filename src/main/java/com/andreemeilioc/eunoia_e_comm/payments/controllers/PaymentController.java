@@ -1,5 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.payments.controllers;
 
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -21,18 +23,11 @@ public class PaymentController {
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<PaymentBasicResponse>>> getAllPayments(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "paymentMethod") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder
-    ){
+            @PageParam(defaultSortBy = "paymentMethod")PageParamRequest param
+            ){
         return ResponseUtils.pageResponse(
-                paymentServiceContract.getAllPayment(page, size, sortBy, sortOrder),
-                "The payments request has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                paymentServiceContract.getAllPayment(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+                "The payments request has been successfully"
         );
     }
 

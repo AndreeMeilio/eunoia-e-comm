@@ -1,5 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.products.controllers;
 
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -29,18 +31,11 @@ public class ReviewProductController {
     @GetMapping("/product/{productId}")
     public ResponseEntity<GenericPageRestApiResponse<List<ReviewProductWithDocumentResponse>>> getAllReviewProducts(
             @PathVariable(name = "productId") String productId,
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "rating") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "desc") String sortOrder
-    ){
+            @PageParam(defaultSortBy = "rating", defaultSortOrder = "desc") PageParamRequest param
+            ){
         return ResponseUtils.<ReviewProductWithDocumentResponse>pageResponse(
-                reviewProductServiceContract.getAllReviewProduct(productId, page, size, sortBy, sortOrder),
-                "The review product request has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                reviewProductServiceContract.getAllReviewProduct(productId, param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+                "The review product request has been successfully"
         );
     }
 

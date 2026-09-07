@@ -4,6 +4,7 @@ import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -40,22 +41,31 @@ public class ResponseUtils {
 
     public static <T> ResponseEntity<GenericPageRestApiResponse<List<T>>> pageResponse(
             Page<T> dataPage,
-            String message,
-            Integer page,
-            Integer size,
-            String sortBy,
-            String sortOrder
+            String message
     ){
+        String sortByResult = dataPage
+                .getSort()
+                .stream().map(Sort.Order::getProperty)
+                .findFirst()
+                .orElse(null);
+
+        String sortOrderResult = dataPage
+                .getSort()
+                .stream().map(Sort.Order::getDirection)
+                .findFirst()
+                .map(Enum::name)
+                .orElse(null);
+
         final GenericPageRestApiResponse<List<T>> response = new GenericPageRestApiResponse<>(
                 RestApiStatusEnum.success,
                 message,
                 dataPage.getContent(),
                 dataPage.getTotalElements(),
                 dataPage.getTotalPages(),
-                page,
-                size,
-                sortBy,
-                sortOrder
+                dataPage.getNumber(),
+                dataPage.getSize(),
+                sortByResult,
+                sortOrderResult
         );
 
         return ResponseEntity.ok(response);

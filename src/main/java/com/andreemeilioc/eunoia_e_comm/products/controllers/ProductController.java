@@ -1,5 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.products.controllers;
 
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -27,40 +29,24 @@ public class ProductController {
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<ProductBasicResponse>>> getAllProducts(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "productName") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
+            @PageParam(defaultSortBy = "productName") PageParamRequest param,
             @RequestParam(name = "categoryName", required = false) String categoryName,
-            @RequestParam(name = "sellerId", required = false) String sellerId,
-            @RequestParam(name = "s", required = false) String key
+            @RequestParam(name = "sellerId", required = false) String sellerId
     ){
         return ResponseUtils.<ProductBasicResponse>pageResponse(
-                productServiceContract.getAllProducts(page, size, sortBy, sortOrder, categoryName, sellerId, key),
-                "The request for products has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                productServiceContract.getAllProducts(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), categoryName, sellerId, param.getSearch()),
+                "The request for products has been successfully"
         );
     }
 
     @GetMapping("/account")
     public ResponseEntity<GenericPageRestApiResponse<List<ProductBasicResponse>>> getAllProductByAccount(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "productName") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
-            @RequestParam(name = "categoryName", required = false) String categoryName,
-            @RequestParam(name = "s", required = false) String key
+            @PageParam(defaultSortBy = "productName") PageParamRequest param,
+            @RequestParam(name = "categoryName", required = false) String categoryName
     ){
         return ResponseUtils.<ProductBasicResponse>pageResponse(
-                productServiceContract.getAllProductBySeller(page, size, sortBy, sortOrder, categoryName, key),
-                "The request for products has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                productServiceContract.getAllProductBySeller(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), categoryName, param.getSearch()),
+                "The request for products has been successfully"
         );
     }
 

@@ -5,6 +5,8 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveAc
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveBlacklistAccountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -24,23 +26,16 @@ public class NonActiveAccountController {
 
     @GetMapping("/nonActive/logs")
     public ResponseEntity<GenericPageRestApiResponse<List<NonActiveAccountBasicResponse>>> getAllNonActiveLogs(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "nonActiveTime") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "desc") String sortOrder,
+            @PageParam(defaultSortBy = "nonActiveTime", defaultSortOrder = "desc") PageParamRequest param,
             @RequestParam(name = "accountId", required = false) String accountId,
             @RequestParam(name = "actionById", required = false) String actionById,
             @RequestParam(name = "action", required = false) String action
     ){
         return ResponseUtils.pageResponse(
                 accountServiceContract.getAllNonActiveAccountLog(
-                        page, size, sortBy, sortOrder, accountId, actionById, action
+                        param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), accountId, actionById, action
                 ),
-                "The non active logs request has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                "The non active logs request has been successfully"
         );
     }
 

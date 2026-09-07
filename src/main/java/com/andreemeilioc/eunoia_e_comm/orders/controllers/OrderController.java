@@ -1,5 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.orders.controllers;
 
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -27,19 +29,12 @@ public class OrderController {
 
     @GetMapping("/account")
     public ResponseEntity<GenericPageRestApiResponse<List<OrderBasicResponse>>> getAllOrderByAccount(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "orderTime") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "desc") String sortOrder,
+            @PageParam(defaultSortBy = "orderTime", defaultSortOrder = "desc") PageParamRequest param,
             @RequestParam(name = "status", required = false, defaultValue = "ALL") String status
     ){
         return ResponseUtils.<OrderBasicResponse> pageResponse(
-                orderServiceContract.getAllOrdersByAccount(page, size, sortBy, sortOrder, status),
-                "The request for orders has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                orderServiceContract.getAllOrdersByAccount(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), status),
+                "The request for orders has been successfully"
         );
     }
 

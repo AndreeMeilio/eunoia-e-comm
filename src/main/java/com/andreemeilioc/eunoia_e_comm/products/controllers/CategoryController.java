@@ -1,5 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.products.controllers;
 
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -24,19 +26,11 @@ public class CategoryController {
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<CategoryBasicResponse>>> getAllCategories(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "categoryName") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
-            @RequestParam(name = "s", required = false) String key
-    ){
+            @PageParam(defaultSortBy = "categoryName") PageParamRequest param
+            ){
         return ResponseUtils.<CategoryBasicResponse>pageResponse(
-                categoryServiceContract.getAllCategories(page, size, sortBy, sortOrder, key),
-                "The request for categories has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                categoryServiceContract.getAllCategories(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), param.getSearch()),
+                "The request for categories has been successfully"
         );
     }
 

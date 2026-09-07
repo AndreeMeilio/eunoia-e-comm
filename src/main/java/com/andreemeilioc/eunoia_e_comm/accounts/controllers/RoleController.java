@@ -6,6 +6,8 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicR
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -27,18 +29,11 @@ public class RoleController {
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<RoleBasicResponse>>> getAllRoles(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "roleName") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder
+            @PageParam(defaultSortBy = "roleName") PageParamRequest param
     ){
         return ResponseUtils.<RoleBasicResponse>pageResponse(
-                roleServiceContract.getAllRoles(page, size, sortBy, sortOrder),
-                "The request for roles has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                roleServiceContract.getAllRoles(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+                "The request for roles has been successfully"
         );
     }
 

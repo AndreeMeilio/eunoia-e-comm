@@ -15,4 +15,5 @@ import java.util.Optional;
 public interface OrderRepository extends JpaRepository<Order, String> {
     Page<Order> findAllByAccount(Pageable pageable, Account account);
     Page<Order> findAllByOrderStatusAndAccount(Pageable pageable, OrderStatusEnum orderStatusEnum, Account account);
+
 }

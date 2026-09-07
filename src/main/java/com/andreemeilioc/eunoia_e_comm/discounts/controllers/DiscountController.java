@@ -1,5 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.controllers;
 
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -23,37 +25,23 @@ public class DiscountController {
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<DiscountBasicResponse>>> getAllDiscount(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "discountName") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder
+            @PageParam(defaultSortBy = "discountName") PageParamRequest param
     ){
         return ResponseUtils.<DiscountBasicResponse>pageResponse(
-                discountServiceContract.getAllDiscount(page, size, sortBy, sortOrder),
-                "The request for discounts has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                discountServiceContract.getAllDiscount(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+                "The request for discounts has been successfully"
         );
     }
 
     @GetMapping("/seller/{sellerId}/{discountValueType}")
     public ResponseEntity<GenericPageRestApiResponse<List<DiscountBasicResponse>>> getAllDiscountBySellerAndType(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "discountName") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
+            @PageParam(defaultSortBy = "discountName") PageParamRequest param,
             @PathVariable(name = "sellerId") String sellerId,
             @PathVariable(name = "discountValueType") String discountValueType
     ){
         return ResponseUtils.<DiscountBasicResponse>pageResponse(
-                discountServiceContract.getAllDiscountBySellerAndType(sellerId, discountValueType, page, size, sortBy, sortOrder),
-                "The request for discounts has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                discountServiceContract.getAllDiscountBySellerAndType(sellerId, discountValueType, param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+                "The request for discounts has been successfully"
         );
     }
 
@@ -67,19 +55,12 @@ public class DiscountController {
 
     @GetMapping("/seller/{sellerId}")
     public ResponseEntity<GenericPageRestApiResponse<List<DiscountBasicResponse>>> getAllDiscountByAccount(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "discountName") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
+            @PageParam(defaultSortBy = "discountName") PageParamRequest param,
             @PathVariable(name = "sellerId") String sellerId
     ){
         return ResponseUtils.<DiscountBasicResponse>pageResponse(
-                discountServiceContract.getAllDiscountByAccount(page, size, sortBy, sortOrder, sellerId),
-                "The request for discounts has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                discountServiceContract.getAllDiscountByAccount(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), sellerId),
+                "The request for discounts has been successfully"
         );
     }
 

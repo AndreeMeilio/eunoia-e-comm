@@ -5,6 +5,8 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAdd
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountAddressServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -32,19 +34,11 @@ public class AccountAddressController {
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<AccountAddressBasicResponse>>> getUserAccountAddresses(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "country") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "asc") String sortOrder,
-            @RequestParam(name = "s", required = false) String searchKey
+            @PageParam(defaultSortBy = "country") PageParamRequest param
     ) throws JwtTokenException {
         return ResponseUtils.<AccountAddressBasicResponse>pageResponse(
-                accountAddressServiceContract.getAllAccountAddress(page, size, sortBy, sortOrder, searchKey),
-                "The request for addresses has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                accountAddressServiceContract.getAllAccountAddress(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), param.getSearch()),
+                "The request for addresses has been successfully"
         );
     }
 

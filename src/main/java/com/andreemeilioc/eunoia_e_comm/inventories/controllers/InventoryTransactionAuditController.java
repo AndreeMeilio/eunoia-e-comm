@@ -1,5 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.inventories.controllers;
 
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
+import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
@@ -22,10 +24,7 @@ public class InventoryTransactionAuditController {
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<InventoryTransactionAuditBasicResponse>>> getAllInventoryAudit(
-            @RequestParam(name = "page", required = false, defaultValue = "0") Integer page,
-            @RequestParam(name = "size", required = false, defaultValue = "10") Integer size,
-            @RequestParam(name = "sortBy", required = false, defaultValue = "createdAt") String sortBy,
-            @RequestParam(name = "sortOrder", required = false, defaultValue = "desc") String sortOrder,
+            @PageParam(defaultSortBy = "createdAt", defaultSortOrder = "desc") PageParamRequest param,
             @RequestParam(name = "productId", required = false) String productId,
             @RequestParam(name = "referenceType", required = false) String referenceType,
             @RequestParam(name = "transactionType", required = false) String transactionType,
@@ -33,13 +32,9 @@ public class InventoryTransactionAuditController {
     ){
         return ResponseUtils.pageResponse(
                 inventoryTransactionAuditServiceContract.getAllDiscount(
-                        page, size, sortBy, sortOrder, productId, referenceType, transactionType, referenceId
+                        param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), productId, referenceType, transactionType, referenceId
                 ),
-                "The inventory transaction audit request has been successfully",
-                page,
-                size,
-                sortBy,
-                sortOrder
+                "The inventory transaction audit request has been successfully"
         );
     }
 

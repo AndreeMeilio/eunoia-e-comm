@@ -5,6 +5,8 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirem
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
+import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderItemRepository;
 import com.andreemeilioc.eunoia_e_comm.products.mappers.ReviewProductMapper;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ReviewProductWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ReviewProductBasicResponse;
@@ -46,6 +48,8 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
     private ProductRepository productRepository;
     @Autowired
     private ReviewProductMapper reviewProductMapper;
+    @Autowired
+    private OrderItemRepository orderItemRepository;
     @Autowired
     private ReviewProductDocumentRepository reviewProductDocumentRepository;
     @Autowired
@@ -100,6 +104,8 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
 
         if (product.getSeller().equals(account))
             throw new BussinessRequirementInvalidException("You cannot add review product to your own product");
+        if (!orderItemRepository.existsByOrderAccountAndOrderOrderStatusAndProductId(account, OrderStatusEnum.COMPLETED, product.getId()))
+            throw new BussinessRequirementInvalidException("You have not yet purchase or completed order for this product");
         if (reviewProductRepository.existsByAccountAndProduct(account, product))
             throw new BussinessRequirementInvalidException("You already add review to this product, use update review instead");
 
