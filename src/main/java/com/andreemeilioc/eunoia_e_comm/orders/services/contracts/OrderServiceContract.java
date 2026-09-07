@@ -12,6 +12,7 @@ import java.util.List;
 public interface OrderServiceContract {
     OrderCompleteWritingResponse detailOrder(String orderId);
     OrderCompleteWritingResponse createOrder(OrderWritingRequest request);
+    OrderCompleteWritingResponse createOrderFromCart(OrderEssentialRequest request);
     Page<OrderBasicResponse> getAllOrdersByAccount(
             Integer page,
             Integer size,
@@ -19,22 +20,16 @@ public interface OrderServiceContract {
             String sortOrder,
             String status
     );
+    OrderCancelationResponse cancelOrder(OrderCancelationRequest request);
 
     OrderPaymentBasicResponse orderPaymentCheckStatus(OrderPaymentCheckStatusRequest request);
     OrderPaymentBasicResponse orderGenerateNewPayment(OrderGenerateNewPaymentRequest request);
 
     OrderUpdateStatusResponse orderUpdateStatus(OrderUpdateStatusRequest request, List<MultipartFile> documents);
-
-    OrderCompleteWritingResponse createOrderFromCart(OrderEssentialRequest request);
-
+    List<OrderStatusTraceWithDocumentsResponse> viewOrderStatusTraceByOrder(String orderId);
     OrderStatusTraceWithDocumentsResponse getDetailStatusTrace(String statusTraceId);
-
     OrderStatusTraceWithDocumentsResponse addOrderStatusTraceDocuments(String statusTraceId, List<MultipartFile> documents);
-
     Boolean clearOrderStatusTraceDocuments(String statusTraceId);
-
     Boolean deleteOrderStatusTraceDocuments(String statusTraceDocumentId);
     Resource viewOrderStatusTraceDocument(String fileName);
-
-    OrderCancelationResponse cancelOrder(OrderCancelationRequest request);
 }

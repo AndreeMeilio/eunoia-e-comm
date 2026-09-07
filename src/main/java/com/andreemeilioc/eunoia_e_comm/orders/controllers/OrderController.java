@@ -94,6 +94,14 @@ public class OrderController {
         );
     }
 
+    @GetMapping("/status/view/order/{orderId}")
+    public ResponseEntity<GenericRestApiResponse<List<OrderStatusTraceWithDocumentsResponse>>> getAllOrderStatusTraceByOrder(@PathVariable(name = "orderId") String orderId){
+        return ResponseUtils.okGenericResponse(
+                orderServiceContract.viewOrderStatusTraceByOrder(orderId),
+                "The order status traces request has been successfully"
+        );
+    }
+
     @GetMapping("/status/view/{statusTraceId}")
     public ResponseEntity<GenericRestApiResponse<OrderStatusTraceWithDocumentsResponse>> getDetailStatusTrace(@PathVariable(name = "statusTraceId") String statusTraceId){
         return ResponseUtils.okGenericResponse(

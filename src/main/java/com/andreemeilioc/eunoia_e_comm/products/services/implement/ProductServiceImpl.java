@@ -135,7 +135,7 @@ public class ProductServiceImpl implements ProductServiceContract {
     public ProductBasicResponse createProduct(ProductWritingRequest request, List<MultipartFile> images) {
         boolean uploadWithImage = false;
         if (images != null && !images.isEmpty()){
-            if (images.size() > maxImagePerProduct) throw new BussinessRequirementInvalidException("The maximum images file can be upload per product is 5");
+            if (images.size() > maxImagePerProduct) throw new BussinessRequirementInvalidException("The maximum images file can be upload per product is " + maxImagePerProduct);
             uploadWithImage = true;
         }
 
@@ -251,7 +251,7 @@ public class ProductServiceImpl implements ProductServiceContract {
         final int allowedSizeImageToUpload = maxImagePerProduct - product.getImages().size();
 
         if (images != null && !images.isEmpty()){
-            if (images.size() > allowedSizeImageToUpload) throw new BussinessRequirementInvalidException("The maximum images file can be upload per product is 5. The product has already " + product.getImages().size() + " images");
+            if (images.size() > allowedSizeImageToUpload) throw new BussinessRequirementInvalidException("The maximum images file can be upload per product is "+ maxImagePerProduct +". The product has already " + product.getImages().size() + " images");
 
             try {
                 List<ProductImage> productImages = new ArrayList<>();

@@ -97,6 +97,8 @@ public class OrderServiceImpl implements OrderServiceContract{
     private Long paymentExpirationTime;
     @Value("${spring.app.orders-status-traces.resource.location}")
     private String orderStatusTraceDocumentLocation;
+    @Value("${spring.app.max-image-order-status-trace}")
+    private int maxImagesOrderStatusTrace;
 
     List<OrderStatusEnum> allowedOrderCancelationOrderStatus = List.of(
             OrderStatusEnum.PENDING,
@@ -241,7 +243,10 @@ public class OrderServiceImpl implements OrderServiceContract{
                 () -> new ResourceNotFoundException("Order status trace with id " + statusTraceId + " has not found")
         );
 
+        final int allowedSizeImageToUpload = maxImagesOrderStatusTrace - orderStatusTrace.getDocuments().size();
         if (documents != null & !documents.isEmpty()){
+            if (documents.size() > allowedSizeImageToUpload) throw new BussinessRequirementInvalidException("The maximum images file can be upload per status trace is "+ maxImagesOrderStatusTrace +". The status trace has already " + orderStatusTrace.getDocuments().size() + " images");
+
             try {
                 List<OrderStatusTraceDocument> orderStatusTraceDocuments = new ArrayList<>();
 
@@ -413,15 +418,34 @@ public class OrderServiceImpl implements OrderServiceContract{
                 () -> new ResourceNotFoundException("Order with id " + request.getOrderId() + " has not found")
         );
 
+        final OrderStatusEnum newOrderStatus = OrderStatusEnum.valueOf(request.getNewStatus());
+        if (order.getOrderStatus().equals(newOrderStatus))
+            throw new BussinessRequirementInvalidException("Order status cannot be update into the current order status");
+        if (!Objects.requireNonNull(OrderStatusEnum.getStateStatus(order.getOrderStatus())).contains(newOrderStatus))
+            throw new BussinessRequirementInvalidException("Order status cannot update from " + order.getOrderStatus() + " to " + newOrderStatus);
+
         return orderMapper.orderEntityToUpdateStatusResponse(
                 (Order) processOrderUpdateStatusTrace(
                         order,
-                        OrderStatusEnum.valueOf(request.getNewStatus()),
+                        newOrderStatus,
                         request.getTraceCode(),
                         request.getNotes(),
                         documents
                 ).get("order")
         );
+    }
+
+    @Override
+    public List<OrderStatusTraceWithDocumentsResponse> viewOrderStatusTraceByOrder(String orderId) {
+        final Account account = authUtils.getActiveAccount();
+        final Order order = orderRepository.findById(orderId).orElseThrow(
+                () -> new ResourceNotFoundException("Order with id " + " has not found")
+        );
+        if (!order.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to access this order detail");
+
+        final List<OrderStatusTrace> orderStatusTrace = orderStatusTraceRepository.findByOrderOrderByCreatedAtDesc(order);
+
+        return orderStatusTrace.stream().map(orderStatus -> orderMapper.orderStatusEntityToWithDocumentResponse(orderStatus)).toList();
     }
 
     private <T> List<PostCheckAvailabilityProductQuantityResponse> checkAvailabilityQuantityAndDiscountProduct(List<T> products){
@@ -557,6 +581,13 @@ public class OrderServiceImpl implements OrderServiceContract{
             String notes,
             List<MultipartFile> documents
     ){
+        boolean uploadWithDocument = false;
+        if (documents != null && !documents.isEmpty()){
+            if (documents.size() > maxImagesOrderStatusTrace) throw new BussinessRequirementInvalidException("The maximum images file can be upload per update status trace is " + maxImagesOrderStatusTrace);
+
+            uploadWithDocument = true;
+        }
+
         OrderStatusTrace orderStatusTrace = new OrderStatusTrace(
                 traceCode,
                 notes,
@@ -568,7 +599,7 @@ public class OrderServiceImpl implements OrderServiceContract{
 
         orderStatusTrace = orderStatusTraceRepository.save(orderStatusTrace);
 
-        if (documents != null && !documents.isEmpty()){
+        if (uploadWithDocument){
             try {
                 List<OrderStatusTraceDocument> orderStatusTraceDocuments = new ArrayList<>();
 

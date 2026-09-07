@@ -90,7 +90,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
     public ReviewProductWithDocumentResponse createReviewProduct(ReviewProductWritingRequest request, List<MultipartFile> documents) {
         boolean uploadWithDocument = false;
         if (documents != null && !documents.isEmpty()){
-            if (documents.size() > maxImageReviewPerProduct) throw new BussinessRequirementInvalidException("The maximum images file can be upload per review is 5");
+            if (documents.size() > maxImageReviewPerProduct) throw new BussinessRequirementInvalidException("The maximum images file can be upload per review is " + maxImageReviewPerProduct);
 
             uploadWithDocument = true;
         }
@@ -181,7 +181,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
 
         final int allowedSizeImageToUpload = maxImageReviewPerProduct - reviewProduct.getReviewProductDocuments().size();
         if (documents != null && !documents.isEmpty()){
-            if (documents.size() > allowedSizeImageToUpload) throw new BussinessRequirementInvalidException("The maximum images file can be upload per review is 5. The review has already " + reviewProduct.getReviewProductDocuments().size() + " images");
+            if (documents.size() > allowedSizeImageToUpload) throw new BussinessRequirementInvalidException("The maximum images file can be upload per review is "+ maxImageReviewPerProduct +". The review has already " + reviewProduct.getReviewProductDocuments().size() + " images");
 
             try {
                 List<ReviewProductDocuments> reviewProductDocuments = new ArrayList<>();
