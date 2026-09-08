@@ -1,27 +1,26 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.mappers.DiscountMapper;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountProductAddedRequest;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountProductAddedTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountProductAddedTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountWithAllowedProductResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountValueTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountRepository;
 import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountSpecification;
 import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderDiscount;
-import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderDiscountRepository;
 import com.andreemeilioc.eunoia_e_comm.products.mappers.ProductMapper;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductWithDiscountResponse;
@@ -46,8 +45,6 @@ public class DiscountServiceImpl implements DiscountServiceContract {
 
     @Autowired
     private DiscountRepository discountRepository;
-    @Autowired
-    private OrderDiscountRepository orderDiscountRepository;
     @Autowired
     private DiscountMapper discountMapper;
     @Autowired

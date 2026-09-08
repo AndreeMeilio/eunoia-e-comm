@@ -1,4 +1,4 @@
-package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
+package com.andreemeilioc.eunoia_e_comm.orders.models.enums;
 
 public enum OrderPaymentStatusEnum {
     PENDING,

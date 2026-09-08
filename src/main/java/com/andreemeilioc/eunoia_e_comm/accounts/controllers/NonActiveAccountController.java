@@ -32,14 +32,23 @@ public class NonActiveAccountController {
     ){
         return ResponseUtils.pageResponse(
                 accountServiceContract.getAllNonActiveAccountLog(
-                        param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), accountId, actionById, action
+                        param.getPage(),
+                        param.getSize(),
+                        param.getSortBy(),
+                        param.getSortOrder(),
+                        accountId,
+                        actionById,
+                        action
                 ),
                 "The non active logs request has been successfully"
         );
     }
 
     @PutMapping("/{accountId}/blacklist")
-    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> blacklistAccount(@PathVariable(name = "accountId") String accountId, @Valid @RequestBody NonActiveAccountWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> blacklistAccount(
+            @PathVariable(name = "accountId") String accountId,
+            @Valid @RequestBody NonActiveAccountWritingRequest request
+    ){
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.blacklistAccount(accountId, request),
                 "The account blacklist has been successfully"
@@ -47,7 +56,10 @@ public class NonActiveAccountController {
     }
 
     @PutMapping("/{accountId}/unblacklist")
-    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> openBlacklistAccount(@PathVariable(name = "accountId") String accountId, @Valid @RequestBody NonActiveAccountWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> openBlacklistAccount(
+            @PathVariable(name = "accountId") String accountId,
+            @Valid @RequestBody NonActiveAccountWritingRequest request
+    ){
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.openBlacklistAccount(accountId, request),
                 "The account open blacklist has been successfully"
@@ -55,7 +67,9 @@ public class NonActiveAccountController {
     }
 
     @PutMapping("/disable")
-    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> disableAccount(@Valid @RequestBody NonActiveAccountWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> disableAccount(
+            @Valid @RequestBody NonActiveAccountWritingRequest request
+    ){
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.deactivateAccount(request),
                 "The account deactivate has been successfully"
@@ -63,7 +77,9 @@ public class NonActiveAccountController {
     }
 
     @PutMapping("/activate")
-    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> activateAccount(@Valid @RequestBody NonActiveAccountWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> activateAccount(
+            @Valid @RequestBody NonActiveAccountWritingRequest request
+    ){
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.activateAccount(request),
                 "The account activate has been successfully"
@@ -71,7 +87,9 @@ public class NonActiveAccountController {
     }
 
     @PutMapping("/change-password")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> changePassword(@Valid @RequestBody AccountChangePasswordRequest request){
+    public ResponseEntity<GenericRestApiResponse<Boolean>> changePassword(
+            @Valid @RequestBody AccountChangePasswordRequest request
+    ){
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.changePassword(request),
                 "The password changing has been successfully"

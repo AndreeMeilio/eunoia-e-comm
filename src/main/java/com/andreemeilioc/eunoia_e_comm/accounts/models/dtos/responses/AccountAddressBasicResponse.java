@@ -20,6 +20,7 @@ import lombok.*;
         "isDefault"
 })
 public class AccountAddressBasicResponse {
+    @EqualsAndHashCode.Include
     private String id;
     private String country;
     private String province;

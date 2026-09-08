@@ -1,7 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBasicResponse;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 
 import java.util.Set;
@@ -10,6 +9,7 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class OrderCompleteWritingResponse extends OrderBasicResponse{
     Set<OrderItemBasicResponse> items;
     OrderShipmentBasicResponse shipment;

@@ -1,0 +1,6 @@
+package com.andreemeilioc.eunoia_e_comm.discounts.models.enums;
+
+public enum DiscountValueTypeEnum {
+    PERCENTAGE,
+    FIXED
+}

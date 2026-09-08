@@ -1,6 +1,5 @@
 package com.andreemeilioc.eunoia_e_comm.orders.repositories;
 
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderStatusTrace;
 import org.springframework.data.jpa.repository.JpaRepository;

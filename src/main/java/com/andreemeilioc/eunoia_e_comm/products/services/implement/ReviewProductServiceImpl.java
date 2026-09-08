@@ -5,11 +5,10 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirem
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
-import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.orders.models.enums.OrderStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.orders.repositories.OrderItemRepository;
 import com.andreemeilioc.eunoia_e_comm.products.mappers.ReviewProductMapper;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ReviewProductWritingRequest;
-import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ReviewProductBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ReviewProductWithDocumentResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.ReviewProduct;
@@ -32,11 +31,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class ReviewProductServiceImpl implements ReviewProductServiceContract {

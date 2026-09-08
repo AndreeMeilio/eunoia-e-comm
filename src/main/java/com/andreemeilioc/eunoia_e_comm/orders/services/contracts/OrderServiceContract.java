@@ -2,7 +2,6 @@ package com.andreemeilioc.eunoia_e_comm.orders.services.contracts;
 
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.*;
-import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderStatusTrace;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,5 +30,4 @@ public interface OrderServiceContract {
     OrderStatusTraceWithDocumentsResponse addOrderStatusTraceDocuments(String statusTraceId, List<MultipartFile> documents);
     Boolean clearOrderStatusTraceDocuments(String statusTraceId);
     Boolean deleteOrderStatusTraceDocuments(String statusTraceDocumentId);
-    Resource viewOrderStatusTraceDocument(String fileName);
 }

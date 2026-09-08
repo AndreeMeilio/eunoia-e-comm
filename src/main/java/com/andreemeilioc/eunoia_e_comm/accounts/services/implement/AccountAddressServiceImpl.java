@@ -8,10 +8,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Address;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressSpecification;
-import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountAddressServiceContract;
-import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountProfileServiceContract;
-import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
@@ -33,21 +30,19 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
     @Autowired
     private AccountAddressRepository accountAddressRepository;
     @Autowired
-    private AccountRepository accountRepository;
-    @Autowired
     private AccountAddressMapper accountAddressMapper;
-
-    @Autowired
-    private AccountProfileServiceContract accountProfileServiceContract;
-    @Autowired
-    private AccountServiceContract accountServiceContract;
-
     @Autowired
     private AuthUtils authUtils;
 
     @Override
-    public Page<AccountAddressBasicResponse> getAllAccountAddress(Integer page, Integer size, String sortBy, String sortOrder, String key) throws JwtTokenException {
-        Account account = authUtils.getActiveAccount();
+    public Page<AccountAddressBasicResponse> getAllAccountAddress(
+            Integer page,
+            Integer size,
+            String sortBy,
+            String sortOrder,
+            String key
+    ) throws JwtTokenException {
+        final Account account = authUtils.getActiveAccount();
 
         Specification<Address> spec = AccountAddressSpecification.accountEquals(account);
         if (key != null && !key.isEmpty())
@@ -59,7 +54,7 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
                 Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
         );
 
-        return accountAddressRepository.findAll(spec, pageable).map(address -> accountAddressMapper.accountEntityToBasicResponseDto(address));
+        return accountAddressRepository.findAll(spec, pageable).map(address -> accountAddressMapper.accountAddressEntityToBasicResponseDto(address));
     }
 
     @Override
@@ -71,7 +66,7 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
         address.setIsDefault(account.getAddresses().isEmpty());
         address.setAccount(account);
 
-        return accountAddressMapper.accountEntityToWritingResponseDto(accountAddressRepository.save(address));
+        return accountAddressMapper.accountAddressEntityToWritingResponseDto(accountAddressRepository.save(address));
     }
 
     @Override
@@ -83,7 +78,7 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
 
         if (!address.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You don't have the permission to access this address");
 
-        return accountAddressMapper.accountEntityToBasicResponseDto(
+        return accountAddressMapper.accountAddressEntityToBasicResponseDto(
                 address
         );
     }
@@ -108,7 +103,7 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
         address.setLatitude(request.getLatitude());
         address.setLongitude(request.getLongitude());
 
-        return accountAddressMapper.accountEntityToWritingResponseDto(address);
+        return accountAddressMapper.accountAddressEntityToWritingResponseDto(address);
     }
 
     @Transactional
@@ -139,11 +134,11 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
         );
         if (!address.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You don't have the permission to access this address");
 
-        Optional<Address> currentDefaultAddress = accountAddressRepository.getDefaultAccountAddressByAccountId(authUtils.getActiveAccountId());
+        Optional<Address> currentDefaultAddress = accountAddressRepository.findByAccountAndIsDefaultTrue(account);
 
         address.setIsDefault(true);
         currentDefaultAddress.ifPresent(value -> value.setIsDefault(false));
 
-        return accountAddressMapper.accountEntityToBasicResponseDto(address);
+        return accountAddressMapper.accountAddressEntityToBasicResponseDto(address);
     }
 }

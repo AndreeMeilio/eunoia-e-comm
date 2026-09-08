@@ -2,10 +2,8 @@ package com.andreemeilioc.eunoia_e_comm.products.repositories;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
-import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.products.models.enums.ProductStatusEnum;
 import org.springframework.data.jpa.domain.Specification;
-
-import java.beans.Expression;
 
 public class ProductSpecification {
     public static Specification<Product> productCategoryName(String categoryName){

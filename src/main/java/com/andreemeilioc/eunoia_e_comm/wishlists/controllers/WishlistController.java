@@ -1,6 +1,5 @@
 package com.andreemeilioc.eunoia_e_comm.wishlists.controllers;
 
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
 import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
@@ -26,7 +25,7 @@ public class WishlistController {
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<WishlistBasicResponse>>> getAllAccountWishlists(
             @PageParam(defaultSortBy = "accountId") PageParamRequest param
-            ){
+    ){
         return ResponseUtils.pageResponse(
                 wishlistServiceContract.getAllAccountWishlist(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
                 "The request for wishlists has been successfully"
@@ -34,7 +33,9 @@ public class WishlistController {
     }
 
     @PostMapping
-    public ResponseEntity<GenericRestApiResponse<WishlistBasicResponse>> addProductToWishlist(@Valid @RequestBody WishlistWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<WishlistBasicResponse>> addProductToWishlist(
+            @Valid @RequestBody WishlistWritingRequest request
+    ){
         return ResponseUtils.createdGenericResponse(
                 wishlistServiceContract.addProductToWishlist(request),
                 "The product addition to wishlist has been successfully"
@@ -42,7 +43,9 @@ public class WishlistController {
     }
 
     @DeleteMapping
-    public ResponseEntity<GenericRestApiResponse<Boolean>> removeProductToWishlist(@Valid @RequestBody WishlistWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<Boolean>> removeProductToWishlist(
+            @Valid @RequestBody WishlistWritingRequest request
+    ){
         return ResponseUtils.okGenericResponse(
                 wishlistServiceContract.removeProductToWishlist(request),
                 "The product deletion to wishlist has been successfully"

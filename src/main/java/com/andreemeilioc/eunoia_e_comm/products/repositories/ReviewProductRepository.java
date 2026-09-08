@@ -11,6 +11,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ReviewProductRepository extends JpaRepository<ReviewProduct, String> {
     Page<ReviewProduct> findAllByProduct(Pageable pageable, Product product);
-
     boolean existsByAccountAndProduct(Account account, Product product);
 }

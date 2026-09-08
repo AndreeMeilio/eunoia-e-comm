@@ -13,6 +13,5 @@ public interface PaymentServiceContract {
     );
     PaymentBasicResponse detailPayment(String paymentId);
     PaymentBasicResponse createPayment(PaymentWritingRequest request);
-
     PaymentBasicResponse updatePayment(PaymentWritingRequest request, String paymentId);
 }

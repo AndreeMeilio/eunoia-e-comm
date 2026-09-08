@@ -2,7 +2,7 @@ package com.andreemeilioc.eunoia_e_comm.accounts.repositories;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Role;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,9 +14,11 @@ import java.util.Optional;
 public interface RoleRepository extends JpaRepository<Role, String> {
     Optional<Role> findByRoleName(RoleNameEnum roleName);
 
-    @Query("select a from Account a " +
-            "join a.accountRoles r " +
-            "where r.roleName = :roleName " +
-            "and a.id = :accountId")
+    @Query("""
+        select a from Account a
+        join a.accountRoles r
+        where r.roleName = :roleName
+        and a.id = :accountId
+    """)
     Optional<Account> findByRoleNameAndAccountId(@Param("roleName") RoleNameEnum roleName, @Param("accountId") String accountId);
 }

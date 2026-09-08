@@ -1,6 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses;
 
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.NonActiveActionTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.NonActiveActionTypeEnum;
 import lombok.*;
 
 import java.time.LocalDateTime;

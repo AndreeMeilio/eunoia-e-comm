@@ -11,7 +11,7 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundE
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountRepository;
 import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
@@ -22,6 +22,8 @@ import com.andreemeilioc.eunoia_e_comm.orders.mappers.OrderMapper;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.*;
+import com.andreemeilioc.eunoia_e_comm.orders.models.enums.OrderPaymentStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.orders.models.enums.OrderStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.orders.repositories.*;
 import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.OrderServiceContract;
 import com.andreemeilioc.eunoia_e_comm.payments.models.entities.Payment;
@@ -29,14 +31,13 @@ import com.andreemeilioc.eunoia_e_comm.payments.repositories.PaymentRepository;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
-import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.products.models.enums.ProductStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.Shipment;
 import com.andreemeilioc.eunoia_e_comm.shipments.repositories.ShipmentRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -306,18 +307,6 @@ public class OrderServiceImpl implements OrderServiceContract{
         return true;
     }
 
-    @Override
-    public Resource viewOrderStatusTraceDocument(String fileName) {
-        Path filePath = Paths.get(orderStatusTraceDocumentLocation).resolve(Paths.get(fileName));
-
-        Resource resource = null;
-        try {
-            resource = documentServiceContract.viewFileDocument(filePath.toString());
-        } catch (IOException ignored){}
-
-        return resource;
-    }
-
     @Transactional
     @Override
     public OrderCancelationResponse cancelOrder(OrderCancelationRequest request) {
@@ -492,7 +481,7 @@ public class OrderServiceImpl implements OrderServiceContract{
         );
         final Address address = addressId != null ? addressRepository.findById(addressId).orElseThrow(
                 () -> new ResourceNotFoundException("Address with id " + addressId + " has not found")
-        ) : addressRepository.getDefaultAccountAddressByAccountId(account.getId()).orElseThrow(
+        ) : addressRepository.findByAccountAndIsDefaultTrue(account).orElseThrow(
                 () -> new ResourceNotFoundException("You don't have default address to process the order")
         );
 

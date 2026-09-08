@@ -1,6 +1,5 @@
-package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
+package com.andreemeilioc.eunoia_e_comm.orders.models.enums;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public enum OrderStatusEnum {

@@ -1,6 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses;
 
-import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.products.models.enums.ProductStatusEnum;
 import lombok.*;
 
 import java.math.BigDecimal;

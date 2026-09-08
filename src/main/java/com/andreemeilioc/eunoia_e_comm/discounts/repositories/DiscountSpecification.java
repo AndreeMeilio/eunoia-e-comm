@@ -2,7 +2,7 @@ package com.andreemeilioc.eunoia_e_comm.discounts.repositories;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountTypeEnum;
 import org.springframework.data.jpa.domain.Specification;
 
 public class DiscountSpecification {

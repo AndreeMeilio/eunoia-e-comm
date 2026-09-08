@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.shipments.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.shipments.models.enums.ShipmentFeeTypeEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

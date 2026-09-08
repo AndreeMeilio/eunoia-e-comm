@@ -14,12 +14,11 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirem
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
-import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountRepository;
 import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
-import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.products.models.enums.ProductStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,8 +27,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashSet;
-import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -42,8 +39,6 @@ public class CartServiceImpl implements CartServiceContract {
     private CartItemRepository cartItemRepository;
     @Autowired
     private ProductRepository productRepositry;
-    @Autowired
-    private DiscountRepository discountRepository;
     @Autowired
     private AuthUtils authUtils;
     @Autowired

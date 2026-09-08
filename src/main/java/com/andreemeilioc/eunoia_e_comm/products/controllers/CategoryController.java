@@ -10,7 +10,6 @@ import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.CategoryBa
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.CategoryServiceContract;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
-import org.apache.catalina.connector.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,15 +26,23 @@ public class CategoryController {
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<CategoryBasicResponse>>> getAllCategories(
             @PageParam(defaultSortBy = "categoryName") PageParamRequest param
-            ){
+    ){
         return ResponseUtils.pageResponse(
-                categoryServiceContract.getAllCategories(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), param.getSearch()),
+                categoryServiceContract.getAllCategories(
+                        param.getPage(),
+                        param.getSize(),
+                        param.getSortBy(),
+                        param.getSortOrder(),
+                        param.getSearch()
+                ),
                 "The request for categories has been successfully"
         );
     }
 
     @GetMapping("/{categoryId}")
-    public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> getDetailCategory(@PathVariable(name = "categoryId") String categoryId){
+    public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> getDetailCategory(
+            @PathVariable(name = "categoryId") String categoryId
+    ){
         return ResponseUtils.okGenericResponse(
                 categoryServiceContract.getDetailCategory(categoryId),
                 "The category request has been successfully"
@@ -43,7 +50,9 @@ public class CategoryController {
     }
 
     @PostMapping
-    public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> createCategory(@Valid @RequestBody CategoryWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> createCategory(
+            @Valid @RequestBody CategoryWritingRequest request
+    ){
         return ResponseUtils.createdGenericResponse(
                 categoryServiceContract.createCategory(request),
                 "The category creation has been successfully"
@@ -51,22 +60,16 @@ public class CategoryController {
     }
 
     @PutMapping("/{categoryId}")
-    public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> updateCategory(@Valid @RequestBody CategoryWritingRequest request, @PathVariable(name = "categoryId") String categoryId){
+    public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> updateCategory(
+            @Valid @RequestBody CategoryWritingRequest request,
+            @PathVariable(name = "categoryId") String categoryId
+    ){
         return ResponseUtils.okGenericResponse(
                 categoryServiceContract.updateCategory(request,categoryId),
                 "The category update has been successfully"
         );
     }
 
-    @DeleteMapping("/{categoryId}")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteCategory(@PathVariable(name = "categoryId") String categoryId){
-        return ResponseUtils.okGenericResponse(
-                categoryServiceContract.deleteCategory(categoryId),
-                "The category deletion has been successfully"
-        );
-    }
-
-    @Transactional
     @PutMapping("/{categoryId}/products/add")
     public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> addProductsToCategory(
             @PathVariable(name = "categoryId") String categoryId,
@@ -78,7 +81,6 @@ public class CategoryController {
         );
     }
 
-    @Transactional
     @PutMapping("/{categoryId}/products/remove")
     public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> removeProductsToCategory(
             @PathVariable(name = "categoryId") String categoryId,
@@ -87,6 +89,16 @@ public class CategoryController {
         return ResponseUtils.okGenericResponse(
                 categoryServiceContract.removeProductFromCategory(categoryId, products),
                 "The category product removing has been successfully"
+        );
+    }
+
+    @DeleteMapping("/{categoryId}")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteCategory(
+            @PathVariable(name = "categoryId") String categoryId
+    ){
+        return ResponseUtils.okGenericResponse(
+                categoryServiceContract.deleteCategory(categoryId),
+                "The category deletion has been successfully"
         );
     }
 }

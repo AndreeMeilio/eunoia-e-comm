@@ -1,6 +1,5 @@
 package com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses;
 
-import jakarta.persistence.Id;
 import lombok.*;
 
 @Getter @Setter

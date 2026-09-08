@@ -1,9 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses;
 
-import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderStatusEnum;
-import jakarta.persistence.Column;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
+import com.andreemeilioc.eunoia_e_comm.orders.models.enums.OrderStatusEnum;
 import lombok.*;
 
 import java.time.LocalDateTime;

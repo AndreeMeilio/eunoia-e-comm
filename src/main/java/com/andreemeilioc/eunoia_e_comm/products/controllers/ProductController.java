@@ -34,7 +34,15 @@ public class ProductController {
             @RequestParam(name = "sellerId", required = false) String sellerId
     ){
         return ResponseUtils.pageResponse(
-                productServiceContract.getAllProducts(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), categoryName, sellerId, param.getSearch()),
+                productServiceContract.getAllProducts(
+                        param.getPage(),
+                        param.getSize(),
+                        param.getSortBy(),
+                        param.getSortOrder(),
+                        categoryName,
+                        sellerId,
+                        param.getSearch()
+                ),
                 "The request for products has been successfully"
         );
     }
@@ -45,17 +53,34 @@ public class ProductController {
             @RequestParam(name = "categoryName", required = false) String categoryName
     ){
         return ResponseUtils.pageResponse(
-                productServiceContract.getAllProductBySeller(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), categoryName, param.getSearch()),
+                productServiceContract.getAllProductBySeller(
+                        param.getPage(),
+                        param.getSize(),
+                        param.getSortBy(),
+                        param.getSortOrder(),
+                        categoryName,
+                        param.getSearch()
+                ),
                 "The request for products has been successfully"
         );
     }
 
     @GetMapping("/{productId}")
-    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> getDetailProduct(@PathVariable(name = "productId") String productId){
+    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> getDetailProduct(
+            @PathVariable(name = "productId") String productId
+    ){
         return ResponseUtils.okGenericResponse(
                 productServiceContract.getDetailProduct(productId),
                 "The product request has been successfully"
         );
+    }
+
+    @GetMapping("/image/view/{fileName}")
+    public ResponseEntity<Resource> viewProductImage(@PathVariable(name = "fileName") String fileName){
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+                .body(productServiceContract.viewProductImages(fileName));
     }
 
     @PostMapping
@@ -69,30 +94,6 @@ public class ProductController {
         );
     }
 
-    @PutMapping("/{productId}")
-    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> updateProduct(@Valid @RequestBody ProductWritingRequest request, @PathVariable(name = "productId") String productId){
-        return ResponseUtils.okGenericResponse(
-                productServiceContract.updateProduct(request, productId),
-                "The product update has been successfully"
-        );
-    }
-
-    @DeleteMapping("/{productId}")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteProduct(@PathVariable(name = "productId") String productId){
-        return ResponseUtils.okGenericResponse(
-                productServiceContract.deleteProduct(productId),
-                "The product deletion has been successfully"
-        );
-    }
-
-    @PutMapping("/{productId}/status/update")
-    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> updateStatusProduct(@PathVariable(name = "productId") String productId, @Valid @RequestBody ProductStatusUpdateRequest request){
-        return ResponseUtils.okGenericResponse(
-                productServiceContract.updateProductStatus(productId, request),
-                "The product status update has been successfully"
-        );
-    }
-
     @PostMapping("/{productId}/image/add")
     public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> addProductImage(
             @PathVariable(name = "productId") String productId,
@@ -102,10 +103,44 @@ public class ProductController {
                 productServiceContract.addProductImages(images, productId),
                 "The product images add has been successfully"
         );
-    };
+    }
+
+    @PutMapping("/{productId}")
+    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> updateProduct(
+            @Valid @RequestBody ProductWritingRequest request,
+            @PathVariable(name = "productId") String productId
+    ){
+        return ResponseUtils.okGenericResponse(
+                productServiceContract.updateProduct(request, productId),
+                "The product update has been successfully"
+        );
+    }
+
+    @PutMapping("/{productId}/status/update")
+    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> updateStatusProduct(
+            @PathVariable(name = "productId") String productId,
+            @Valid @RequestBody ProductStatusUpdateRequest request
+    ){
+        return ResponseUtils.okGenericResponse(
+                productServiceContract.updateProductStatus(productId, request),
+                "The product status update has been successfully"
+        );
+    }
+
+    @DeleteMapping("/{productId}")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteProduct(
+            @PathVariable(name = "productId") String productId
+    ){
+        return ResponseUtils.okGenericResponse(
+                productServiceContract.deleteProduct(productId),
+                "The product deletion has been successfully"
+        );
+    }
 
     @DeleteMapping("/image/{productImageId}")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteProductImage(@PathVariable(name = "productImageId") String productImageId){
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteProductImage(
+            @PathVariable(name = "productImageId") String productImageId
+    ){
         return ResponseUtils.okGenericResponse(
                 productServiceContract.deleteProductImage(productImageId),
                 "The product image deletion has been successfully"
@@ -113,18 +148,12 @@ public class ProductController {
     }
 
     @DeleteMapping("/{productId}/image/clear")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> clearProductImage(@PathVariable(name = "productId") String productId){
+    public ResponseEntity<GenericRestApiResponse<Boolean>> clearProductImage(
+            @PathVariable(name = "productId") String productId
+    ){
         return ResponseUtils.okGenericResponse(
                 productServiceContract.clearProductImages(productId),
                 "The product image clearing has been successfully"
         );
-    }
-
-    @GetMapping("/image/view/{fileName}")
-    public ResponseEntity<Resource> viewProductImage(@PathVariable(name = "fileName") String fileName){
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
-                .body(productServiceContract.viewProductImages(fileName));
     }
 }

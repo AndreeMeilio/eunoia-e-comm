@@ -1,7 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.repositories;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.NonActiveAccountLog;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.NonActiveActionTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.NonActiveActionTypeEnum;
 import org.springframework.data.jpa.domain.Specification;
 
 public class NonActiveAccountLogSpesification {

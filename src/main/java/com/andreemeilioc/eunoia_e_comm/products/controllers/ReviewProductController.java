@@ -10,7 +10,6 @@ import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ReviewProd
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ReviewProductWithDocumentResponse;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.ReviewProductServiceContract;
 import jakarta.validation.Valid;
-import org.apache.tomcat.util.http.ResponseUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -32,19 +31,35 @@ public class ReviewProductController {
     public ResponseEntity<GenericPageRestApiResponse<List<ReviewProductWithDocumentResponse>>> getAllReviewProducts(
             @PathVariable(name = "productId") String productId,
             @PageParam(defaultSortBy = "rating", defaultSortOrder = "desc") PageParamRequest param
-            ){
-        return ResponseUtils.<ReviewProductWithDocumentResponse>pageResponse(
-                reviewProductServiceContract.getAllReviewProduct(productId, param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+    ){
+        return ResponseUtils.pageResponse(
+                reviewProductServiceContract.getAllReviewProduct(
+                        productId,
+                        param.getPage(),
+                        param.getSize(),
+                        param.getSortBy(),
+                        param.getSortOrder()
+                ),
                 "The review product request has been successfully"
         );
     }
 
     @GetMapping("/{reviewProductId}")
-    public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> getDetailReviewProduct(@PathVariable(name = "reviewProductId") String reviewProductId){
+    public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> getDetailReviewProduct(
+            @PathVariable(name = "reviewProductId") String reviewProductId
+    ){
         return ResponseUtils.okGenericResponse(
                 reviewProductServiceContract.getDetailReviewProduct(reviewProductId),
                 "The Review Product Detail request has been successfully"
         );
+    }
+
+    @GetMapping("/document/view/{fileName}")
+    public ResponseEntity<Resource> viewReviewProductDocumentView(@PathVariable(name = "fileName") String fileName){
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+                .body(reviewProductServiceContract.viewReviewProductDocument(fileName));
     }
 
     @PostMapping("/product/{productId}")
@@ -56,6 +71,17 @@ public class ReviewProductController {
         return ResponseUtils.createdGenericResponse(
                 reviewProductServiceContract.createReviewProduct(productId, request, documents),
                 "The Review Product creation has been successfully"
+        );
+    }
+
+    @PostMapping("/{reviewProductId}/document/add")
+    public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> addReviewProductDocument(
+            @RequestPart("documents") List<MultipartFile> documents,
+            @PathVariable (name = "reviewProductId") String reviewProductId
+    ){
+        return ResponseUtils.createdGenericResponse(
+                reviewProductServiceContract.addReviewProductDocument(documents, reviewProductId),
+                "The Review Product Document add has been successfully"
         );
     }
 
@@ -71,44 +97,32 @@ public class ReviewProductController {
     }
 
     @DeleteMapping("/{reviewProductId}")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteReviewProduct(@PathVariable(name = "reviewProductId") String reviewProductId){
-        return ResponseUtils.<Boolean>okGenericResponse(
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteReviewProduct(
+            @PathVariable(name = "reviewProductId") String reviewProductId
+    ){
+        return ResponseUtils.okGenericResponse(
                 reviewProductServiceContract.deleteReviewProduct(reviewProductId),
                 "The Review Product deletion has been successfully"
         );
     }
 
     @DeleteMapping("/document/{reviewProductDocumentId}")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteReviewProductDocument(@PathVariable(name = "reviewProductDocumentId") String reviewProductDocumentId){
-        return ResponseUtils.<Boolean>okGenericResponse(
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteReviewProductDocument(
+            @PathVariable(name = "reviewProductDocumentId") String reviewProductDocumentId
+    ){
+        return ResponseUtils.okGenericResponse(
                 reviewProductServiceContract.deleteReviewProductDocument(reviewProductDocumentId),
                 "The Review Product Document deletion has been successfully"
         );
     }
 
-    @PostMapping("/{reviewProductId}/document/add")
-    public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> addReviewProductDocument(
-            @RequestPart("documents") List<MultipartFile> documents,
-            @PathVariable (name = "reviewProductId") String reviewProductId){
-        return ResponseUtils.<ReviewProductBasicResponse>createdGenericResponse(
-                reviewProductServiceContract.addReviewProductDocument(documents, reviewProductId),
-                "The Review Product Document add has been successfully"
-        );
-    }
-
     @DeleteMapping("/{reviewProductId}/document/clear")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> clearReviewProductDocument(@PathVariable(name = "reviewProductId") String reviewProductId){
-        return ResponseUtils.<Boolean>okGenericResponse(
+    public ResponseEntity<GenericRestApiResponse<Boolean>> clearReviewProductDocument(
+            @PathVariable(name = "reviewProductId") String reviewProductId
+    ){
+        return ResponseUtils.okGenericResponse(
                 reviewProductServiceContract.clearReviewProductDocuments( reviewProductId),
                 "The Review Product Document clearing has been successfully"
         );
-    }
-
-    @GetMapping("/document/view/{fileName}")
-    public ResponseEntity<Resource> viewReviewProductDocumentView(@PathVariable(name = "fileName") String fileName){
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
-                .body(reviewProductServiceContract.viewReviewProductDocument(fileName));
     }
 }

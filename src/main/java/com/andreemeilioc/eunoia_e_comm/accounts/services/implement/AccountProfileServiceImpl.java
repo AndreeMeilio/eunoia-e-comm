@@ -7,7 +7,6 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountPro
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.AccountProfile;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountProfileRepository;
-import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountProfileServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
@@ -15,7 +14,6 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
-import com.andreemeilioc.eunoia_e_comm.mailers.services.contract.EmailServiceContract;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,16 +22,11 @@ import org.springframework.stereotype.Service;
 public class AccountProfileServiceImpl implements AccountProfileServiceContract {
 
     @Autowired
-    private AccountRepository accountRepository;
-    @Autowired
     private AccountProfileRepository accountProfileRepository;
     @Autowired
     private AccountProfileMapper accountProfileMapper;
     @Autowired
-    private EmailServiceContract emailServiceContract;
-    @Autowired
     private AccountServiceContract accountServiceContract;
-
     @Autowired
     private AuthUtils authUtils;
 

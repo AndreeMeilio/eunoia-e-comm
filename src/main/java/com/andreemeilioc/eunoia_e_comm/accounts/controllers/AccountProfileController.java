@@ -28,7 +28,9 @@ public class AccountProfileController {
     }
 
     @PostMapping
-    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> createAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest) throws JwtTokenException{
+    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> createAccountProfile(
+            @Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest
+    ) throws JwtTokenException{
         return ResponseUtils.createdGenericResponse(
                 accountProfileServiceContract.createAccountProfile(accountProfileWritingRequest),
                 "The account profile creation has been successfully"
@@ -36,18 +38,12 @@ public class AccountProfileController {
     }
 
     @PutMapping
-    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> updateAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest) throws JwtTokenException{
+    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> updateAccountProfile(
+            @Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest
+    ) throws JwtTokenException{
         return ResponseUtils.okGenericResponse(
                 accountProfileServiceContract.updateAccountProfile(accountProfileWritingRequest),
                 "The account profile update has been successfully"
-        );
-    }
-
-    @DeleteMapping("/clear")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> clearAccountProfile() throws JwtTokenException{
-        return ResponseUtils.okGenericResponse(
-                accountProfileServiceContract.clearAccountProfile(),
-                "The account profile clearing has been successfully"
         );
     }
 
@@ -58,6 +54,14 @@ public class AccountProfileController {
         return ResponseUtils.okGenericResponse(
                 accountProfileServiceContract.changeEmailAccountProfile(email),
                 "The account profile email has been change, please check your new email to verify email so you can login again"
+        );
+    }
+
+    @DeleteMapping("/clear")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> clearAccountProfile() throws JwtTokenException{
+        return ResponseUtils.okGenericResponse(
+                accountProfileServiceContract.clearAccountProfile(),
+                "The account profile clearing has been successfully"
         );
     }
 }

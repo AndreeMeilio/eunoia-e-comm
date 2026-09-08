@@ -49,9 +49,6 @@ public interface OrderMapper {
             @Mapping(target = "totalProducts", expression = "java(order.getOrderItems().size())")
     })
     OrderUpdateStatusResponse orderEntityToUpdateStatusResponse(Order order);
-
-    OrderStatusTraceBasicResponse orderStatusTraceEntityToBasicResponse(OrderStatusTrace orderStatusTrace);
-
     OrderStatusTraceWithDocumentsResponse
     orderStatusEntityToWithDocumentResponse(OrderStatusTrace orderStatusTrace);
 

@@ -17,6 +17,5 @@ public interface AccountProfileMapper {
             @Mapping(source = "email", target = "account.email")
     })
     AccountProfileWritingResponse accountEntityToWritingResponseDto(AccountProfile accountProfile);
-
     AccountProfileBasicResponse accountEntityToBasicReadingResponse(AccountProfile accountProfile);
 }

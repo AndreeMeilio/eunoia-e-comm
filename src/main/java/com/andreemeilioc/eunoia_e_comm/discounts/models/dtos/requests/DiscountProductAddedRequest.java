@@ -1,6 +1,5 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests;
 
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

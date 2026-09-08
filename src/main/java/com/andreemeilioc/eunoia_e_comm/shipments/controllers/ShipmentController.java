@@ -24,15 +24,23 @@ public class ShipmentController {
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<ShipmentBasicResponse>>> getAllShipments(
-            @PageParam(defaultSortBy = "shipmentMethod") PageParamRequest param){
+            @PageParam(defaultSortBy = "shipmentMethod") PageParamRequest param
+    ){
         return ResponseUtils.pageResponse(
-                shipmentServiceContract.getAllShipment(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+                shipmentServiceContract.getAllShipment(
+                        param.getPage(),
+                        param.getSize(),
+                        param.getSortBy(),
+                        param.getSortOrder()
+                ),
                 "The shipments request has been successfully"
         );
     }
 
     @GetMapping("/{shipmentId}")
-    public ResponseEntity<GenericRestApiResponse<ShipmentBasicResponse>> getDetailShipment(@PathVariable(name = "shipmentId") String shipmentId){
+    public ResponseEntity<GenericRestApiResponse<ShipmentBasicResponse>> getDetailShipment(
+            @PathVariable(name = "shipmentId") String shipmentId
+    ){
         return ResponseUtils.okGenericResponse(
                 shipmentServiceContract.detailShipment(shipmentId),
                 "The shipment request has been successfully"
@@ -40,7 +48,9 @@ public class ShipmentController {
     }
 
     @PostMapping
-    public ResponseEntity<GenericRestApiResponse<ShipmentBasicResponse>> createShipment(@Valid @RequestBody ShipmentWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<ShipmentBasicResponse>> createShipment(
+            @Valid @RequestBody ShipmentWritingRequest request
+    ){
         return ResponseUtils.createdGenericResponse(
                 shipmentServiceContract.createShipment(request),
                 "The shipment creation has been successfully"
@@ -48,7 +58,10 @@ public class ShipmentController {
     }
 
     @PutMapping("/{shipmentId}")
-    public ResponseEntity<GenericRestApiResponse<ShipmentBasicResponse>> updateShipment(@Valid @RequestBody ShipmentWritingRequest request, @PathVariable(name = "shipmentId") String shipmentId){
+    public ResponseEntity<GenericRestApiResponse<ShipmentBasicResponse>> updateShipment(
+            @Valid @RequestBody ShipmentWritingRequest request,
+            @PathVariable(name = "shipmentId") String shipmentId
+    ){
         return ResponseUtils.okGenericResponse(
                 shipmentServiceContract.updateShipment(request, shipmentId),
                 "The shipment update has been successfully"

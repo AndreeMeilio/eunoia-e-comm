@@ -8,6 +8,5 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface ShipmentMapper {
     Shipment shipmentWritingRequestToEntity(ShipmentWritingRequest request);
-
     ShipmentBasicResponse shipmentEntityToBasicResponse(Shipment shipment);
 }

@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
 
-import com.andreemeilioc.eunoia_e_comm.payments.models.entities.PaymentFeeTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.orders.models.enums.OrderPaymentStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.payments.models.enums.PaymentFeeTypeEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

@@ -16,8 +16,7 @@ public interface AccountAddressMapper {
     @Mappings({
             @Mapping(source = "account.accountProfile.email", target = "account.email"),
     })
-    AccountAddressWritingResponse accountEntityToWritingResponseDto(Address address);
-
-    AccountAddressBasicResponse accountEntityToBasicResponseDto(Address address);
+    AccountAddressWritingResponse accountAddressEntityToWritingResponseDto(Address address);
+    AccountAddressBasicResponse accountAddressEntityToBasicResponseDto(Address address);
 
 }

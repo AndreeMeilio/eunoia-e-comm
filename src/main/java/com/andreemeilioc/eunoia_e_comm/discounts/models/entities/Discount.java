@@ -1,6 +1,8 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.models.entities;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountValueTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import jakarta.persistence.*;
 import lombok.*;

@@ -1,7 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.core.configs;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Role;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.RoleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;

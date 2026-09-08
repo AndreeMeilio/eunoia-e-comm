@@ -4,7 +4,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.mappers.RoleMapper;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.RoleWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.RoleBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Role;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.RoleRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;

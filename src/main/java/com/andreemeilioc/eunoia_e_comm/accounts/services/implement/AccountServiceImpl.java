@@ -7,9 +7,11 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountEss
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRoleWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.*;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.AccountVerificationType;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.NonActiveActionTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
-import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.*;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
@@ -33,7 +35,9 @@ import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class AccountServiceImpl implements AccountServiceContract {
@@ -50,8 +54,6 @@ public class AccountServiceImpl implements AccountServiceContract {
     private AccountProfileRepository accountProfileRepository;
     @Autowired
     private AuthenticationManager authenticationManager;
-    @Autowired
-    private RoleServiceContract roleServiceContract;
     @Autowired
     private NonActiveAccountMapper nonActiveAccountMapper;
     @Autowired
@@ -110,13 +112,6 @@ public class AccountServiceImpl implements AccountServiceContract {
         return accountAuth;
     }
 
-    @Override
-    public Account checkAndGetAccount(String accountId) {
-        return accountRepository.findById(accountId).orElseThrow(
-                () -> new ResourceNotFoundException("Account with id " + accountId + " has not found")
-        );
-    }
-
     @Transactional
     @Override
     public Boolean sendVerificationAccountLink(String email, Account preAccount) {
@@ -124,7 +119,7 @@ public class AccountServiceImpl implements AccountServiceContract {
                 () -> new ResourceNotFoundException("Account with email " + email + " has not found")
         );
 
-        accountVerificationRepository.deleteAllAccountVerificationQuery(account, AccountVerificationType.EMAIL_VERIFICATION);
+        accountVerificationRepository.deleteAllByAccountAndType(account, AccountVerificationType.EMAIL_VERIFICATION);
 
         final String codeVerification = authUtils.generateCodeVerification(account.getUsername(), email);
         final Map<String, String> dataClaims = Map.of(
@@ -316,7 +311,7 @@ public class AccountServiceImpl implements AccountServiceContract {
                 () -> new ResourceNotFoundException("Account by email " + email + " has not found")
         );
 
-        accountVerificationRepository.deleteAllAccountVerificationQuery(account, AccountVerificationType.FORGOT_PASSWORD);
+        accountVerificationRepository.deleteAllByAccountAndType(account, AccountVerificationType.FORGOT_PASSWORD);
 
         final String codeVerification = authUtils.generateCodeVerification(account.getUsername(), account.getAccountProfile().getEmail());
         final Map<String, String> dataClaims = Map.of(

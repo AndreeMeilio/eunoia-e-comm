@@ -1,24 +1,22 @@
 package com.andreemeilioc.eunoia_e_comm.products.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.carts.repositories.CartItemRepository;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.mappers.DiscountMapper;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
 import com.andreemeilioc.eunoia_e_comm.products.mappers.ProductMapper;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductStatusUpdateRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductCalculatedDiscountResponse;
-import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductWithDiscountResponse;
-import com.andreemeilioc.eunoia_e_comm.products.models.entities.*;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.Category;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductImage;
+import com.andreemeilioc.eunoia_e_comm.products.models.enums.ProductStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.CategoryRepository;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductImageRepository;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
@@ -38,11 +36,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -54,8 +49,6 @@ public class ProductServiceImpl implements ProductServiceContract {
     private CategoryRepository categoryRepository;
     @Autowired
     private ProductMapper productMapper;
-    @Autowired
-    private DiscountMapper discountMapper;
     @Autowired
     private AccountRepository accountRepository;
     @Autowired

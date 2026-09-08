@@ -4,8 +4,6 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBas
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 
-import java.util.Set;
-
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor

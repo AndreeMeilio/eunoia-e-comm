@@ -2,6 +2,7 @@ package com.andreemeilioc.eunoia_e_comm.products.models.entities;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
+import com.andreemeilioc.eunoia_e_comm.products.models.enums.ProductStatusEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.ColumnDefault;

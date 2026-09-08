@@ -5,14 +5,13 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountEss
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountRoleWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.RoleNameEnum;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import org.springframework.data.domain.Page;
 
 public interface AccountServiceContract {
     AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request);
     Account loginAccount(AccountLoginRequest login);
-    Account checkAndGetAccount(String accountId);
     Boolean sendVerificationAccountLink(String email, Account account);
     Boolean verifyAccountVerification(String code);
 

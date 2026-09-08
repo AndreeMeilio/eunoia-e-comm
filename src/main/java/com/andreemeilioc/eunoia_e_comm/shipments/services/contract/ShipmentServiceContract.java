@@ -13,6 +13,5 @@ public interface ShipmentServiceContract {
     );
     ShipmentBasicResponse detailShipment(String shipmentId);
     ShipmentBasicResponse createShipment(ShipmentWritingRequest request);
-
     ShipmentBasicResponse updateShipment(ShipmentWritingRequest request, String shipmentId);
 }

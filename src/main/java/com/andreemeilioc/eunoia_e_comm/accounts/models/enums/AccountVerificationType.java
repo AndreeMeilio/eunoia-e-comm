@@ -1,4 +1,4 @@
-package com.andreemeilioc.eunoia_e_comm.accounts.models.entities;
+package com.andreemeilioc.eunoia_e_comm.accounts.models.enums;
 
 public enum AccountVerificationType {
     EMAIL_VERIFICATION,

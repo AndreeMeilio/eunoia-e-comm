@@ -1,6 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
 
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountValueTypeEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

@@ -22,15 +22,24 @@ public class PaymentController {
     private PaymentServiceContract paymentServiceContract;
 
     @GetMapping
-    public ResponseEntity<GenericPageRestApiResponse<List<PaymentBasicResponse>>> getAllPayments(@PageParam(defaultSortBy = "paymentMethod")PageParamRequest param){
+    public ResponseEntity<GenericPageRestApiResponse<List<PaymentBasicResponse>>> getAllPayments(
+            @PageParam(defaultSortBy = "paymentMethod")PageParamRequest param
+    ){
         return ResponseUtils.pageResponse(
-                paymentServiceContract.getAllPayment(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+                paymentServiceContract.getAllPayment(
+                        param.getPage(),
+                        param.getSize(),
+                        param.getSortBy(),
+                        param.getSortOrder()
+                ),
                 "The payments request has been successfully"
         );
     }
 
     @GetMapping("/{paymentId}")
-    public ResponseEntity<GenericRestApiResponse<PaymentBasicResponse>> getDetailPayment(@PathVariable(name = "paymentId") String paymentId){
+    public ResponseEntity<GenericRestApiResponse<PaymentBasicResponse>> getDetailPayment(
+            @PathVariable(name = "paymentId") String paymentId
+    ){
         return ResponseUtils.okGenericResponse(
                 paymentServiceContract.detailPayment(paymentId),
                 "The payment request has been successfully"
@@ -38,7 +47,9 @@ public class PaymentController {
     }
 
     @PostMapping
-    public ResponseEntity<GenericRestApiResponse<PaymentBasicResponse>> createPayment(@Valid @RequestBody PaymentWritingRequest request){
+    public ResponseEntity<GenericRestApiResponse<PaymentBasicResponse>> createPayment(
+            @Valid @RequestBody PaymentWritingRequest request
+    ){
         return ResponseUtils.createdGenericResponse(
                 paymentServiceContract.createPayment(request),
                 "The payment creation has been successfully"
@@ -46,7 +57,10 @@ public class PaymentController {
     }
 
     @PutMapping("/{paymentId}")
-    public ResponseEntity<GenericRestApiResponse<PaymentBasicResponse>> updatePayment(@Valid @RequestBody PaymentWritingRequest request, @PathVariable(name = "paymentId") String paymentId){
+    public ResponseEntity<GenericRestApiResponse<PaymentBasicResponse>> updatePayment(
+            @Valid @RequestBody PaymentWritingRequest request,
+            @PathVariable(name = "paymentId") String paymentId
+    ){
         return ResponseUtils.okGenericResponse(
                 paymentServiceContract.updatePayment(request, paymentId),
                 "The payment update has been successfully"

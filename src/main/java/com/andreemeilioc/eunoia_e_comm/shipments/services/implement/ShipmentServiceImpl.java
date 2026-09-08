@@ -5,7 +5,7 @@ import com.andreemeilioc.eunoia_e_comm.shipments.mappers.ShipmentMapper;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.dtos.requests.ShipmentWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.dtos.responses.ShipmentBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.Shipment;
-import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.ShipmentFeeTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.shipments.models.enums.ShipmentFeeTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.shipments.repositories.ShipmentRepository;
 import com.andreemeilioc.eunoia_e_comm.shipments.services.contract.ShipmentServiceContract;
 import jakarta.transaction.Transactional;

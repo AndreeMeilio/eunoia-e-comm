@@ -1,4 +1,4 @@
-package com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests;
+package com.andreemeilioc.eunoia_e_comm.discounts.models.enums;
 
 public enum DiscountProductAddedTypeEnum {
     ALL,

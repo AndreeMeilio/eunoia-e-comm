@@ -1,7 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses;
 
-import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderPaymentStatusEnum;
-import com.andreemeilioc.eunoia_e_comm.payments.models.entities.PaymentFeeTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.orders.models.enums.OrderPaymentStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.payments.models.enums.PaymentFeeTypeEnum;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 

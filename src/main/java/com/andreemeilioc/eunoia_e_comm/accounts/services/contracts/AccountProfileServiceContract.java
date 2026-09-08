@@ -9,14 +9,9 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException
 
 public interface AccountProfileServiceContract {
     AccountProfileWritingResponse createAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException;
-
     AccountProfileBasicResponse getDetailAccountProfile() throws JwtTokenException;
-
     AccountProfileWritingResponse updateAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException;
-
     Boolean clearAccountProfile() throws JwtTokenException;
-
     AccountProfile checkAndGetAccountProfileExistence(Account account);
-
     Boolean changeEmailAccountProfile(String newEmail);
 }

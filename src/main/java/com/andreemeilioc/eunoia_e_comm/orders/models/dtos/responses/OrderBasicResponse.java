@@ -1,7 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses;
 
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderStatusEnum;
+import com.andreemeilioc.eunoia_e_comm.orders.models.enums.OrderStatusEnum;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 

@@ -1,15 +1,12 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses;
 
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
-import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountValueTypeEnum;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Set;
 
 @Getter @Setter
 @NoArgsConstructor

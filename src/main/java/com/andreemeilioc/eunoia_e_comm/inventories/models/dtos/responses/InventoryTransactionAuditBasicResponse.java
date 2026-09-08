@@ -1,9 +1,5 @@
 package com.andreemeilioc.eunoia_e_comm.inventories.models.dtos.responses;
 
-import com.andreemeilioc.eunoia_e_comm.inventories.models.enums.InventoryReferenceType;
-import com.andreemeilioc.eunoia_e_comm.inventories.models.enums.InventoryTransactionType;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import lombok.*;
 
 import java.math.BigDecimal;

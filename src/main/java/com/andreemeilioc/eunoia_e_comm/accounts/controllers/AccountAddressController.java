@@ -25,7 +25,9 @@ public class AccountAddressController {
     private AccountAddressServiceContract accountAddressServiceContract;
 
     @GetMapping("/detail/{accountAddressId}")
-    public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> getDetailAddress(@PathVariable(name = "accountAddressId") String id){
+    public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> getDetailAddress(
+            @PathVariable(name = "accountAddressId") String id
+    ){
         return ResponseUtils.okGenericResponse(
                 accountAddressServiceContract.getDetailAccountAddress(id),
                 "The address request has been successfully"
@@ -37,13 +39,21 @@ public class AccountAddressController {
             @PageParam(defaultSortBy = "country") PageParamRequest param
     ) throws JwtTokenException {
         return ResponseUtils.pageResponse(
-                accountAddressServiceContract.getAllAccountAddress(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), param.getSearch()),
+                accountAddressServiceContract.getAllAccountAddress(
+                        param.getPage(),
+                        param.getSize(),
+                        param.getSortBy(),
+                        param.getSortOrder(),
+                        param.getSearch()
+                ),
                 "The request for addresses has been successfully"
         );
     }
 
     @PostMapping
-    public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> createAddress(@Valid @RequestBody AccountAddressWritingRequest request) throws JwtTokenException {
+    public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> createAddress(
+            @Valid @RequestBody AccountAddressWritingRequest request
+    ) throws JwtTokenException {
         return ResponseUtils.createdGenericResponse(
                 accountAddressServiceContract.createAccountAddress(request),
                 "The address creation has been successfully"
@@ -51,18 +61,13 @@ public class AccountAddressController {
     }
 
     @PutMapping("/{accountAddressId}")
-    public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> updateAddress(@Valid @RequestBody AccountAddressWritingRequest request, @PathVariable(name = "accountAddressId") String id){
+    public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> updateAddress(
+            @Valid @RequestBody AccountAddressWritingRequest request,
+            @PathVariable(name = "accountAddressId") String id
+    ){
         return ResponseUtils.okGenericResponse(
                 accountAddressServiceContract.updateAccountAddress(request, id),
                 "The address update has been successfully"
-        );
-    }
-
-    @DeleteMapping("/{accountAddressId}")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteAccountAddress(@PathVariable(name = "accountAddressId") String id){
-        return ResponseUtils.okGenericResponse(
-                accountAddressServiceContract.deleteAccountAddress(id),
-                "The address deletion has been successfully"
         );
     }
 
@@ -73,6 +78,16 @@ public class AccountAddressController {
         return ResponseUtils.okGenericResponse(
                 accountAddressServiceContract.updateDefaultAccountAddress(accountAddressId),
                 "The address default changing has been successfully"
+        );
+    }
+
+    @DeleteMapping("/{accountAddressId}")
+    public ResponseEntity<GenericRestApiResponse<Boolean>> deleteAccountAddress(
+            @PathVariable(name = "accountAddressId") String id
+    ){
+        return ResponseUtils.okGenericResponse(
+                accountAddressServiceContract.deleteAccountAddress(id),
+                "The address deletion has been successfully"
         );
     }
 }
