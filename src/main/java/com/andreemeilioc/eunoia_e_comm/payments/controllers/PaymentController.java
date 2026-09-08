@@ -22,9 +22,7 @@ public class PaymentController {
     private PaymentServiceContract paymentServiceContract;
 
     @GetMapping
-    public ResponseEntity<GenericPageRestApiResponse<List<PaymentBasicResponse>>> getAllPayments(
-            @PageParam(defaultSortBy = "paymentMethod")PageParamRequest param
-            ){
+    public ResponseEntity<GenericPageRestApiResponse<List<PaymentBasicResponse>>> getAllPayments(@PageParam(defaultSortBy = "paymentMethod")PageParamRequest param){
         return ResponseUtils.pageResponse(
                 paymentServiceContract.getAllPayment(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
                 "The payments request has been successfully"

@@ -32,7 +32,7 @@ public class OrderController {
             @PageParam(defaultSortBy = "orderTime", defaultSortOrder = "desc") PageParamRequest param,
             @RequestParam(name = "status", required = false, defaultValue = "ALL") String status
     ){
-        return ResponseUtils.<OrderBasicResponse> pageResponse(
+        return ResponseUtils.pageResponse(
                 orderServiceContract.getAllOrdersByAccount(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), status),
                 "The request for orders has been successfully"
         );
@@ -62,10 +62,11 @@ public class OrderController {
         );
     }
 
-    @PostMapping("/payment/check")
-    public ResponseEntity<GenericRestApiResponse<OrderPaymentBasicResponse>> orderPaymentCheckStatus(@Valid @RequestBody OrderPaymentCheckStatusRequest request){
+    @PostMapping("/payment/{paymentId}/check")
+    public ResponseEntity<GenericRestApiResponse<OrderPaymentBasicResponse>> orderPaymentCheckStatus(
+            @PathVariable(name = "paymentId") String paymentId, @Valid @RequestBody OrderPaymentCheckStatusRequest request){
         return ResponseUtils.okGenericResponse(
-                orderServiceContract.orderPaymentCheckStatus(request),
+                orderServiceContract.orderPaymentCheckStatus(paymentId, request),
                 "The order payment check status has been successfully"
         );
     }
@@ -78,18 +79,19 @@ public class OrderController {
         );
     }
 
-    @PutMapping("/status/update")
+    @PutMapping("/{orderId}/status/update")
     public ResponseEntity<GenericRestApiResponse<OrderBasicResponse>> orderUpdateStatus(
+            @PathVariable(name = "orderId") String orderId,
             @Valid @RequestPart("orderUpdateStatus") OrderUpdateStatusRequest request,
             @RequestPart(value = "documents", required = false) List<MultipartFile> documents
     ){
         return ResponseUtils.okGenericResponse(
-                orderServiceContract.orderUpdateStatus(request, documents),
+                orderServiceContract.orderUpdateStatus(orderId, request, documents),
                 "The order status update has been successfully"
         );
     }
 
-    @GetMapping("/status/view/order/{orderId}")
+    @GetMapping("/{orderId}/status/all")
     public ResponseEntity<GenericRestApiResponse<List<OrderStatusTraceWithDocumentsResponse>>> getAllOrderStatusTraceByOrder(@PathVariable(name = "orderId") String orderId){
         return ResponseUtils.okGenericResponse(
                 orderServiceContract.viewOrderStatusTraceByOrder(orderId),
@@ -97,7 +99,7 @@ public class OrderController {
         );
     }
 
-    @GetMapping("/status/view/{statusTraceId}")
+    @GetMapping("/status/{statusTraceId}/view")
     public ResponseEntity<GenericRestApiResponse<OrderStatusTraceWithDocumentsResponse>> getDetailStatusTrace(@PathVariable(name = "statusTraceId") String statusTraceId){
         return ResponseUtils.okGenericResponse(
                 orderServiceContract.getDetailStatusTrace(statusTraceId),
@@ -124,7 +126,7 @@ public class OrderController {
         );
     }
 
-    @DeleteMapping("/status/document/{statusTraceId}")
+    @DeleteMapping("/status/{statusTraceId}/document")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteOrderStatusDocument(@PathVariable(name = "statusTraceId") String statusTraceId){
         return ResponseUtils.okGenericResponse(
                 orderServiceContract.deleteOrderStatusTraceDocuments(statusTraceId),

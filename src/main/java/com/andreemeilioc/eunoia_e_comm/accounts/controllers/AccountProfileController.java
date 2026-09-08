@@ -21,7 +21,7 @@ public class AccountProfileController {
 
     @GetMapping
     public ResponseEntity<GenericRestApiResponse<AccountProfileBasicResponse>> getDetailAccountProfile() throws JwtTokenException {
-        return ResponseUtils.<AccountProfileBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountProfileServiceContract.getDetailAccountProfile(),
                 "The account profile reading has been successfully"
         );
@@ -29,7 +29,7 @@ public class AccountProfileController {
 
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> createAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest) throws JwtTokenException{
-        return ResponseUtils.<AccountProfileWritingResponse>createdGenericResponse(
+        return ResponseUtils.createdGenericResponse(
                 accountProfileServiceContract.createAccountProfile(accountProfileWritingRequest),
                 "The account profile creation has been successfully"
         );
@@ -37,7 +37,7 @@ public class AccountProfileController {
 
     @PutMapping
     public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> updateAccountProfile(@Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest) throws JwtTokenException{
-        return ResponseUtils.<AccountProfileWritingResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountProfileServiceContract.updateAccountProfile(accountProfileWritingRequest),
                 "The account profile update has been successfully"
         );
@@ -45,7 +45,7 @@ public class AccountProfileController {
 
     @DeleteMapping("/clear")
     public ResponseEntity<GenericRestApiResponse<Boolean>> clearAccountProfile() throws JwtTokenException{
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountProfileServiceContract.clearAccountProfile(),
                 "The account profile clearing has been successfully"
         );
@@ -55,7 +55,7 @@ public class AccountProfileController {
     public ResponseEntity<GenericRestApiResponse<Boolean>> changeEmailAccountProfile(
             @RequestParam(name = "email") String email
     ) {
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountProfileServiceContract.changeEmailAccountProfile(email),
                 "The account profile email has been change, please check your new email to verify email so you can login again"
         );

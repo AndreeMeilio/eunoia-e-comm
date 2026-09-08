@@ -16,14 +16,14 @@ public interface AccountServiceContract {
     Boolean sendVerificationAccountLink(String email, Account account);
     Boolean verifyAccountVerification(String code);
 
-    AccountRoleWritingResponse accountAddRole(RoleWritingRequest request)  throws JwtTokenException;
+    AccountRoleWritingResponse accountAddRole(String accountId, RoleWritingRequest request)  throws JwtTokenException;
     Account accountAddRole(Account account, RoleNameEnum role);
 
-    AccountRoleWritingResponse accountRemoveRole(RoleWritingRequest request) throws JwtTokenException;
+    AccountRoleWritingResponse accountRemoveRole(String accountId, RoleWritingRequest request) throws JwtTokenException;
     Account accountRemoveRole(Account account, RoleNameEnum role);
 
-    NonActiveAccountBasicResponse blacklistAccount(NonActiveBlacklistAccountWritingRequest request);
-    NonActiveAccountBasicResponse openBlacklistAccount(NonActiveBlacklistAccountWritingRequest request);
+    NonActiveAccountBasicResponse blacklistAccount(String accountId, NonActiveAccountWritingRequest request);
+    NonActiveAccountBasicResponse openBlacklistAccount(String accountId, NonActiveAccountWritingRequest request);
     NonActiveAccountBasicResponse deactivateAccount(NonActiveAccountWritingRequest request);
     NonActiveAccountBasicResponse activateAccount(NonActiveAccountWritingRequest request);
     Page<NonActiveAccountBasicResponse> getAllNonActiveAccountLog(
@@ -38,5 +38,5 @@ public interface AccountServiceContract {
 
     Boolean changePassword(AccountChangePasswordRequest request);
     Boolean sendEmailForgotPassword(String email);
-    Boolean updatePasswordFromForgotPassword(AccountForgotPasswordRequest request);
+    Boolean updatePasswordFromForgotPassword(String code, AccountForgotPasswordRequest request);
 }

@@ -30,15 +30,8 @@ public interface DiscountServiceContract {
             Integer size,
             String sortBy,
             String sortOrder,
-            String sellerId
-    );
-    Page<DiscountBasicResponse> getAllDiscountBySellerAndType(
             String sellerId,
-            String discountType,
-            Integer page,
-            Integer size,
-            String sortBy,
-            String sortOrder
+            String discountType
     );
     DiscountWithAllowedProductResponse getDetailDiscount(String discountId);
     DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId);

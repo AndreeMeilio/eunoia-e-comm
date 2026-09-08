@@ -16,6 +16,7 @@ import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.DiscountValueTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountRepository;
+import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountSpecification;
 import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.OrderCalculatedDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
@@ -32,6 +33,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -104,7 +106,8 @@ public class DiscountServiceImpl implements DiscountServiceContract {
             Integer size,
             String sortBy,
             String sortOrder,
-            String sellerId
+            String sellerId,
+            String discountType
     ) {
         final Account account = accountRepository.getReferenceById(sellerId);
         final Pageable pageable = PageRequest.of(
@@ -113,22 +116,12 @@ public class DiscountServiceImpl implements DiscountServiceContract {
                 Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
         );
 
-        final Page<Discount> discounts = discountRepository.findAllBySeller(pageable, account);
+        Specification<Discount> spec = DiscountSpecification.sellerEqual(account);
+        if (discountType != null && !discountType.isEmpty()){
+            spec = spec.and(DiscountSpecification.discountTypeEqual(DiscountTypeEnum.valueOf(discountType)));
+        }
 
-        return discounts.map(discount -> discountMapper.discountEntityToBasicResponse(discount));
-    }
-
-    @Override
-    public Page<DiscountBasicResponse> getAllDiscountBySellerAndType(String sellerId, String discountType, Integer page, Integer size, String sortBy, String sortOrder) {
-        final Account seller = accountRepository.getReferenceById(sellerId);
-
-        final Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
-        );
-
-        Page<Discount> discounts = discountRepository.findAllBySellerAndType(pageable, seller, DiscountTypeEnum.valueOf(discountType));
+        final Page<Discount> discounts = discountRepository.findAll(spec, pageable);
 
         return discounts.map(discount -> discountMapper.discountEntityToBasicResponse(discount));
     }

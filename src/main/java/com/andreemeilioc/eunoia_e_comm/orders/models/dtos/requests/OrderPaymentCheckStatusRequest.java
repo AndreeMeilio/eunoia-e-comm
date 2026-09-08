@@ -17,8 +17,6 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class OrderPaymentCheckStatusRequest {
     @NotEmpty
-    private String orderPaymentId;
-    @NotEmpty
     @Pattern(regexp = "^(PAID|FAILED|EXPIRED)$", message = "the value of payment status is either PAID, FAILED or EXPIRED")
     private String orderPaymentStatus;
     @NotNull

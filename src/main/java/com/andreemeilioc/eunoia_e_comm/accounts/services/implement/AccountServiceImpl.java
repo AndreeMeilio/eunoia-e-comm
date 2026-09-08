@@ -175,12 +175,12 @@ public class AccountServiceImpl implements AccountServiceContract {
     }
 
     @Override
-    public AccountRoleWritingResponse accountAddRole(RoleWritingRequest request) throws JwtTokenException {
+    public AccountRoleWritingResponse accountAddRole(String accountId, RoleWritingRequest request) throws JwtTokenException {
         final Account actionBy = authUtils.getActiveAccount();
         if (actionBy.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_ADMIN))) throw new BussinessRequirementInvalidException("You are forbidden to add another account roles");
 
-        Account account = accountRepository.findById(request.getAccountId()).orElseThrow(
-                () -> new ResourceNotFoundException("Account with id " + request.getAccountId() + " has not found")
+        Account account = accountRepository.findById(accountId).orElseThrow(
+                () -> new ResourceNotFoundException("Account with id " + accountId + " has not found")
         );
 
         return accountMapper.accountEntityToAccountRoleWritingResponse(accountAddRole(account, RoleNameEnum.valueOf(request.getRoleName())));
@@ -199,12 +199,12 @@ public class AccountServiceImpl implements AccountServiceContract {
     }
 
     @Override
-    public AccountRoleWritingResponse accountRemoveRole(RoleWritingRequest request) throws JwtTokenException {
+    public AccountRoleWritingResponse accountRemoveRole(String accountId, RoleWritingRequest request) throws JwtTokenException {
         final Account actionBy = authUtils.getActiveAccount();
         if (actionBy.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_ADMIN))) throw new BussinessRequirementInvalidException("You are forbidden to add another account roles");
 
-        Account account = accountRepository.findById(request.getAccountId()).orElseThrow(
-                () -> new ResourceNotFoundException("Account with id " + request.getAccountId() + " has not found")
+        Account account = accountRepository.findById(accountId).orElseThrow(
+                () -> new ResourceNotFoundException("Account with id " + accountId + " has not found")
         );
 
         return accountMapper.accountEntityToAccountRoleWritingResponse(accountRemoveRole(account, RoleNameEnum.valueOf(request.getRoleName())));
@@ -225,11 +225,11 @@ public class AccountServiceImpl implements AccountServiceContract {
 
     @Transactional
     @Override
-    public NonActiveAccountBasicResponse blacklistAccount(NonActiveBlacklistAccountWritingRequest request) {
+    public NonActiveAccountBasicResponse blacklistAccount(String accountId, NonActiveAccountWritingRequest request) {
         final Account actionBy = authUtils.getActiveAccount();
 
-        Account accountToBlacklisted = accountRepository.findById(request.getAccountId()).orElseThrow(
-                () -> new ResourceNotFoundException("Account with id " + request.getAccountId() + " has not found")
+        Account accountToBlacklisted = accountRepository.findById(accountId).orElseThrow(
+                () -> new ResourceNotFoundException("Account with id " + accountId + " has not found")
         );
         accountToBlacklisted.setIsBlacklisted(true);
 
@@ -240,11 +240,11 @@ public class AccountServiceImpl implements AccountServiceContract {
 
     @Transactional
     @Override
-    public NonActiveAccountBasicResponse openBlacklistAccount(NonActiveBlacklistAccountWritingRequest request) {
+    public NonActiveAccountBasicResponse openBlacklistAccount(String accountId, NonActiveAccountWritingRequest request) {
         final Account actionBy = authUtils.getActiveAccount();
 
-        Account accountToBlacklisted = accountRepository.findById(request.getAccountId()).orElseThrow(
-                () -> new ResourceNotFoundException("Account with id " + request.getAccountId() + " has not found")
+        Account accountToBlacklisted = accountRepository.findById(accountId).orElseThrow(
+                () -> new ResourceNotFoundException("Account with id " + accountId + " has not found")
         );
         accountToBlacklisted.setIsBlacklisted(false);
 
@@ -340,8 +340,8 @@ public class AccountServiceImpl implements AccountServiceContract {
 
     @Transactional
     @Override
-    public Boolean updatePasswordFromForgotPassword(AccountForgotPasswordRequest request) {
-        final Claims claims = jwtUtils.validateAndGetData(request.getCode());
+    public Boolean updatePasswordFromForgotPassword(String code, AccountForgotPasswordRequest request) {
+        final Claims claims = jwtUtils.validateAndGetData(code);
         final String codeVerification = URLDecoder.decode(claims.get("codeVerification").toString(), StandardCharsets.UTF_8);
         final String emailAccount = claims.getSubject();
 

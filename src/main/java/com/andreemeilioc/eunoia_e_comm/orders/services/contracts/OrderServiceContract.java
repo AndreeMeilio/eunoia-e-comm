@@ -22,10 +22,10 @@ public interface OrderServiceContract {
     );
     OrderCancelationResponse cancelOrder(OrderCancelationRequest request);
 
-    OrderPaymentBasicResponse orderPaymentCheckStatus(OrderPaymentCheckStatusRequest request);
+    OrderPaymentBasicResponse orderPaymentCheckStatus(String paymentId, OrderPaymentCheckStatusRequest request);
     OrderPaymentBasicResponse orderGenerateNewPayment(OrderGenerateNewPaymentRequest request);
 
-    OrderUpdateStatusResponse orderUpdateStatus(OrderUpdateStatusRequest request, List<MultipartFile> documents);
+    OrderUpdateStatusResponse orderUpdateStatus(String orderId, OrderUpdateStatusRequest request, List<MultipartFile> documents);
     List<OrderStatusTraceWithDocumentsResponse> viewOrderStatusTraceByOrder(String orderId);
     OrderStatusTraceWithDocumentsResponse getDetailStatusTrace(String statusTraceId);
     OrderStatusTraceWithDocumentsResponse addOrderStatusTraceDocuments(String statusTraceId, List<MultipartFile> documents);

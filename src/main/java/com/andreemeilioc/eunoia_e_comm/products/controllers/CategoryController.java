@@ -28,7 +28,7 @@ public class CategoryController {
     public ResponseEntity<GenericPageRestApiResponse<List<CategoryBasicResponse>>> getAllCategories(
             @PageParam(defaultSortBy = "categoryName") PageParamRequest param
             ){
-        return ResponseUtils.<CategoryBasicResponse>pageResponse(
+        return ResponseUtils.pageResponse(
                 categoryServiceContract.getAllCategories(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), param.getSearch()),
                 "The request for categories has been successfully"
         );
@@ -36,7 +36,7 @@ public class CategoryController {
 
     @GetMapping("/{categoryId}")
     public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> getDetailCategory(@PathVariable(name = "categoryId") String categoryId){
-        return ResponseUtils.<CategoryBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 categoryServiceContract.getDetailCategory(categoryId),
                 "The category request has been successfully"
         );
@@ -44,7 +44,7 @@ public class CategoryController {
 
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> createCategory(@Valid @RequestBody CategoryWritingRequest request){
-        return ResponseUtils.<CategoryBasicResponse>createdGenericResponse(
+        return ResponseUtils.createdGenericResponse(
                 categoryServiceContract.createCategory(request),
                 "The category creation has been successfully"
         );
@@ -52,7 +52,7 @@ public class CategoryController {
 
     @PutMapping("/{categoryId}")
     public ResponseEntity<GenericRestApiResponse<CategoryBasicResponse>> updateCategory(@Valid @RequestBody CategoryWritingRequest request, @PathVariable(name = "categoryId") String categoryId){
-        return ResponseUtils.<CategoryBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 categoryServiceContract.updateCategory(request,categoryId),
                 "The category update has been successfully"
         );
@@ -60,7 +60,7 @@ public class CategoryController {
 
     @DeleteMapping("/{categoryId}")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteCategory(@PathVariable(name = "categoryId") String categoryId){
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 categoryServiceContract.deleteCategory(categoryId),
                 "The category deletion has been successfully"
         );
@@ -72,7 +72,7 @@ public class CategoryController {
             @PathVariable(name = "categoryId") String categoryId,
             @RequestBody List<String> products
     ) {
-        return ResponseUtils.<CategoryBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 categoryServiceContract.addProductToCategory(categoryId, products),
                 "The category product adding has been successfully"
         );
@@ -84,7 +84,7 @@ public class CategoryController {
             @PathVariable(name = "categoryId") String categoryId,
             @RequestBody List<String> products
     ) {
-        return ResponseUtils.<CategoryBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 categoryServiceContract.removeProductFromCategory(categoryId, products),
                 "The category product removing has been successfully"
         );

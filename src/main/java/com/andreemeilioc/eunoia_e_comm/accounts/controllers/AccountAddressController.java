@@ -26,7 +26,7 @@ public class AccountAddressController {
 
     @GetMapping("/detail/{accountAddressId}")
     public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> getDetailAddress(@PathVariable(name = "accountAddressId") String id){
-        return ResponseUtils.<AccountAddressBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountAddressServiceContract.getDetailAccountAddress(id),
                 "The address request has been successfully"
         );
@@ -36,7 +36,7 @@ public class AccountAddressController {
     public ResponseEntity<GenericPageRestApiResponse<List<AccountAddressBasicResponse>>> getUserAccountAddresses(
             @PageParam(defaultSortBy = "country") PageParamRequest param
     ) throws JwtTokenException {
-        return ResponseUtils.<AccountAddressBasicResponse>pageResponse(
+        return ResponseUtils.pageResponse(
                 accountAddressServiceContract.getAllAccountAddress(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), param.getSearch()),
                 "The request for addresses has been successfully"
         );
@@ -44,7 +44,7 @@ public class AccountAddressController {
 
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> createAddress(@Valid @RequestBody AccountAddressWritingRequest request) throws JwtTokenException {
-        return ResponseUtils.<AccountAddressWritingResponse>createdGenericResponse(
+        return ResponseUtils.createdGenericResponse(
                 accountAddressServiceContract.createAccountAddress(request),
                 "The address creation has been successfully"
         );
@@ -52,7 +52,7 @@ public class AccountAddressController {
 
     @PutMapping("/{accountAddressId}")
     public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> updateAddress(@Valid @RequestBody AccountAddressWritingRequest request, @PathVariable(name = "accountAddressId") String id){
-        return ResponseUtils.<AccountAddressWritingResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountAddressServiceContract.updateAccountAddress(request, id),
                 "The address update has been successfully"
         );
@@ -60,7 +60,7 @@ public class AccountAddressController {
 
     @DeleteMapping("/{accountAddressId}")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteAccountAddress(@PathVariable(name = "accountAddressId") String id){
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountAddressServiceContract.deleteAccountAddress(id),
                 "The address deletion has been successfully"
         );
@@ -70,7 +70,7 @@ public class AccountAddressController {
     public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> updateDefaultAccountAddress(
             @PathVariable(name = "accountAddressId") String accountAddressId
     ) throws JwtTokenException{
-        return ResponseUtils.<AccountAddressBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountAddressServiceContract.updateDefaultAccountAddress(accountAddressId),
                 "The address default changing has been successfully"
         );

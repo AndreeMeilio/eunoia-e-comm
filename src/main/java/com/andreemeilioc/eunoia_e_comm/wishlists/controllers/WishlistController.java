@@ -27,7 +27,7 @@ public class WishlistController {
     public ResponseEntity<GenericPageRestApiResponse<List<WishlistBasicResponse>>> getAllAccountWishlists(
             @PageParam(defaultSortBy = "accountId") PageParamRequest param
             ){
-        return ResponseUtils.<WishlistBasicResponse>pageResponse(
+        return ResponseUtils.pageResponse(
                 wishlistServiceContract.getAllAccountWishlist(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
                 "The request for wishlists has been successfully"
         );
@@ -43,7 +43,7 @@ public class WishlistController {
 
     @DeleteMapping
     public ResponseEntity<GenericRestApiResponse<Boolean>> removeProductToWishlist(@Valid @RequestBody WishlistWritingRequest request){
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 wishlistServiceContract.removeProductToWishlist(request),
                 "The product deletion to wishlist has been successfully"
         );

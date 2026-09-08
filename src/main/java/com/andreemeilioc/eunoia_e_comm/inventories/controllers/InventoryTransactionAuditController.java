@@ -38,10 +38,10 @@ public class InventoryTransactionAuditController {
         );
     }
 
-    @PostMapping
-    public ResponseEntity<GenericRestApiResponse<InventoryTransactionAuditBasicResponse>> addManualInventoryAudit(@Valid @RequestBody InventoryTransactionAuditManualRequest request){
+    @PostMapping("/{productId}")
+    public ResponseEntity<GenericRestApiResponse<InventoryTransactionAuditBasicResponse>> addManualInventoryAudit(@PathVariable(name = "productId") String productId, @Valid @RequestBody InventoryTransactionAuditManualRequest request){
         return ResponseUtils.createdGenericResponse(
-                inventoryTransactionAuditServiceContract.manualInventoryAudit(request),
+                inventoryTransactionAuditServiceContract.manualInventoryAudit(productId, request),
                 "The manual inventory audit has been successfully"
         );
     }

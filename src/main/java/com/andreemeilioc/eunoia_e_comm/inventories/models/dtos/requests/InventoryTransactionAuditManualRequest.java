@@ -15,8 +15,6 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class InventoryTransactionAuditManualRequest {
-    @NotEmpty
-    private String productId;
     @NotNull
     @Positive
     private BigDecimal quantity;

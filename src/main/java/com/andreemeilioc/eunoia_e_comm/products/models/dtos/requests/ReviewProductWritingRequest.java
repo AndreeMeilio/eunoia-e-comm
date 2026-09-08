@@ -20,6 +20,4 @@ public class ReviewProductWritingRequest {
     @Max(5)
     private Integer rating;
     private String comment;
-    @NotEmpty
-    private String productId;
 }

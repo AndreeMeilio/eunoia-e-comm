@@ -44,10 +44,10 @@ public class CartController {
         );
     }
 
-    @PutMapping("/item/quantity")
-    public ResponseEntity<GenericRestApiResponse<CartWithItemsResponse>> updateCartItemQuantity(@Valid @RequestBody CartItemQuantityWritingRequest request){
+    @PutMapping("/item/{cartItemId}/quantity")
+    public ResponseEntity<GenericRestApiResponse<CartWithItemsResponse>> updateCartItemQuantity(@PathVariable(name = "cartItemId") String cartItemId, @Valid @RequestBody CartItemQuantityWritingRequest request){
         return ResponseUtils.createdGenericResponse(
-                cartServiceContract.updateQuantityCartItem(request),
+                cartServiceContract.updateQuantityCartItem(cartItemId, request),
                 "The Cart quantity update has been successfully"
         );
     }

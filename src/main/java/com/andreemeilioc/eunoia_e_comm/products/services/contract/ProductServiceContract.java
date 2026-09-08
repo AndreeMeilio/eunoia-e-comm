@@ -37,7 +37,7 @@ public interface ProductServiceContract {
     ProductBasicResponse updateProduct(ProductWritingRequest request, String productId);
     Boolean deleteProduct(String productId);
 
-    ProductBasicResponse updateProductStatus(ProductStatusUpdateRequest request);
+    ProductBasicResponse updateProductStatus(String productId, ProductStatusUpdateRequest request);
 
     ProductBasicResponse addProductImages(List<MultipartFile> images, String productId);
     Boolean deleteProductImage(String productImageId);

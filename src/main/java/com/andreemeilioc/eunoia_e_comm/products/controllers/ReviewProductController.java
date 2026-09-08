@@ -47,13 +47,14 @@ public class ReviewProductController {
         );
     }
 
-    @PostMapping
+    @PostMapping("/product/{productId}")
     public ResponseEntity<GenericRestApiResponse<ReviewProductBasicResponse>> createReviewProduct(
+            @PathVariable(name = "productId") String productId,
             @Valid @RequestPart("reviewProduct") ReviewProductWritingRequest request,
             @RequestPart(value = "documents", required = false) List<MultipartFile> documents
     ){
         return ResponseUtils.createdGenericResponse(
-                reviewProductServiceContract.createReviewProduct(request, documents),
+                reviewProductServiceContract.createReviewProduct(productId, request, documents),
                 "The Review Product creation has been successfully"
         );
     }

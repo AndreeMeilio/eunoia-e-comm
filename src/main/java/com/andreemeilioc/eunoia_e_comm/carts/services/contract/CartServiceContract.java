@@ -9,5 +9,5 @@ public interface CartServiceContract {
     CartWithItemsResponse removeItemToCart(String productId);
     CartWithItemsResponse getCartAccount();
     CartWithItemsResponse clearCartAccount();
-    CartWithItemsResponse updateQuantityCartItem(CartItemQuantityWritingRequest request);
+    CartWithItemsResponse updateQuantityCartItem(String cartItemId, CartItemQuantityWritingRequest request);
 }

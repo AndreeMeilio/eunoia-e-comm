@@ -140,15 +140,15 @@ public class CartServiceImpl implements CartServiceContract {
 
     @Transactional
     @Override
-    public CartWithItemsResponse updateQuantityCartItem(CartItemQuantityWritingRequest request) {
+    public CartWithItemsResponse updateQuantityCartItem(String cartItemId, CartItemQuantityWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
         if (!cart.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to update the quantity of the item from this cart");
 
-        CartItem cartItem = cartItemRepository.findById(request.getCartItemId()).orElseThrow(
-                () -> new ResourceNotFoundException("Cart item with id " + request.getCartItemId() + " has not been found")
+        CartItem cartItem = cartItemRepository.findById(cartItemId).orElseThrow(
+                () -> new ResourceNotFoundException("Cart item with id " + cartItemId + " has not been found")
         );
 
         Discount discount = discountServiceContract.checkForAvailabilityProductDiscount(request.getDiscountId(), cartItem.getProduct(), request.getQuantity());

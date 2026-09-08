@@ -14,8 +14,6 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CartItemQuantityWritingRequest {
-    @NotEmpty
-    private String cartItemId;
     @NotNull
     @DecimalMin("0.0")
     private BigDecimal quantity;

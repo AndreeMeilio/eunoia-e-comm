@@ -17,7 +17,7 @@ public interface InventoryTransactionAuditServiceContract {
     InventoryTransactionAuditBasicResponse additionManualInventoryAudit(Product product, InventoryReferenceType referenceType, String referenceId, BigDecimal quantity);
     InventoryTransactionAuditBasicResponse subtractionManualInventoryAudit(Product product, InventoryReferenceType referenceType, String referenceId, BigDecimal quantity);
 
-    InventoryTransactionAuditBasicResponse manualInventoryAudit(InventoryTransactionAuditManualRequest request);
+    InventoryTransactionAuditBasicResponse manualInventoryAudit(String productId, InventoryTransactionAuditManualRequest request);
 
     Page<InventoryTransactionAuditBasicResponse> getAllDiscount(
             Integer page,

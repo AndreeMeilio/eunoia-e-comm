@@ -2,7 +2,6 @@ package com.andreemeilioc.eunoia_e_comm.accounts.controllers;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountChangePasswordRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveAccountWritingRequest;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveBlacklistAccountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
@@ -39,25 +38,25 @@ public class NonActiveAccountController {
         );
     }
 
-    @PutMapping("/blacklist")
-    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> blacklistAccount(@Valid @RequestBody NonActiveBlacklistAccountWritingRequest request){
-        return ResponseUtils.<NonActiveAccountBasicResponse>okGenericResponse(
-                accountServiceContract.blacklistAccount(request),
+    @PutMapping("/{accountId}/blacklist")
+    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> blacklistAccount(@PathVariable(name = "accountId") String accountId, @Valid @RequestBody NonActiveAccountWritingRequest request){
+        return ResponseUtils.okGenericResponse(
+                accountServiceContract.blacklistAccount(accountId, request),
                 "The account blacklist has been successfully"
         );
     }
 
-    @PutMapping("/unblacklist")
-    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> openBlacklistAccount(@Valid @RequestBody NonActiveBlacklistAccountWritingRequest request){
-        return ResponseUtils.<NonActiveAccountBasicResponse>okGenericResponse(
-                accountServiceContract.openBlacklistAccount(request),
+    @PutMapping("/{accountId}/unblacklist")
+    public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> openBlacklistAccount(@PathVariable(name = "accountId") String accountId, @Valid @RequestBody NonActiveAccountWritingRequest request){
+        return ResponseUtils.okGenericResponse(
+                accountServiceContract.openBlacklistAccount(accountId, request),
                 "The account open blacklist has been successfully"
         );
     }
 
     @PutMapping("/disable")
     public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> disableAccount(@Valid @RequestBody NonActiveAccountWritingRequest request){
-        return ResponseUtils.<NonActiveAccountBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountServiceContract.deactivateAccount(request),
                 "The account deactivate has been successfully"
         );
@@ -65,7 +64,7 @@ public class NonActiveAccountController {
 
     @PutMapping("/activate")
     public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> activateAccount(@Valid @RequestBody NonActiveAccountWritingRequest request){
-        return ResponseUtils.<NonActiveAccountBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountServiceContract.activateAccount(request),
                 "The account activate has been successfully"
         );
@@ -73,7 +72,7 @@ public class NonActiveAccountController {
 
     @PutMapping("/change-password")
     public ResponseEntity<GenericRestApiResponse<Boolean>> changePassword(@Valid @RequestBody AccountChangePasswordRequest request){
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 accountServiceContract.changePassword(request),
                 "The password changing has been successfully"
         );

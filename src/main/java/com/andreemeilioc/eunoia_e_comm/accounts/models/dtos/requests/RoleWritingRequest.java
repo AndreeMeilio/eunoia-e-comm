@@ -12,8 +12,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class RoleWritingRequest {
     @NotEmpty
-    private String accountId;
-    @NotEmpty
     @Pattern(regexp = "^(ROLE_ADMIN|ROLE_CUSTOMER|ROLE_SELLER)$", message = "the value of roleName is either ADMIN, CUSTOMER or SELLER")
     private String roleName;
 }

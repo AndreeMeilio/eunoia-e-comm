@@ -8,6 +8,7 @@ import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,9 +19,8 @@ import java.util.Optional;
 import java.util.Set;
 
 @Repository
-public interface DiscountRepository extends JpaRepository<Discount, String> {
+public interface DiscountRepository extends JpaRepository<Discount, String>, JpaSpecificationExecutor<Discount> {
     Page<Discount> findAllBySeller(Pageable pageable, Account account);
-    Page<Discount> findAllBySellerAndType(Pageable pageable, Account seller, DiscountTypeEnum discountType);
     Optional<Discount> findBySellerAndIsDefaultAndType(Account account, Boolean isDefault, DiscountTypeEnum type);
     Set<Discount> findAllByIdInOrderByTypeDesc(Set<String> ids);
     boolean existsBySellerAndType(Account seller, DiscountTypeEnum type);

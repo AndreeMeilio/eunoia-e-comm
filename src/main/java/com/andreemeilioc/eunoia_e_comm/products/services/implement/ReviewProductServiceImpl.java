@@ -91,7 +91,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
 
     @Transactional
     @Override
-    public ReviewProductWithDocumentResponse createReviewProduct(ReviewProductWritingRequest request, List<MultipartFile> documents) {
+    public ReviewProductWithDocumentResponse createReviewProduct(String productId, ReviewProductWritingRequest request, List<MultipartFile> documents) {
         boolean uploadWithDocument = false;
         if (documents != null && !documents.isEmpty()){
             if (documents.size() > maxImageReviewPerProduct) throw new BussinessRequirementInvalidException("The maximum images file can be upload per review is " + maxImageReviewPerProduct);
@@ -100,7 +100,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         }
 
         final Account account = authUtils.getActiveAccount();
-        final Product product = productRepository.getReferenceById(request.getProductId());
+        final Product product = productRepository.getReferenceById(productId);
 
         if (product.getSeller().equals(account))
             throw new BussinessRequirementInvalidException("You cannot add review product to your own product");

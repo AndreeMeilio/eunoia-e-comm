@@ -31,7 +31,7 @@ public class RoleController {
     public ResponseEntity<GenericPageRestApiResponse<List<RoleBasicResponse>>> getAllRoles(
             @PageParam(defaultSortBy = "roleName") PageParamRequest param
     ){
-        return ResponseUtils.<RoleBasicResponse>pageResponse(
+        return ResponseUtils.pageResponse(
                 roleServiceContract.getAllRoles(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
                 "The request for roles has been successfully"
         );
@@ -39,7 +39,7 @@ public class RoleController {
 
     @GetMapping("/{roleId}")
     public ResponseEntity<GenericRestApiResponse<RoleBasicResponse>> getSpesificRole(@PathVariable(name = "roleId") String roleId){
-        return ResponseUtils.<RoleBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 roleServiceContract.getSpesificRole(roleId),
                 "Get spesific role has been successfully"
         );
@@ -47,7 +47,7 @@ public class RoleController {
 
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<RoleBasicResponse>> createRole(@Valid @RequestBody RoleWritingRequest request){
-        return ResponseUtils.<RoleBasicResponse>createdGenericResponse(
+        return ResponseUtils.createdGenericResponse(
                 roleServiceContract.createRole(request),
                 "The role creation has been successfully"
         );
@@ -55,7 +55,7 @@ public class RoleController {
 
     @PutMapping("/{roleId}")
     public ResponseEntity<GenericRestApiResponse<RoleBasicResponse>> updateRole(@Valid @RequestBody RoleWritingRequest request, @PathVariable(name = "roleId") String roleId){
-        return ResponseUtils.<RoleBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 roleServiceContract.updateRole(request, roleId),
                 "The role update has been successfully"
         );
@@ -63,24 +63,24 @@ public class RoleController {
 
     @DeleteMapping("/{roleId}")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteRole(@PathVariable(name = "roleId") String roleId){
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 roleServiceContract.deleteRole(roleId),
                 "The role deletion has been successfully"
         );
     }
 
-    @PostMapping("/add")
-    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> addAccountRole(@Valid @RequestBody RoleWritingRequest request) throws JwtTokenException {
-        return ResponseUtils.<AccountRoleWritingResponse>createdGenericResponse(
-                accountServiceContract.accountAddRole(request),
+    @PostMapping("/add/{accountId}")
+    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> addAccountRole(@PathVariable(name = "accountId") String accountId, @Valid @RequestBody RoleWritingRequest request) throws JwtTokenException {
+        return ResponseUtils.createdGenericResponse(
+                accountServiceContract.accountAddRole(accountId, request),
                 "The role adding has been successfully"
         );
     }
 
-    @DeleteMapping("/remove")
-    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> removeAccountRole(@Valid @RequestBody RoleWritingRequest request) throws JwtTokenException{
-        return ResponseUtils.<AccountRoleWritingResponse>okGenericResponse(
-                accountServiceContract.accountRemoveRole(request),
+    @DeleteMapping("/remove/{accountId}")
+    public ResponseEntity<GenericRestApiResponse<AccountRoleWritingResponse>> removeAccountRole(@PathVariable(name = "accountId") String accountId, @Valid @RequestBody RoleWritingRequest request) throws JwtTokenException{
+        return ResponseUtils.okGenericResponse(
+                accountServiceContract.accountRemoveRole(accountId, request),
                 "The role removing has been successfully"
         );
     }

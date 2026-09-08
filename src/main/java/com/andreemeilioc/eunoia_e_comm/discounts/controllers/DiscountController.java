@@ -27,27 +27,15 @@ public class DiscountController {
     public ResponseEntity<GenericPageRestApiResponse<List<DiscountBasicResponse>>> getAllDiscount(
             @PageParam(defaultSortBy = "discountName") PageParamRequest param
     ){
-        return ResponseUtils.<DiscountBasicResponse>pageResponse(
+        return ResponseUtils.pageResponse(
                 discountServiceContract.getAllDiscount(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
-                "The request for discounts has been successfully"
-        );
-    }
-
-    @GetMapping("/seller/{sellerId}/{discountValueType}")
-    public ResponseEntity<GenericPageRestApiResponse<List<DiscountBasicResponse>>> getAllDiscountBySellerAndType(
-            @PageParam(defaultSortBy = "discountName") PageParamRequest param,
-            @PathVariable(name = "sellerId") String sellerId,
-            @PathVariable(name = "discountValueType") String discountValueType
-    ){
-        return ResponseUtils.<DiscountBasicResponse>pageResponse(
-                discountServiceContract.getAllDiscountBySellerAndType(sellerId, discountValueType, param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
                 "The request for discounts has been successfully"
         );
     }
 
     @GetMapping("/{discountId}")
     public ResponseEntity<GenericRestApiResponse<DiscountBasicResponse>> getDetailDiscount(@PathVariable(name = "discountId") String discountId){
-        return ResponseUtils.<DiscountBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 discountServiceContract.getDetailDiscount(discountId),
                 "The discount request has been successfully"
         );
@@ -56,17 +44,18 @@ public class DiscountController {
     @GetMapping("/seller/{sellerId}")
     public ResponseEntity<GenericPageRestApiResponse<List<DiscountBasicResponse>>> getAllDiscountByAccount(
             @PageParam(defaultSortBy = "discountName") PageParamRequest param,
+            @RequestParam(name = "discountType", required = false) String discountType,
             @PathVariable(name = "sellerId") String sellerId
     ){
-        return ResponseUtils.<DiscountBasicResponse>pageResponse(
-                discountServiceContract.getAllDiscountByAccount(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), sellerId),
+        return ResponseUtils.pageResponse(
+                discountServiceContract.getAllDiscountByAccount(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), sellerId, discountType),
                 "The request for discounts has been successfully"
         );
     }
 
     @PostMapping
     public ResponseEntity<GenericRestApiResponse<DiscountBasicResponse>> createDiscount(@Valid @RequestBody DiscountWritingRequest request){
-        return ResponseUtils.<DiscountBasicResponse>createdGenericResponse(
+        return ResponseUtils.createdGenericResponse(
                 discountServiceContract.createDiscount(request),
                 "The discount creation has been successfully"
         );
@@ -74,14 +63,14 @@ public class DiscountController {
 
     @PutMapping("/{discountId}")
     public ResponseEntity<GenericRestApiResponse<DiscountBasicResponse>> updateDiscount(@Valid @RequestBody DiscountWritingRequest request, @PathVariable(name = "discountId") String discountId){
-        return ResponseUtils.<DiscountBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 discountServiceContract.updateDiscount(request, discountId),
                 "The discount update has been successfully"
         );
     }
     @DeleteMapping("/{discountId}")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteDiscount(@PathVariable(name = "discountId") String discountId){
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 discountServiceContract.deleteDiscount(discountId),
                 "The discount deletion has been successfully"
         );
@@ -92,7 +81,7 @@ public class DiscountController {
             @Valid @RequestBody DiscountProductAddedRequest request,
             @PathVariable(name = "discountId") String discountId
     ){
-        return ResponseUtils.<DiscountBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 discountServiceContract.updateProductAllowedDiscount(request, discountId),
                 "The discount product added has been successfully updated"
         );

@@ -33,7 +33,7 @@ public class ProductController {
             @RequestParam(name = "categoryName", required = false) String categoryName,
             @RequestParam(name = "sellerId", required = false) String sellerId
     ){
-        return ResponseUtils.<ProductBasicResponse>pageResponse(
+        return ResponseUtils.pageResponse(
                 productServiceContract.getAllProducts(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), categoryName, sellerId, param.getSearch()),
                 "The request for products has been successfully"
         );
@@ -44,7 +44,7 @@ public class ProductController {
             @PageParam(defaultSortBy = "productName") PageParamRequest param,
             @RequestParam(name = "categoryName", required = false) String categoryName
     ){
-        return ResponseUtils.<ProductBasicResponse>pageResponse(
+        return ResponseUtils.pageResponse(
                 productServiceContract.getAllProductBySeller(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder(), categoryName, param.getSearch()),
                 "The request for products has been successfully"
         );
@@ -52,7 +52,7 @@ public class ProductController {
 
     @GetMapping("/{productId}")
     public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> getDetailProduct(@PathVariable(name = "productId") String productId){
-        return ResponseUtils.<ProductBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 productServiceContract.getDetailProduct(productId),
                 "The product request has been successfully"
         );
@@ -63,7 +63,7 @@ public class ProductController {
             @Valid @RequestPart("product") ProductWritingRequest request,
             @RequestPart(name = "images", required = false) List<MultipartFile> images
     ){
-        return ResponseUtils.<ProductBasicResponse>createdGenericResponse(
+        return ResponseUtils.createdGenericResponse(
                 productServiceContract.createProduct(request, images),
                 "The product creation has been successfully"
         );
@@ -71,7 +71,7 @@ public class ProductController {
 
     @PutMapping("/{productId}")
     public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> updateProduct(@Valid @RequestBody ProductWritingRequest request, @PathVariable(name = "productId") String productId){
-        return ResponseUtils.<ProductBasicResponse>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 productServiceContract.updateProduct(request, productId),
                 "The product update has been successfully"
         );
@@ -79,16 +79,16 @@ public class ProductController {
 
     @DeleteMapping("/{productId}")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteProduct(@PathVariable(name = "productId") String productId){
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 productServiceContract.deleteProduct(productId),
                 "The product deletion has been successfully"
         );
     }
 
-    @PutMapping("/status/update")
-    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> updateStatusProduct(@Valid @RequestBody ProductStatusUpdateRequest request){
-        return ResponseUtils.<ProductBasicResponse>okGenericResponse(
-                productServiceContract.updateProductStatus(request),
+    @PutMapping("/{productId}/status/update")
+    public ResponseEntity<GenericRestApiResponse<ProductBasicResponse>> updateStatusProduct(@PathVariable(name = "productId") String productId, @Valid @RequestBody ProductStatusUpdateRequest request){
+        return ResponseUtils.okGenericResponse(
+                productServiceContract.updateProductStatus(productId, request),
                 "The product status update has been successfully"
         );
     }
@@ -98,7 +98,7 @@ public class ProductController {
             @PathVariable(name = "productId") String productId,
             @RequestParam("images") List<MultipartFile> images
     ) {
-        return ResponseUtils.<ProductBasicResponse>createdGenericResponse(
+        return ResponseUtils.createdGenericResponse(
                 productServiceContract.addProductImages(images, productId),
                 "The product images add has been successfully"
         );
@@ -106,7 +106,7 @@ public class ProductController {
 
     @DeleteMapping("/image/{productImageId}")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteProductImage(@PathVariable(name = "productImageId") String productImageId){
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 productServiceContract.deleteProductImage(productImageId),
                 "The product image deletion has been successfully"
         );
@@ -114,7 +114,7 @@ public class ProductController {
 
     @DeleteMapping("/{productId}/image/clear")
     public ResponseEntity<GenericRestApiResponse<Boolean>> clearProductImage(@PathVariable(name = "productId") String productId){
-        return ResponseUtils.<Boolean>okGenericResponse(
+        return ResponseUtils.okGenericResponse(
                 productServiceContract.clearProductImages(productId),
                 "The product image clearing has been successfully"
         );

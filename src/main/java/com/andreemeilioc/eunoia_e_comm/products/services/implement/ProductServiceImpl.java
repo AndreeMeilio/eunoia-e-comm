@@ -223,10 +223,10 @@ public class ProductServiceImpl implements ProductServiceContract {
 
     @Transactional
     @Override
-    public ProductBasicResponse updateProductStatus(ProductStatusUpdateRequest request) {
+    public ProductBasicResponse updateProductStatus(String productId, ProductStatusUpdateRequest request) {
         final Account account = authUtils.getActiveAccount();
-        Product product = productRepository.findById(request.getProductId()).orElseThrow(
-                () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
+        Product product = productRepository.findById(productId).orElseThrow(
+                () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
         checkForTheProductOwnerShip(account, product);
 

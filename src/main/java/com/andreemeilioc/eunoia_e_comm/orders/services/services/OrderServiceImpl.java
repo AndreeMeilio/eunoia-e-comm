@@ -41,6 +41,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -359,22 +360,20 @@ public class OrderServiceImpl implements OrderServiceContract{
                 Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
         );
 
-        Page<Order> orders = Page.empty();
+        Specification<Order> spec = OrderSpecification.accountEqual(account);
+        if (status != null && !status.isEmpty() && !status.equals("ALL"))
+            spec = spec.and(OrderSpecification.orderStatusEqual(OrderStatusEnum.valueOf(status)));
 
-        try {
-            orders = orderRepository.findAllByOrderStatusAndAccount(pageable, OrderStatusEnum.valueOf(status.toUpperCase()), account);
-        } catch (IllegalArgumentException exception){
-            orders = orderRepository.findAllByAccount(pageable, account);
-        }
+        Page<Order> orders = orderRepository.findAll(spec, pageable);
 
         return orders.map(order -> orderMapper.orderEntityToBasicResponse(order));
     }
 
     @Transactional
     @Override
-    public OrderPaymentBasicResponse orderPaymentCheckStatus(OrderPaymentCheckStatusRequest request) {
-        OrderPayment orderPayment = orderPaymentRepository.findById(request.getOrderPaymentId()).orElseThrow(
-                () -> new ResourceNotFoundException("Order Payment with id " + request.getOrderPaymentId() + " has not found")
+    public OrderPaymentBasicResponse orderPaymentCheckStatus(String paymentId, OrderPaymentCheckStatusRequest request) {
+        OrderPayment orderPayment = orderPaymentRepository.findById(paymentId).orElseThrow(
+                () -> new ResourceNotFoundException("Order Payment with id " + paymentId + " has not found")
         );
         orderPayment.setPaymentStatus(OrderPaymentStatusEnum.valueOf(request.getOrderPaymentStatus()));
         if (request.getOrderPaymentStatus().equals(OrderPaymentStatusEnum.PAID.name())){
@@ -413,9 +412,9 @@ public class OrderServiceImpl implements OrderServiceContract{
 
     @Transactional
     @Override
-    public OrderUpdateStatusResponse orderUpdateStatus(OrderUpdateStatusRequest request, List<MultipartFile> documents) {
-        Order order = orderRepository.findById(request.getOrderId()).orElseThrow(
-                () -> new ResourceNotFoundException("Order with id " + request.getOrderId() + " has not found")
+    public OrderUpdateStatusResponse orderUpdateStatus(String orderId, OrderUpdateStatusRequest request, List<MultipartFile> documents) {
+        Order order = orderRepository.findById(orderId).orElseThrow(
+                () -> new ResourceNotFoundException("Order with id " + orderId + " has not found")
         );
 
         final OrderStatusEnum newOrderStatus = OrderStatusEnum.valueOf(request.getNewStatus());

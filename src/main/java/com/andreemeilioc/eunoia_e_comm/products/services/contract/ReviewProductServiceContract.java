@@ -22,7 +22,7 @@ public interface ReviewProductServiceContract {
 
     ReviewProductWithDocumentResponse getDetailReviewProduct(String reviewProductId);
 
-    ReviewProductWithDocumentResponse createReviewProduct(ReviewProductWritingRequest request, List<MultipartFile> documents);
+    ReviewProductWithDocumentResponse createReviewProduct(String productId, ReviewProductWritingRequest request, List<MultipartFile> documents);
 
     ReviewProductWithDocumentResponse updateReviewProduct(ReviewProductWritingRequest request, String reviewProductId);
 

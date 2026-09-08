@@ -12,8 +12,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class AccountForgotPasswordRequest {
     @NotEmpty
-    private String code;
-    @NotEmpty
     @Size(min = 3, message = "For password, minimum character allowed is 3")
     private String newPassword;
 }

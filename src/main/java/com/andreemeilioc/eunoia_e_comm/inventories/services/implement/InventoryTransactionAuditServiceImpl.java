@@ -102,9 +102,9 @@ public class InventoryTransactionAuditServiceImpl implements InventoryTransactio
     }
 
     @Override
-    public InventoryTransactionAuditBasicResponse manualInventoryAudit(InventoryTransactionAuditManualRequest request) {
+    public InventoryTransactionAuditBasicResponse manualInventoryAudit(String productId, InventoryTransactionAuditManualRequest request) {
         final InventoryTransactionType transactionType = InventoryTransactionType.valueOf(request.getTransactionType());
-        final Product product = productRepository.getReferenceById(request.getProductId());
+        final Product product = productRepository.getReferenceById(productId);
         final InventoryReferenceType referenceType = InventoryReferenceType.valueOf(request.getReferenceType());
 
         return transactionType.equals(InventoryTransactionType.ADDITION)

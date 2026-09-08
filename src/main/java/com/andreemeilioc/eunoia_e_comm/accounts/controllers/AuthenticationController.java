@@ -39,7 +39,7 @@ public class AuthenticationController {
     public ResponseEntity<GenericRestApiResponse<AccountBasicResponse>> registerAccount(
             @Valid @RequestBody AccountRegisterRequest request
     ){
-        return ResponseUtils.<AccountBasicResponse>createdGenericResponse(
+        return ResponseUtils.createdGenericResponse(
                 accountServiceContract.registerAccount(request),
                 "The account registration has been successfully"
         );
@@ -92,10 +92,26 @@ public class AuthenticationController {
     }
 
     @PutMapping("/forgot-password/submit")
-    public ResponseEntity<GenericRestApiResponse<Boolean>> updateNewPasswordFromForgotPassword(@Valid @RequestBody AccountForgotPasswordRequest request){
+    public ResponseEntity<GenericRestApiResponse<Boolean>> updateNewPasswordFromForgotPassword(
+            @RequestParam(name = "code") String code,
+            @Valid @RequestBody AccountForgotPasswordRequest request
+    ){
         return ResponseUtils.okGenericResponse(
-                accountServiceContract.updatePasswordFromForgotPassword(request),
+                accountServiceContract.updatePasswordFromForgotPassword(code, request),
                 "The account password has been updated"
         );
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Boolean> logoutAuth(){
+        final ResponseCookie cookie = ResponseCookie
+                .from("token", null)
+                .path("/api")
+                .secure(true)
+                .httpOnly(true)
+                .maxAge(0)
+                .build();
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(true);
     }
 }
