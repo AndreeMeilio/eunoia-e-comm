@@ -103,8 +103,7 @@ public class OrderServiceImpl implements OrderServiceContract{
     private int maxImagesOrderStatusTrace;
 
     List<OrderStatusEnum> allowedOrderCancelationOrderStatus = List.of(
-            OrderStatusEnum.PENDING,
-            OrderStatusEnum.CONFIRMED
+            OrderStatusEnum.PENDING
     );
 
     @Override
