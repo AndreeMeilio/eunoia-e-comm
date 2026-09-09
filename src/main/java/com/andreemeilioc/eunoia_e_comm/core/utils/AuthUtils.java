@@ -18,9 +18,6 @@ import java.util.UUID;
 public class AuthUtils {
 
     @Autowired
-    @Qualifier("accountUserDetailsService")
-    private AccountUserDetailsService accountUserDetailsService;
-    @Autowired
     private AccountRepository accountRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -32,14 +29,6 @@ public class AuthUtils {
         String accountId = String.valueOf(authentication.getDetails());
 
         return accountRepository.getReferenceById(accountId);
-    }
-
-    public String getActiveAccountId() throws JwtTokenException {
-        return getActiveAccount().getId();
-    }
-
-    public String getActiveAccountUsername() throws JwtTokenException{
-        return getActiveAccount().getUsername();
     }
 
     public String generateCodeVerification(String username, String email){
