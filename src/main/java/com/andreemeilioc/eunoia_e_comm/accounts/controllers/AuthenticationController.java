@@ -7,6 +7,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountRegi
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountEssentialAuthResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
@@ -49,7 +50,7 @@ public class AuthenticationController {
             @Valid @RequestBody AccountRegisterRequest request
     ){
         return ResponseUtils.createdGenericResponse(
-                accountServiceContract.registerAccount(request),
+                accountServiceContract.registerAccount(request, RoleNameEnum.ROLE_CUSTOMER),
                 "The account registration has been successfully"
         );
     }

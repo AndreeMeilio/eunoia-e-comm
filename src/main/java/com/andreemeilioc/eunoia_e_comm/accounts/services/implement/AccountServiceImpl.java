@@ -69,7 +69,7 @@ public class AccountServiceImpl implements AccountServiceContract {
 
     @Transactional
     @Override
-    public AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request) {
+    public AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request, RoleNameEnum roleAdded) {
         // VERIFICATION EMAIL AND USERNAME IF ALREADY EXISTS OR BEING DISABLED OR BLACKLISTS
         final Account checkExistsAccount = accountRepository.findByUsername(request.getUsername());
         final AccountProfile checkExistsAccountProfileByEmail = accountProfileRepository.findByEmail(request.getEmail());
@@ -92,7 +92,7 @@ public class AccountServiceImpl implements AccountServiceContract {
                 passwordEncoder.encode(request.getPassword()),
                 accountProfile
         ));
-        account = accountAddRole(account, RoleNameEnum.ROLE_CUSTOMER);
+        if (roleAdded != null) account = accountAddRole(account, RoleNameEnum.ROLE_CUSTOMER);
         account.setIsVerified(false);
 
         return accountMapper.accountEntityToEssentialAuthResponse(account);

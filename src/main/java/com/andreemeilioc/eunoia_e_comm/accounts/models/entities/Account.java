@@ -30,7 +30,7 @@ public class Account implements UserDetails {
     @Column(
             nullable = false,
             unique = true,
-            length = 10
+            length = 25
     )
     private String username;
     @Column(

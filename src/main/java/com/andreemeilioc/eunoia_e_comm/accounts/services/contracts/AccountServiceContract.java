@@ -10,7 +10,7 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException
 import org.springframework.data.domain.Page;
 
 public interface AccountServiceContract {
-    AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request);
+    AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request, RoleNameEnum roleAdded);
     Account loginAccount(AccountLoginRequest login);
     Boolean sendVerificationAccountLink(String email, Account account);
     Boolean verifyAccountVerification(String code);

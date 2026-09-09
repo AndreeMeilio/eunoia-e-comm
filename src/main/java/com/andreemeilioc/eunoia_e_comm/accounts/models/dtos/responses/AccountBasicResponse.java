@@ -21,4 +21,5 @@ public class AccountBasicResponse {
     private String email;
     private Boolean isDisabled;
     private Boolean isBlacklisted;
+    private Boolean isVerified;
 }

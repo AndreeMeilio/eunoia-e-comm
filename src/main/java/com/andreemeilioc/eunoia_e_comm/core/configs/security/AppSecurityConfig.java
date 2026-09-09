@@ -30,7 +30,8 @@ public class AppSecurityConfig {
     public SecurityFilterChain authSecurityFilterChain(HttpSecurity http){
         http
                 .securityMatcher(
-                        "/api/auth/**"
+                        "/api/auth/**",
+                        "/api/merchants/onboarding/register"
                 )
                 .authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
                 .httpBasic(HttpBasicConfigurer::disable)
@@ -56,7 +57,8 @@ public class AppSecurityConfig {
                         "/api/payments/**",
                         "/api/orders/**",
                         "/api/wishlists/**",
-                        "/api/inventory-audits/**"
+                        "/api/inventory-audits/**",
+                        "/api/merchants/onboarding/**"
                 )
                 .authorizeHttpRequests(requests ->
                         requests
