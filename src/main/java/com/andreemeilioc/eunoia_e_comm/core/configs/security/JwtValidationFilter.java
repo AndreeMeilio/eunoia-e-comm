@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.core.configs.security;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.TokenBlacklistedServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
 import jakarta.servlet.FilterChain;
@@ -19,12 +20,16 @@ public class JwtValidationFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtUtils jwtUtils;
+    @Autowired
+    private TokenBlacklistedServiceContract tokenBlacklistedServiceContract;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         try {
             String token = jwtUtils.getTokenFromCookies(request);
             Account account = jwtUtils.validateAndGetAccountForAuth(token);
+            if (tokenBlacklistedServiceContract.checkForTokenBlacklisted(account.getId(), token))
+                throw new JwtTokenException("Token Invalid");
 
             UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.authenticated(account.getUsername(), null, account.getAccountRoles());
 

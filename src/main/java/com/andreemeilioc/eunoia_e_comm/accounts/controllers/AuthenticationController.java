@@ -103,19 +103,6 @@ public class AuthenticationController {
         );
     }
 
-    @PostMapping("/logout")
-    public ResponseEntity<Boolean> logoutAuth(){
-        final ResponseCookie cookie = ResponseCookie
-                .from("token", null)
-                .path("/api")
-                .secure(true)
-                .httpOnly(true)
-                .maxAge(0)
-                .build();
-
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(true);
-    }
-
     @PutMapping("/forgot-password/submit")
     public ResponseEntity<GenericRestApiResponse<Boolean>> updateNewPasswordFromForgotPassword(
             @RequestParam(name = "code") String code,

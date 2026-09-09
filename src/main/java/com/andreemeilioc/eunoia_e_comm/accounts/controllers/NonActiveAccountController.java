@@ -4,13 +4,18 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountChan
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveAccountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
+import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.TokenBlacklistedServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
 import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
+import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +27,10 @@ public class NonActiveAccountController {
 
     @Autowired
     private AccountServiceContract accountServiceContract;
+    @Autowired
+    private TokenBlacklistedServiceContract tokenBlacklistedServiceContract;
+    @Autowired
+    private JwtUtils jwtUtils;
 
     @GetMapping("/nonActive/logs")
     public ResponseEntity<GenericPageRestApiResponse<List<NonActiveAccountBasicResponse>>> getAllNonActiveLogs(
@@ -47,8 +56,11 @@ public class NonActiveAccountController {
     @PutMapping("/{accountId}/blacklist")
     public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> blacklistAccount(
             @PathVariable(name = "accountId") String accountId,
-            @Valid @RequestBody NonActiveAccountWritingRequest request
+            @Valid @RequestBody NonActiveAccountWritingRequest request,
+            HttpServletRequest requestServlet
     ){
+        tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(requestServlet));
+
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.blacklistAccount(accountId, request),
                 "The account blacklist has been successfully"
@@ -68,8 +80,11 @@ public class NonActiveAccountController {
 
     @PutMapping("/disable")
     public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> disableAccount(
-            @Valid @RequestBody NonActiveAccountWritingRequest request
+            @Valid @RequestBody NonActiveAccountWritingRequest request,
+            HttpServletRequest requestServlet
     ){
+        tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(requestServlet));
+
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.deactivateAccount(request),
                 "The account deactivate has been successfully"
@@ -88,11 +103,29 @@ public class NonActiveAccountController {
 
     @PutMapping("/change-password")
     public ResponseEntity<GenericRestApiResponse<Boolean>> changePassword(
-            @Valid @RequestBody AccountChangePasswordRequest request
+            @Valid @RequestBody AccountChangePasswordRequest request,
+            HttpServletRequest requestServlet
     ){
+        tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(requestServlet));
+
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.changePassword(request),
                 "The password changing has been successfully"
         );
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Boolean> logoutAuth(HttpServletRequest request){
+        tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(request));
+
+        final ResponseCookie cookie = ResponseCookie
+                .from("token", null)
+                .path("/api")
+                .secure(true)
+                .httpOnly(true)
+                .maxAge(0)
+                .build();
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(true);
     }
 }

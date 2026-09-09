@@ -4,9 +4,12 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountProf
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountProfileServiceContract;
+import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.TokenBlacklistedServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
+import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +21,10 @@ public class AccountProfileController {
 
     @Autowired
     private AccountProfileServiceContract accountProfileServiceContract;
+    @Autowired
+    private TokenBlacklistedServiceContract tokenBlacklistedServiceContract;
+    @Autowired
+    private JwtUtils jwtUtils;
 
     @GetMapping
     public ResponseEntity<GenericRestApiResponse<AccountProfileBasicResponse>> getDetailAccountProfile() throws JwtTokenException {
@@ -49,8 +56,11 @@ public class AccountProfileController {
 
     @PutMapping("/change-email")
     public ResponseEntity<GenericRestApiResponse<Boolean>> changeEmailAccountProfile(
-            @RequestParam(name = "email") String email
+            @RequestParam(name = "email") String email,
+            HttpServletRequest request
     ) {
+        tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(request));
+
         return ResponseUtils.okGenericResponse(
                 accountProfileServiceContract.changeEmailAccountProfile(email),
                 "The account profile email has been change, please check your new email to verify email so you can login again"
