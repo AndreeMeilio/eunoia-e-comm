@@ -20,6 +20,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -69,30 +70,25 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
         return accountAddressMapper.accountAddressEntityToWritingResponseDto(accountAddressRepository.save(address));
     }
 
+    @PreAuthorize("@accountAddressServiceSecurity.checkForOwnership(#accountAddressId)")
     @Override
     public AccountAddressBasicResponse getDetailAccountAddress(String accountAddressId) {
-        final Account account = authUtils.getActiveAccount();
         final Address address = accountAddressRepository.findById(accountAddressId).orElseThrow(
                 () -> new ResourceNotFoundException("Account Address with id " + accountAddressId + " has not found")
         );
-
-        if (!address.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You don't have the permission to access this address");
 
         return accountAddressMapper.accountAddressEntityToBasicResponseDto(
                 address
         );
     }
 
+    @PreAuthorize("@accountAddressServiceSecurity.checkForOwnership(#accountAddressId)")
     @Transactional
     @Override
     public AccountAddressWritingResponse updateAccountAddress(AccountAddressWritingRequest request, String accountAddressId) {
-        final Account account = authUtils.getActiveAccount();
-
         Address address = accountAddressRepository.findById(accountAddressId).orElseThrow(
                 () -> new ResourceNotFoundException("Account Address with id " + accountAddressId + " has not found")
         );
-
-        if (!address.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You don't have the permission to update this address");
 
         address.setCountry(request.getCountry());
         address.setProvince(request.getProvince());
@@ -106,6 +102,7 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
         return accountAddressMapper.accountAddressEntityToWritingResponseDto(address);
     }
 
+    @PreAuthorize("@accountAddressServiceSecurity.checkForOwnership(#accountAddressId)")
     @Transactional
     @Override
     public Boolean deleteAccountAddress(String accountAddressId) {
@@ -113,8 +110,6 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
         Address address = accountAddressRepository.findById(accountAddressId).orElseThrow(
                 () -> new ResourceNotFoundException("Account Address with id " + accountAddressId + " has not found")
         );
-
-        if (!address.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You don't have the permission to access this address");
 
         accountAddressRepository.delete(address);
 
@@ -124,15 +119,14 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
         return true;
     }
 
+    @PreAuthorize("@accountAddressServiceSecurity.checkForOwnership(#accountAddressId)")
     @Transactional
     @Override
     public AccountAddressBasicResponse updateDefaultAccountAddress(String accountAddressId) throws JwtTokenException{
         final Account account = authUtils.getActiveAccount();
-
         Address address = accountAddressRepository.findById(accountAddressId).orElseThrow(
                 () -> new ResourceNotFoundException("Account Address with id " + accountAddressId + " has not found")
         );
-        if (!address.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You don't have the permission to access this address");
 
         Optional<Address> currentDefaultAddress = accountAddressRepository.findByAccountAndIsDefaultTrue(account);
 

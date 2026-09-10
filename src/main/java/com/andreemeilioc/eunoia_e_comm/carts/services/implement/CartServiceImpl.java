@@ -86,8 +86,6 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
-        if (!cart.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to remove item from this cart");
-
         final Product product = productRepositry.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
@@ -109,8 +107,6 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
-        if (!cart.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to get detail from this cart");
-
         final Set<CartItemBasicResponse> items = convertingCartItemList(cart.getCartItems());
 
         CartWithItemsResponse response = cartMapper.cartEntityToWithItemsResponse(cart);
@@ -126,10 +122,8 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
-        if (!cart.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to clear item cart");
 
         cart.getCartItems().clear();
-
         return calculatePrices(cartMapper.cartEntityToWithItemsResponse(cart));
     }
 
@@ -140,8 +134,6 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
-        if (!cart.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to update the quantity of the item from this cart");
-
         CartItem cartItem = cartItemRepository.findById(cartItemId).orElseThrow(
                 () -> new ResourceNotFoundException("Cart item with id " + cartItemId + " has not been found")
         );

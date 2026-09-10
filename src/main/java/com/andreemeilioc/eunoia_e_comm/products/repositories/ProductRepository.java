@@ -16,4 +16,5 @@ public interface ProductRepository extends JpaRepository<Product, String>, JpaSp
     Set<Product> findAllBySellerAndIdIn(Account seller, List<String> productIds);
     Set<Product> findAllBySellerAndIdNotIn(Account seller, List<String> productIds);
     boolean existsByCategory(Category category);
+    boolean existsByIdAndSellerId(String productId, String sellerId);
 }

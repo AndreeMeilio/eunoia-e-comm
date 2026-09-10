@@ -32,4 +32,5 @@ public interface DiscountRepository extends JpaRepository<Discount, String>, Jpa
         order by d.discountValueType desc, d.percentageDiscountMaxAmount asc
     """)
     List<Discount> getDiscountTransactions(@Param("discountIds") Set<String> discountIds);
+    boolean existsByIdAndSellerId(String discountId, String sellerId);
 }

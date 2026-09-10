@@ -2,7 +2,6 @@ package com.andreemeilioc.eunoia_e_comm.merchants.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Role;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;

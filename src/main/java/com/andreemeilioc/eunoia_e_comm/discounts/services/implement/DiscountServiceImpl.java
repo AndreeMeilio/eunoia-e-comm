@@ -1,18 +1,17 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.discounts.mappers.DiscountMapper;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountProductAddedRequest;
-import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountProductAddedTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountWithAllowedProductResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
+import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountProductAddedTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountValueTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.discounts.repositories.DiscountRepository;
@@ -33,6 +32,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -60,13 +60,9 @@ public class DiscountServiceImpl implements DiscountServiceContract {
     @Override
     public DiscountWithAllowedProductResponse createDiscount(DiscountWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
-        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
-            throw new BussinessRequirementInvalidException("You are forbidden to do this service");
 
         Discount discount = discountMapper.discountWritingRequestToEntity(request);
         discount.setSeller(account);
-
-        System.out.println(discount.getIsDefault());
 
         Optional<Discount> discountDefault = null;
         if (discount.getIsDefault() != null && discount.getIsDefault()) {
@@ -132,18 +128,14 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         );
     }
 
+    @PreAuthorize("@discountServiceSecurity.checkForOwnership(#discountId)")
     @Transactional
     @Override
     public DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId) {
         final Account account = authUtils.getActiveAccount();
-        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
-            throw new BussinessRequirementInvalidException("You are forbidden to do this service");
-
         Discount discount = discountRepository.findById(discountId).orElseThrow(
                 () -> new ResourceNotFoundException("The discount with id " + discountId + " has not been found")
         );
-        if (!discount.getSeller().equals(account))
-            throw new BussinessRequirementInvalidException("You are forbidden to do this service");
 
         Optional<Discount> discountDefault = null;
         if (discount.getIsDefault() != null && discount.getIsDefault()) {
@@ -168,15 +160,13 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         return discountMapper.discountEntityToBasicResponse(discount);
     }
 
+    @PreAuthorize("@discountServiceSecurity.checkForOwnership(#discountId)")
     @Transactional
     @Override
     public Boolean deleteDiscount(String discountId) {
-        final Account account = authUtils.getActiveAccount();
         Discount discount = discountRepository.findById(discountId).orElseThrow(
                 () -> new ResourceNotFoundException("The discount with id " + discountId + " has not been found")
         );
-        if (!discount.getSeller().equals(account))
-            throw new BussinessRequirementInvalidException("You are forbidden to do this service");
 
         discountRepository.updateDiscountToNull(discount);
         discount.getAllowedProducts().clear();
@@ -265,6 +255,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         );
     }
 
+    @PreAuthorize("@discountServiceSecurity.checkForOwnership(#discountId)")
     @Transactional
     @Override
     public DiscountWithAllowedProductResponse updateProductAllowedDiscount(DiscountProductAddedRequest request, String discountId) {
@@ -272,8 +263,6 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         Discount discount = discountRepository.findById(discountId).orElseThrow(
                 () -> new ResourceNotFoundException("Discount with id " + discountId + " has not found")
         );
-        if (!discount.getSeller().equals(seller)) throw new BussinessRequirementInvalidException("You are forbidden to update this discount");
-
         discount = processDiscountProductAdded(seller, discount, request.getProductAddedType(), request.getProducts());
 
         return discountMapper.discountEntityToWithAllowedProductResponse(discount);

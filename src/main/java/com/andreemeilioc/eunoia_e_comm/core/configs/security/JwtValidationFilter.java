@@ -25,21 +25,23 @@ public class JwtValidationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        try {
-            String token = jwtUtils.getTokenFromCookies(request);
-            Account account = jwtUtils.validateAndGetAccountForAuth(token);
-            if (tokenBlacklistedServiceContract.checkForTokenBlacklisted(account.getId(), token))
-                throw new JwtTokenException("Token Invalid");
+        String token = jwtUtils.getTokenFromCookies(request);
 
-            UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.authenticated(account.getUsername(), null, account.getAccountRoles());
+        if (token != null){
+            try {
+                Account account = jwtUtils.validateAndGetAccountForAuth(token);
+                if (tokenBlacklistedServiceContract.checkForTokenBlacklisted(account.getId(), token))
+                    throw new JwtTokenException("Token Invalid");
 
-            usernamePasswordAuthenticationToken.setDetails(account.getId());
+                UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.authenticated(account.getUsername(), null, account.getAccountRoles());
+                usernamePasswordAuthenticationToken.setDetails(account.getId());
 
-            SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
-
-            filterChain.doFilter(request, response);
-        } catch (JwtTokenException exception){
-            throw exception;
+                SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
+            } catch (JwtTokenException exception){
+                throw exception;
+            }
         }
+
+        filterChain.doFilter(request, response);
     }
 }

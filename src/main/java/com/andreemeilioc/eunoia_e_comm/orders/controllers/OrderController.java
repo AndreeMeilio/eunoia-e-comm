@@ -122,6 +122,16 @@ public class OrderController {
         );
     }
 
+    @PostMapping("/status/cancel")
+    public ResponseEntity<GenericRestApiResponse<OrderCancelationResponse>> cancelStatusOrder(
+            @Valid @RequestBody OrderCancelationRequest request
+    ){
+        return ResponseUtils.okGenericResponse(
+                orderServiceContract.cancelOrder(request),
+                "The order cancelation has been successfully"
+        );
+    }
+
     @PutMapping("/{orderId}/status/update")
     public ResponseEntity<GenericRestApiResponse<OrderBasicResponse>> orderUpdateStatus(
             @PathVariable(name = "orderId") String orderId,
@@ -144,23 +154,13 @@ public class OrderController {
         );
     }
 
-    @DeleteMapping("/status/{statusTraceId}/document")
+    @DeleteMapping("/status/{statusTraceId}/document/{statusTraceDocumentId}/remove")
     public ResponseEntity<GenericRestApiResponse<Boolean>> deleteOrderStatusDocument(
-            @PathVariable(name = "statusTraceId") String statusTraceId
+            @PathVariable(name = "statusTraceDocumentId") String statusTraceDocumentId
     ){
         return ResponseUtils.okGenericResponse(
-                orderServiceContract.deleteOrderStatusTraceDocuments(statusTraceId),
+                orderServiceContract.deleteOrderStatusTraceDocuments(statusTraceDocumentId),
                 "The order status document deletion has been successfully"
-        );
-    }
-
-    @DeleteMapping("/status/cancel")
-    public ResponseEntity<GenericRestApiResponse<OrderCancelationResponse>> cancelStatusOrder(
-            @Valid @RequestBody OrderCancelationRequest request
-    ){
-        return ResponseUtils.okGenericResponse(
-                orderServiceContract.cancelOrder(request),
-                "The order cancelation has been successfully"
         );
     }
 

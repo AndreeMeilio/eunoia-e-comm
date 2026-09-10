@@ -30,9 +30,12 @@ public class JwtUtils {
 
     public String getTokenFromCookies(HttpServletRequest request) throws JwtTokenException {
         Cookie cookie = WebUtils.getCookie(request, "token");
-        if (cookie == null) throw new JwtTokenException("Token is empty, please provide one or relogin");
 
-        return cookie.getValue();
+        if (cookie != null && !cookie.getValue().isEmpty()){
+            return cookie.getValue();
+        }
+
+        return null;
     }
 
     public String generateTokenForAuth(String accountId, String username, Set<? extends GrantedAuthority> roles){

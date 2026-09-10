@@ -13,4 +13,6 @@ public interface AccountAddressRepository extends JpaRepository<Address, String>
 
     Optional<Address> findByAccountAndIsDefaultTrue(Account account);
     Optional<Address> findFirstByAccountOrderByCreatedAtDesc(Account account);
+
+    boolean existsByIdAndAccountId(String addressId, String accountId);
 }

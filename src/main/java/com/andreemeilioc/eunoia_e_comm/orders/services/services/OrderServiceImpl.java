@@ -43,6 +43,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -422,14 +423,12 @@ public class OrderServiceImpl implements OrderServiceContract{
         );
     }
 
+    @PreAuthorize("@orderServiceSecurity.checkForOwnership(#orderId)")
     @Override
     public List<OrderStatusTraceWithDocumentsResponse> viewOrderStatusTraceByOrder(String orderId) {
-        final Account account = authUtils.getActiveAccount();
         final Order order = orderRepository.findById(orderId).orElseThrow(
                 () -> new ResourceNotFoundException("Order with id " + " has not found")
         );
-        if (!order.getAccount().equals(account)) throw new BussinessRequirementInvalidException("You are forbidden to access this order detail");
-
         final List<OrderStatusTrace> orderStatusTrace = orderStatusTraceRepository.findByOrderOrderByCreatedAtDesc(order);
 
         return orderStatusTrace.stream().map(orderStatus -> orderMapper.orderStatusEntityToWithDocumentResponse(orderStatus)).toList();
@@ -473,6 +472,7 @@ public class OrderServiceImpl implements OrderServiceContract{
         return items;
     }
 
+    @PreAuthorize("@accountAddressServiceSecurity.checkForOwnership(#addressId)")
     private <T> OrderVerificationDataResponse orderVerificationEssentialsData(String shipmentId, String addressId, String paymentId){
         final Account account = authUtils.getActiveAccount();
         final Shipment shipment = shipmentRepository.findById(shipmentId).orElseThrow(
@@ -487,9 +487,6 @@ public class OrderServiceImpl implements OrderServiceContract{
         final Payment payment = paymentRepository.findById(paymentId).orElseThrow(
                 () -> new ResourceNotFoundException("Payment with id " + paymentId + " has not found")
         );
-
-        if (!address.getAccount().equals(account))
-            throw new BussinessRequirementInvalidException("You are forbidden to use this address");
 
         return new OrderVerificationDataResponse(
                 account, shipment, address, payment

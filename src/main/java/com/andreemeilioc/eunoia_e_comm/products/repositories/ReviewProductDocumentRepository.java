@@ -16,4 +16,6 @@ public interface ReviewProductDocumentRepository extends JpaRepository<ReviewPro
     @Transactional
     @Query("delete from ReviewProductDocuments rp where rp.id in :reviewProductDocumentIds")
     void deleteReviewProductDocumentByQuery(@Param("reviewProductDocumentIds") List<String> reviewProductDocumentId);
+
+    boolean existsByIdAndReviewProductAccountId(String id, String accountId);
 }

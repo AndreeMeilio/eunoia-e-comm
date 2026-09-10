@@ -23,12 +23,14 @@ public class AuthUtils {
     private PasswordEncoder passwordEncoder;
 
     public Account getActiveAccount() throws JwtTokenException {
+        return accountRepository.getReferenceById(getActiveAccountId());
+    }
+
+    public String getActiveAccountId(){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || authentication.getPrincipal() == null) throw new JwtTokenException("Authentication is not valid, please re-login");
 
-        String accountId = String.valueOf(authentication.getDetails());
-
-        return accountRepository.getReferenceById(accountId);
+        return String.valueOf(authentication.getDetails());
     }
 
     public String generateCodeVerification(String username, String email){

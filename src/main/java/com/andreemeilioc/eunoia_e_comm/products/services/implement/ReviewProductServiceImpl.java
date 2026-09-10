@@ -25,6 +25,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -134,15 +135,13 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         return reviewProductMapper.reviewProductEntityToWithDocumentResponse(reviewProduct);
     }
 
+    @PreAuthorize("@reviewProductServiceSecurity.checkForOwnership(#reviewProductId)")
     @Transactional
     @Override
     public ReviewProductWithDocumentResponse updateReviewProduct(ReviewProductWritingRequest request, String reviewProductId) {
-        final Account account = authUtils.getActiveAccount();
         ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
-        if (!reviewProduct.getAccount().equals(account))
-            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
 
         reviewProduct.setRating(request.getRating());
         reviewProduct.setComment(request.getComment());
@@ -150,15 +149,12 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         return reviewProductMapper.reviewProductEntityToWithDocumentResponse(reviewProduct);
     }
 
+    @PreAuthorize("@reviewProductServiceSecurity.checkForOwnership(#reviewProductId)")
     @Override
     public Boolean deleteReviewProduct(String reviewProductId) {
-        final Account account = authUtils.getActiveAccount();
         ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
-        if (!reviewProduct.getAccount().equals(account))
-            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
-
         if (reviewProduct.getReviewProductDocuments() != null && !reviewProduct.getReviewProductDocuments().isEmpty()){
             for (ReviewProductDocuments document : reviewProduct.getReviewProductDocuments()){
                 Path path = Paths.get(reviewProductDocumentFolderLocation, document.getDocument());
@@ -173,14 +169,12 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         return true;
     }
 
+    @PreAuthorize("@reviewProductServiceSecurity.checkForOwnership(#reviewProductId)")
     @Override
     public ReviewProductWithDocumentResponse addReviewProductDocument(List<MultipartFile> documents, String reviewProductId) {
-        final Account account = authUtils.getActiveAccount();
         final ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
-        if (!reviewProduct.getAccount().equals(account))
-            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
 
         final int allowedSizeImageToUpload = maxImageReviewPerProduct - reviewProduct.getReviewProductDocuments().size();
         if (documents != null && !documents.isEmpty()){
@@ -205,15 +199,13 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         return reviewProductMapper.reviewProductEntityToWithDocumentResponse(reviewProduct);
     }
 
+    @PreAuthorize("@reviewProductServiceSecurity.checkForOwnershipDocument(#reviewProductDocumentId)")
     @Transactional
     @Override
     public Boolean deleteReviewProductDocument(String reviewProductDocumentId) {
-        final Account account = authUtils.getActiveAccount();
         final ReviewProductDocuments reviewProductDocument = reviewProductDocumentRepository.findById(reviewProductDocumentId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product Document with id " + reviewProductDocumentId + " has not found")
         );
-        if (!reviewProductDocument.getReviewProduct().getAccount().equals(account))
-            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
 
         try {
             Path path = Paths.get(reviewProductDocumentFolderLocation, reviewProductDocument.getDocument());
@@ -224,15 +216,13 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
         return true;
     }
 
+    @PreAuthorize("@reviewProductServiceSecurity.checkForOwnership(#reviewProductId)")
     @Transactional
     @Override
     public Boolean clearReviewProductDocuments(String reviewProductId) {
-        final Account account = authUtils.getActiveAccount();
         ReviewProduct reviewProduct = reviewProductRepository.findById(reviewProductId).orElseThrow(
                 () -> new ResourceNotFoundException("Review Product with id " + reviewProductId + " has not been found")
         );
-        if (!reviewProduct.getAccount().equals(account))
-            throw new BussinessRequirementInvalidException("You are forbidden to update this review product");
 
         if (reviewProduct.getReviewProductDocuments() != null && !reviewProduct.getReviewProductDocuments().isEmpty()){
             for (ReviewProductDocuments document : reviewProduct.getReviewProductDocuments()){

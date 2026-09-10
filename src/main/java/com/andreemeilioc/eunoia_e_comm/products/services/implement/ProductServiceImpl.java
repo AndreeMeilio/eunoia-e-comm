@@ -32,6 +32,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -133,9 +134,6 @@ public class ProductServiceImpl implements ProductServiceContract {
         }
 
         final Account account = authUtils.getActiveAccount();
-        if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
-            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
-
         final Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow(
                 () -> new ResourceNotFoundException("Category with id " + request.getCategoryId() + " has not found")
         );
@@ -170,17 +168,16 @@ public class ProductServiceImpl implements ProductServiceContract {
         return productMapper.productEntityToBasicResponse(product);
     }
 
+    @PreAuthorize("@productServiceSecurity.checkForOwnership(#productId)")
     @Transactional
     @Override
     public ProductBasicResponse updateProduct(ProductWritingRequest request, String productId) {
-        final Account account = authUtils.getActiveAccount();
         final Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow(
                 () -> new ResourceNotFoundException("Category with id " + request.getCategoryId() + " has not found")
         );
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
-        checkForTheProductOwnerShip(account, product);
 
         product.setProductName(request.getProductName());
         product.setDescription(request.getDescription());
@@ -190,14 +187,13 @@ public class ProductServiceImpl implements ProductServiceContract {
         return productMapper.productEntityToBasicResponse(product);
     }
 
+    @PreAuthorize("@productServiceSecurity.checkForOwnership(#productId)")
     @Transactional
     @Override
     public Boolean deleteProduct(String productId) {
-        final Account account = authUtils.getActiveAccount();
         final Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
-        checkForTheProductOwnerShip(account, product);
 
         if (product.getImages() != null && !product.getImages().isEmpty()){
             for (ProductImage image : product.getImages()){
@@ -214,14 +210,13 @@ public class ProductServiceImpl implements ProductServiceContract {
         return true;
     }
 
+    @PreAuthorize("@productServiceSecurity.checkForOwnership(#productId)")
     @Transactional
     @Override
     public ProductBasicResponse updateProductStatus(String productId, ProductStatusUpdateRequest request) {
-        final Account account = authUtils.getActiveAccount();
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
-        checkForTheProductOwnerShip(account, product);
 
         product.setStatus(ProductStatusEnum.valueOf(request.getStatus()));
         if (product.getStatus().equals(ProductStatusEnum.DEACTIVATED)){
@@ -232,14 +227,13 @@ public class ProductServiceImpl implements ProductServiceContract {
         return productMapper.productEntityToBasicResponse(product);
     }
 
+    @PreAuthorize("@productServiceSecurity.checkForOwnership(#productId)")
     @Transactional
     @Override
     public ProductBasicResponse addProductImages(List<MultipartFile> images, String productId) {
-        final Account account = authUtils.getActiveAccount();
         final Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
-        checkForTheProductOwnerShip(account, product);
 
         final int allowedSizeImageToUpload = maxImagePerProduct - product.getImages().size();
 
@@ -270,13 +264,12 @@ public class ProductServiceImpl implements ProductServiceContract {
         return productMapper.productEntityToBasicResponse(product);
     }
 
+    @PreAuthorize("@productServiceSecurity.checkForOwnership(#productImageId)")
     @Override
     public Boolean deleteProductImage(String productImageId) {
-        final Account account = authUtils.getActiveAccount();
         final ProductImage productImage = productImageRepository.findById(productImageId).orElseThrow(
                 () -> new ResourceNotFoundException("Product image with id " + productImageId + " has not found")
         );
-        checkForTheProductOwnerShip(account, productImage.getProduct());
 
         try {
             Path path = Paths.get(productUploadDir, productImage.getProductImage());
@@ -288,14 +281,13 @@ public class ProductServiceImpl implements ProductServiceContract {
         return true;
     }
 
+    @PreAuthorize("@productServiceSecurity.checkForOwnership(#productId)")
     @Transactional
     @Override
     public Boolean clearProductImages(String productId) {
-        final Account account = authUtils.getActiveAccount();
         final Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not found")
         );
-        checkForTheProductOwnerShip(account, product);
 
         if (product.getImages() != null && !product.getImages().isEmpty()){
             for (ProductImage productImage: product.getImages()){
@@ -321,12 +313,5 @@ public class ProductServiceImpl implements ProductServiceContract {
         } catch (IOException ignored){}
 
         return resource;
-    }
-
-    private void checkForTheProductOwnerShip(Account seller, Product product){
-        if (seller.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER)))
-            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
-        if (!product.getSeller().equals(seller))
-            throw new BussinessRequirementInvalidException("You are forbidden to execute this service");
     }
 }
