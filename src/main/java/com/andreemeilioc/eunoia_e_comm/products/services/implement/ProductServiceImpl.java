@@ -150,10 +150,7 @@ public class ProductServiceImpl implements ProductServiceContract {
                     Path imageProductPath = documentServiceContract.uploadFileDocument(file, productUploadDir, product.getId());
                     if (imageProductPath != null){
                         productImages.add(new ProductImage(
-                                null,
                                 imageProductPath.getFileName().toString(),
-                                null,
-                                null,
                                 product
                         ));
                     }
@@ -246,10 +243,7 @@ public class ProductServiceImpl implements ProductServiceContract {
                     Path imageProductPath = documentServiceContract.uploadFileDocument(file, productUploadDir, product.getId());
                     if (imageProductPath != null){
                         productImages.add(new ProductImage(
-                                null,
                                 imageProductPath.getFileName().toString(),
-                                null,
-                                null,
                                 product
                         ));
                     }

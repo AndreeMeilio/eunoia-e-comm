@@ -28,6 +28,7 @@ public class JwtValidationFilter extends OncePerRequestFilter {
         String token = jwtUtils.getTokenFromCookies(request);
 
         if (token != null){
+            System.out.println(token);
             try {
                 Account account = jwtUtils.validateAndGetAccountForAuth(token);
                 if (tokenBlacklistedServiceContract.checkForTokenBlacklisted(account.getId(), token))
@@ -36,8 +37,10 @@ public class JwtValidationFilter extends OncePerRequestFilter {
                 UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = UsernamePasswordAuthenticationToken.authenticated(account.getUsername(), null, account.getAccountRoles());
                 usernamePasswordAuthenticationToken.setDetails(account.getId());
 
+                System.out.println(usernamePasswordAuthenticationToken);
                 SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
             } catch (JwtTokenException exception){
+                System.out.println(exception.getMessage());
                 throw exception;
             }
         }

@@ -1,14 +1,15 @@
 package com.andreemeilioc.eunoia_e_comm.carts.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "cart_items")
@@ -16,34 +17,13 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class CartItem {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
-    private String id;
-
+public class CartItem extends MetadataBaseEntity {
     @Column(
             nullable = false,
             precision = 19,
             scale = 2
     )
     private BigDecimal quantity;
-
-    @CreationTimestamp
-    @Column(
-            name = "created_at",
-            nullable = false,
-            updatable = false
-    )
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(
-            name = "updated_at",
-            nullable = false
-    )
-    private LocalDateTime updatedAt;
 
     public CartItem(Product product, BigDecimal quantity, Cart cart, Discount discount) {
         this.product = product;

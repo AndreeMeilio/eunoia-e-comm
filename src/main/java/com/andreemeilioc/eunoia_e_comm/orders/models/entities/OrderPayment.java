@@ -1,11 +1,13 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import com.andreemeilioc.eunoia_e_comm.orders.models.enums.OrderPaymentStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.payments.models.enums.PaymentFeeTypeEnum;
 import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -16,12 +18,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class OrderPayment {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
-    private String id;
+public class OrderPayment extends MetadataBaseEntity {
 
     private Integer attemptCounter;
     @Column(
@@ -54,21 +51,6 @@ public class OrderPayment {
             scale = 2
     )
     private BigDecimal paymentAmount;
-
-    @CreationTimestamp
-    @Column(
-            name = "created_at",
-            nullable = false,
-            updatable = false
-    )
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(
-            name = "updated_at",
-            nullable = false
-    )
-    private LocalDateTime updatedAt;
 
     @ManyToOne
     @JoinColumn(name = "order_id")

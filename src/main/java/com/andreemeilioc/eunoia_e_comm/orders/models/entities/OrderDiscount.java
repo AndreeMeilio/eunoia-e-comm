@@ -1,13 +1,14 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountValueTypeEnum;
 import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "order_discounts")
@@ -15,13 +16,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class OrderDiscount {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
-    private String id;
-
+public class OrderDiscount extends MetadataBaseEntity {
     @Column(
             nullable = false,
             length = 25
@@ -34,25 +29,6 @@ public class OrderDiscount {
     @Enumerated(EnumType.STRING)
     private DiscountValueTypeEnum discountValueType;
     private BigDecimal percentageDiscountMaxAmount;
-    @CreationTimestamp
-    @Column(
-            name = "created_at",
-            nullable = false,
-            updatable = false
-    )
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(
-            name = "updated_at",
-            nullable = false
-    )
-    private LocalDateTime updateAt;
-
-    public OrderDiscount(String discountName, Integer discountValue) {
-        this.discountName = discountName;
-        this.discountValue = discountValue;
-    }
 
     @ManyToOne
     @JoinColumn(name = "order_id")

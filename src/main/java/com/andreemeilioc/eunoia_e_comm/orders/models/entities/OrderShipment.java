@@ -1,10 +1,12 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.enums.ShipmentFeeTypeEnum;
 import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -15,12 +17,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class OrderShipment {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
-    private String id;
+public class OrderShipment extends MetadataBaseEntity {
     private LocalDateTime shippedTime;
     @Column(
             nullable = false,
@@ -66,48 +63,6 @@ public class OrderShipment {
     private String alias;
     private Double latitude;
     private Double longitude;
-    @CreationTimestamp
-    @Column(
-            name = "created_at",
-            nullable = false,
-            updatable = false
-    )
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(
-            name = "updated_at",
-            nullable = false
-    )
-    private LocalDateTime updatedAt;
-
-    public OrderShipment(
-            LocalDateTime shippedTime,
-            String shipmentMethod,
-            BigDecimal shipmentFee,
-            ShipmentFeeTypeEnum shipmentFeeType,
-            String country,
-            String province,
-            String city,
-            String street,
-            String postalCode,
-            String alias,
-            Double latitude,
-            Double longitude
-    ) {
-        this.shippedTime = shippedTime;
-        this.shipmentMethod = shipmentMethod;
-        this.shipmentFee = shipmentFee;
-        this.shipmentFeeType = shipmentFeeType;
-        this.country = country;
-        this.province = province;
-        this.city = city;
-        this.street = street;
-        this.postalCode = postalCode;
-        this.alias = alias;
-        this.latitude = latitude;
-        this.longitude = longitude;
-    }
 
     @OneToOne
     @JoinColumn(name = "order_id")

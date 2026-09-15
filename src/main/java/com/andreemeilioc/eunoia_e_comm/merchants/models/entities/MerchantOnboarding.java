@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.merchants.models.entities;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.enums.BusinessType;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.enums.MerchantOnboardingStatus;
 import jakarta.persistence.*;
@@ -14,12 +15,7 @@ import java.time.LocalDateTime;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class MerchantOnboarding {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
-    private String id;
+public class MerchantOnboarding extends MetadataBaseEntity {
     @Column(nullable = false)
     private String businessName;
     @Column(nullable = false)

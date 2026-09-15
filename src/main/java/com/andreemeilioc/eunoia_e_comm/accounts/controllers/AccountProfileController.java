@@ -6,12 +6,15 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountPro
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountProfileServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.TokenBlacklistedServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
+import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -60,11 +63,21 @@ public class AccountProfileController {
             HttpServletRequest request
     ) {
         tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(request));
+        final ResponseCookie cookie = ResponseCookie
+                .from("token", null)
+                .path("/api")
+                .secure(true)
+                .httpOnly(true)
+                .maxAge(0)
+                .build();
 
-        return ResponseUtils.okGenericResponse(
-                accountProfileServiceContract.changeEmailAccountProfile(email),
-                "The account profile email has been change, please check your new email to verify email so you can login again"
+        final GenericRestApiResponse<Boolean> response = new GenericRestApiResponse<>(
+                RestApiStatusEnum.success,
+                "The account profile email has been change, please check your new email to verify email so you can login again",
+                accountProfileServiceContract.changeEmailAccountProfile(email)
         );
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(response);
     }
 
     @DeleteMapping("/clear")

@@ -1,13 +1,13 @@
 package com.andreemeilioc.eunoia_e_comm.carts.models.entities;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
-import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -17,27 +17,7 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class Cart {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
-    private String id;
-
-    @CreationTimestamp
-    @Column(
-            name = "created_at",
-            nullable = false,
-            updatable = false
-    )
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(
-            name = "updated_at",
-            nullable = false
-    )
-    private LocalDateTime updatedAt;
+public class Cart extends MetadataBaseEntity {
 
     @OneToOne(orphanRemoval = true)
     @JoinColumn(name = "account_id")

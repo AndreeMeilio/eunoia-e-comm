@@ -27,7 +27,6 @@ public class TokenBlacklistedServiceImpl implements TokenBlacklistedServiceContr
         final Account account = authUtils.getActiveAccount();
         final Claims claim = jwtUtils.validateAndGetData(token);
         final TokenBlacklisted tokenBlacklisted = new TokenBlacklisted(
-                null,
                 token,
                 claim.getExpiration().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(),
                 account

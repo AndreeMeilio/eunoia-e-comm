@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ProductImageRepository extends JpaRepository<ProductImage, String> {
-    boolean existsByIdAndProductAccountId(String id, String accountId);
+    boolean existsByIdAndProductSellerId(String id, String accountId);
 }

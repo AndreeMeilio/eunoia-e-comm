@@ -55,7 +55,7 @@ public class WishlistServiceImpl implements WishlistServiceContract {
         if (product.getStatus().equals(ProductStatusEnum.DEACTIVATED)) throw new BussinessRequirementInvalidException("This product status is deactivated, you can't add it to wishlist");
 
         Wishlist wishlist = new Wishlist(
-                null, account, product
+                account, product
         );
 
         return wishlistMapper.wishlistEntityToBasicResponse(wishlistRepository.save(wishlist));

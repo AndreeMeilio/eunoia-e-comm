@@ -42,7 +42,7 @@ public class AppSecurityConfig {
                                         "/api/accounts/*/blacklist",
                                         "/api/accounts/*/unblacklist",
                                         "/api/accounts/nonActive/logs",
-                                        "/api/accounts/role"
+                                        "/api/accounts/role**"
                                 ).hasRole(RoleNameEnum.ROLE_ADMIN.simpleName())
                                 .requestMatchers("/api/accounts/**").authenticated()
 

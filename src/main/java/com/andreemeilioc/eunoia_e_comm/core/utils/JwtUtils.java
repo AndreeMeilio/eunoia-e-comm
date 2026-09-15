@@ -72,8 +72,11 @@ public class JwtUtils {
             String accountId = claim.get("accountId", String.class);
             String roles = claim.get("roles", String.class);
             List<String> roleList = new ObjectMapper().readValue(roles, List.class);
+            System.out.println(roleList);
 
             List<Role> rolesEnum = roleList.stream().map(role -> new Role(RoleNameEnum.valueOf(role))).toList();
+            System.out.println(rolesEnum);
+
 
             return new Account(accountId, claim.getSubject(), new HashSet<>(rolesEnum));
         } catch (IllegalArgumentException exception){

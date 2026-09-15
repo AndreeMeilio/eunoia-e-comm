@@ -20,6 +20,6 @@ public class ProductServiceSecurity {
     }
 
     public boolean checkForOwnershipImage(String productImageId){
-        return productImageRepository.existsByIdAndProductAccountId(productImageId, authUtils.getActiveAccountId());
+        return productImageRepository.existsByIdAndProductSellerId(productImageId, authUtils.getActiveAccountId());
     }
 }

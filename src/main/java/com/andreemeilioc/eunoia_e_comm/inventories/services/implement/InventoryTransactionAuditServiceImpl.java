@@ -159,13 +159,10 @@ public class InventoryTransactionAuditServiceImpl implements InventoryTransactio
         }
 
         InventoryTransactionAudit inventoryTransactionAudit = new InventoryTransactionAudit(
-                null,
                 transactionType,
                 referenceType,
                 referenceId,
                 quantity,
-                null,
-                null,
                 product
         );
 

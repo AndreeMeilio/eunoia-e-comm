@@ -1,10 +1,12 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.models.entities;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.NonActiveActionTypeEnum;
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
@@ -13,12 +15,7 @@ import java.time.LocalDateTime;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class NonActiveAccountLog {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
-    private String id;
+public class NonActiveAccountLog extends MetadataBaseEntity {
 
     @Column(
             nullable = false
@@ -33,29 +30,6 @@ public class NonActiveAccountLog {
             nullable = false
     )
     private String reason;
-
-    @CreationTimestamp
-    @Column(
-            name = "created_at",
-            nullable = false,
-            updatable = false
-    )
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(
-            name = "updated_at",
-            nullable = false
-    )
-    private LocalDateTime updatedAt;
-
-    public NonActiveAccountLog(NonActiveActionTypeEnum action, LocalDateTime nonActiveTime, String reason, Account account, Account actionBy) {
-        this.action = action;
-        this.nonActiveTime = nonActiveTime;
-        this.reason = reason;
-        this.account = account;
-        this.actionBy = actionBy;
-    }
 
     @ManyToOne
     @JoinColumn(name = "account_id")

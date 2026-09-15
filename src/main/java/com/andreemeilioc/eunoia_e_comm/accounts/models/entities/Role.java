@@ -1,14 +1,14 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.models.entities;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
-import jakarta.persistence.*;
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Table;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "roles")
@@ -16,33 +16,11 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
-public class Role implements GrantedAuthority {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
+@EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
+public class Role extends MetadataBaseEntity implements GrantedAuthority {
     @EqualsAndHashCode.Include
-    private String id;
     @Enumerated(value = EnumType.STRING)
-
     private RoleNameEnum roleName;
-    @CreationTimestamp
-    @Column(
-            name = "created_at",
-            nullable = false,
-            updatable = false
-    )
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(
-            name = "updated_at",
-            nullable = false
-    )
-    private LocalDateTime updatedAt;
-
-    public Role(RoleNameEnum roleName) {
-        this.roleName = roleName;
-    }
 
     @Override
     public @Nullable String getAuthority() {

@@ -5,6 +5,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.NonActiveAc
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.NonActiveAccountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.TokenBlacklistedServiceContract;
+import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
 import com.andreemeilioc.eunoia_e_comm.core.requests.PageParamRequest;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse;
@@ -56,11 +57,8 @@ public class NonActiveAccountController {
     @PutMapping("/{accountId}/blacklist")
     public ResponseEntity<GenericRestApiResponse<NonActiveAccountBasicResponse>> blacklistAccount(
             @PathVariable(name = "accountId") String accountId,
-            @Valid @RequestBody NonActiveAccountWritingRequest request,
-            HttpServletRequest requestServlet
+            @Valid @RequestBody NonActiveAccountWritingRequest request
     ){
-        tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(requestServlet));
-
         return ResponseUtils.okGenericResponse(
                 accountServiceContract.blacklistAccount(accountId, request),
                 "The account blacklist has been successfully"
@@ -84,11 +82,21 @@ public class NonActiveAccountController {
             HttpServletRequest requestServlet
     ){
         tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(requestServlet));
+        final ResponseCookie cookie = ResponseCookie
+                .from("token", null)
+                .path("/api")
+                .secure(true)
+                .httpOnly(true)
+                .maxAge(0)
+                .build();
 
-        return ResponseUtils.okGenericResponse(
-                accountServiceContract.deactivateAccount(request),
-                "The account deactivate has been successfully"
+        final GenericRestApiResponse<NonActiveAccountBasicResponse> response = new GenericRestApiResponse<>(
+                RestApiStatusEnum.success,
+                "The account deactivate has been successfully",
+                accountServiceContract.deactivateAccount(request)
         );
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(response);
     }
 
     @PutMapping("/activate")
@@ -107,11 +115,21 @@ public class NonActiveAccountController {
             HttpServletRequest requestServlet
     ){
         tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(requestServlet));
+        final ResponseCookie cookie = ResponseCookie
+                .from("token", null)
+                .path("/api")
+                .secure(true)
+                .httpOnly(true)
+                .maxAge(0)
+                .build();
 
-        return ResponseUtils.okGenericResponse(
-                accountServiceContract.changePassword(request),
-                "The password changing has been successfully"
+        final GenericRestApiResponse<Boolean> response = new GenericRestApiResponse<>(
+                RestApiStatusEnum.success,
+                "The password changing has been successfully",
+                accountServiceContract.changePassword(request)
         );
+
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(response);
     }
 
     @PostMapping("/logout")

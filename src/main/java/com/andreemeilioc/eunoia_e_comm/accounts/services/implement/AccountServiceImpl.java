@@ -104,6 +104,7 @@ public class AccountServiceImpl implements AccountServiceContract {
         Authentication authentication = authenticationManager.authenticate(usernamePasswordAuthenticationToken);
 
         Account accountAuth = (Account) authentication.getPrincipal();
+        System.out.println(accountAuth.getId());
 
         if (checkForActiveAccount(Objects.requireNonNull(accountAuth))
         && checkForVerifiedAccount(accountAuth))

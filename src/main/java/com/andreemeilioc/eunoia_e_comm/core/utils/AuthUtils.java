@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
@@ -30,7 +31,7 @@ public class AuthUtils {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || authentication.getPrincipal() == null) throw new JwtTokenException("Authentication is not valid, please re-login");
 
-        return String.valueOf(authentication.getDetails());
+        return String.valueOf(authentication.getDetails() instanceof WebAuthenticationDetails ? "-" : authentication.getDetails());
     }
 
     public String generateCodeVerification(String username, String email){

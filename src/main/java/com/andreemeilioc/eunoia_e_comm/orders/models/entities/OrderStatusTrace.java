@@ -1,10 +1,12 @@
 package com.andreemeilioc.eunoia_e_comm.orders.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import com.andreemeilioc.eunoia_e_comm.orders.models.enums.OrderStatusEnum;
 import jakarta.persistence.*;
-import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -15,13 +17,7 @@ import java.util.Set;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class OrderStatusTrace {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
-    private String id;
-
+public class OrderStatusTrace extends MetadataBaseEntity {
     private String traceCode;
     private String notes;
     @Column(
@@ -35,21 +31,6 @@ public class OrderStatusTrace {
     @Enumerated(EnumType.STRING)
     private OrderStatusEnum newStatus;
     private LocalDateTime statusChangeDate;
-
-    @CreationTimestamp
-    @Column(
-            name = "created_at",
-            nullable = false,
-            updatable = false
-    )
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(
-            name = "updated_at",
-            nullable = false
-    )
-    private LocalDateTime updatedAt;
 
     public OrderStatusTrace(String traceCode, String notes, OrderStatusEnum oldStatus, OrderStatusEnum newStatus, LocalDateTime statusChangeDate, Order order) {
         this.traceCode = traceCode;

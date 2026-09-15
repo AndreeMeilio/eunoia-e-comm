@@ -1,17 +1,18 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.models.entities;
 
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.ReviewProduct;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -21,12 +22,7 @@ import java.util.Set;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class Account implements UserDetails {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
-    private String id;
+public class Account extends MetadataBaseEntity implements UserDetails {
     @Column(
             nullable = false,
             unique = true,
@@ -44,29 +40,14 @@ public class Account implements UserDetails {
     @ColumnDefault("false")
     private Boolean isVerified;
 
-    @CreationTimestamp
-    @Column(
-            name = "created_at",
-            nullable = false,
-            updatable = false
-    )
-    private LocalDateTime createdAt;
-
-    @UpdateTimestamp
-    @Column(
-            name = "updated_at",
-            nullable = false
-    )
-    private LocalDateTime updatedAt;
-
     public Account(String accountId, String username, Set<Role> accountRoles) {
-        this.id = accountId;
+        super.setId(accountId);
         this.username = username;
         this.accountRoles = accountRoles;
     }
 
     public Account(String accountId, String username, String password, AccountProfile accountProfile) {
-        this.id = accountId;
+        super.setId(accountId);
         this.username = username;
         this.password = password;
         this.isBlacklisted = false;
