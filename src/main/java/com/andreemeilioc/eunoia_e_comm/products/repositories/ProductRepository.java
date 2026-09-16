@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.products.repositories;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.carts.models.entities.CartItem;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Category;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import jakarta.persistence.LockModeType;

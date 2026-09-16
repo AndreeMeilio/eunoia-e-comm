@@ -76,7 +76,6 @@ public class AccountServiceImpl implements AccountServiceContract {
 
         if (checkExistsAccount != null){
             if (!checkExistsAccount.isAccountNonLocked()) throw new BussinessRequirementInvalidException("username is being used and it has been on the blacklist");
-
             if (!checkExistsAccount.isEnabled()) throw new BussinessRequirementInvalidException("username is being used and currently disabled, please activate again");
 
             throw new BussinessRequirementInvalidException("username has already been used by other");

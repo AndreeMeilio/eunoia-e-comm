@@ -1,6 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.models.entities;
 
-import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseWithVersionEntity;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,7 +14,7 @@ import org.hibernate.annotations.ColumnDefault;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Address extends MetadataBaseEntity {
+public class Address extends MetadataBaseWithVersionEntity {
     @Column(
             length = 25,
             nullable = false

@@ -4,10 +4,8 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.enums.DiscountTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -17,6 +15,10 @@ import java.util.Set;
 
 @Repository
 public interface DiscountRepository extends JpaRepository<Discount, String>, JpaSpecificationExecutor<Discount> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Override
+    Optional<Discount> findById(String s);
+
     Optional<Discount> findBySellerAndIsDefaultAndType(Account account, Boolean isDefault, DiscountTypeEnum type);
     boolean existsBySellerAndType(Account seller, DiscountTypeEnum type);
     Discount findBySellerAndIsDefaultAndTypeAndAllowedProductsContains(Account account, Boolean isDefault, DiscountTypeEnum type, Product product);

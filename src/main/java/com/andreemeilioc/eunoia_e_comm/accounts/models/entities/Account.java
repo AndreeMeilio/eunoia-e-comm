@@ -1,6 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.models.entities;
 
-import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseWithVersionEntity;
 import com.andreemeilioc.eunoia_e_comm.orders.models.entities.Order;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.ReviewProduct;
@@ -22,7 +22,7 @@ import java.util.Set;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Account extends MetadataBaseEntity implements UserDetails {
+public class Account extends MetadataBaseWithVersionEntity implements UserDetails {
     @Column(
             nullable = false,
             unique = true,

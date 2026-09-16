@@ -1,11 +1,14 @@
 package com.andreemeilioc.eunoia_e_comm.merchants.models.entities;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
-import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseWithVersionEntity;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.enums.BusinessType;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.enums.MerchantOnboardingStatus;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
@@ -15,7 +18,7 @@ import java.time.LocalDateTime;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class MerchantOnboarding extends MetadataBaseEntity {
+public class MerchantOnboarding extends MetadataBaseWithVersionEntity {
     @Column(nullable = false)
     private String businessName;
     @Column(nullable = false)

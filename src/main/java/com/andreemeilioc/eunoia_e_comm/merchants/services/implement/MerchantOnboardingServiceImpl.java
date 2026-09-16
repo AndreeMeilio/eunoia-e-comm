@@ -76,6 +76,7 @@ public class MerchantOnboardingServiceImpl implements MerchantOnboardingServiceC
         return processMerchantOnboardingRequest(account, request);
     }
 
+    @Transactional
     @Override
     public MerchantOnboardingRegisterResponse merchantRequestAccount(MerchantOnboardingEssentialRequest request) {
         final Account account = authUtils.getActiveAccount();

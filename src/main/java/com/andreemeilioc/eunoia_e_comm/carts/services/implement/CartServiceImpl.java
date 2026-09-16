@@ -138,6 +138,8 @@ public class CartServiceImpl implements CartServiceContract {
                 () -> new ResourceNotFoundException("Cart item with id " + cartItemId + " has not been found")
         );
 
+        checkForProductAvailability(cartItem.getProduct(), request.getQuantity());
+
         Discount discount = discountServiceContract.checkForAvailabilityProductDiscount(request.getDiscountId(), cartItem.getProduct(), request.getQuantity());
 
         if (request.getQuantity().compareTo(BigDecimal.ZERO) == 0){

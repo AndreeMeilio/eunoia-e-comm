@@ -320,9 +320,11 @@ public class OrderServiceImpl implements OrderServiceContract{
 
         // PROSES PRODUCT QUANTITY
         for (OrderItem orderItem: order.getOrderItems()){
-            Product product = productRepository.getReferenceById(orderItem.getProductId());
-            inventoryProductServiceContract.processUpdateProductStockIncreasion(product, orderItem.getQuantity());
-            inventoryTransactionAuditServiceContract.additionOrderInventoryAudit(product, InventoryReferenceType.ORDER_CANCEL, order.getId(), orderItem.getQuantity());
+            Optional<Product> product = productRepository.findById(orderItem.getProductId());
+            if (product.isPresent()){
+                inventoryProductServiceContract.processUpdateProductStockIncreasion(product.get(), orderItem.getQuantity());
+                inventoryTransactionAuditServiceContract.additionOrderInventoryAudit(product.get(), InventoryReferenceType.ORDER_CANCEL, order.getId(), orderItem.getQuantity());
+            }
         }
 
         Map<String, Object> orderProssedStatusTrace = processOrderUpdateStatusTrace(order, OrderStatusEnum.CANCELLED, null, request.getReason(), null);
@@ -443,16 +445,18 @@ public class OrderServiceImpl implements OrderServiceContract{
             String tempDiscountId = null;
             Discount tempDiscount;
 
-            if (product instanceof ProductQuantityWritingRequest){
-                tempProduct = productRepository.findById(((ProductQuantityWritingRequest) product).getProductId()).orElseThrow(
-                        () -> new ResourceNotFoundException("Product with id " + ((ProductQuantityWritingRequest) product).getProductId() + " has not found")
+            if (product instanceof ProductQuantityWritingRequest productQuantityWritingRequest){
+                tempProduct = productRepository.findById(productQuantityWritingRequest.getProductId()).orElseThrow(
+                        () -> new ResourceNotFoundException("Product with id " + productQuantityWritingRequest.getProductId() + " has not found")
                 );
-                tempQuantity = ((ProductQuantityWritingRequest) product).getQuantity();
-                tempDiscountId = ((ProductQuantityWritingRequest) product).getDiscountId();
-            } else if (product instanceof CartItem){
-                tempProduct = ((CartItem) product).getProduct();
-                tempQuantity = ((CartItem) product).getQuantity();
-                tempDiscountId = ((CartItem) product).getDiscount() != null ? ((CartItem) product).getDiscount().getId() : null;
+                tempQuantity = productQuantityWritingRequest.getQuantity();
+                tempDiscountId = productQuantityWritingRequest.getDiscountId();
+            } else if (product instanceof CartItem cartItem){
+                tempProduct = productRepository.findById(cartItem.getProduct().getId()).orElseThrow(
+                        () -> new ResourceNotFoundException("Product with id " + cartItem.getProduct().getId() + " has not found")
+                );
+                tempQuantity = cartItem.getQuantity();
+                tempDiscountId = cartItem.getDiscount() != null ? cartItem.getDiscount().getId() : null;
             }
 
             if (tempProduct.getStatus().equals(ProductStatusEnum.DEACTIVATED))

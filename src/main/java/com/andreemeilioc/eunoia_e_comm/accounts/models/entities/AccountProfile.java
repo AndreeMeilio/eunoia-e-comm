@@ -1,6 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.accounts.models.entities;
 
-import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseWithVersionEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToOne;
@@ -15,7 +15,7 @@ import lombok.Setter;
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class AccountProfile extends MetadataBaseEntity {
+public class AccountProfile extends MetadataBaseWithVersionEntity {
     @Column(
             nullable = false,
             unique = true
