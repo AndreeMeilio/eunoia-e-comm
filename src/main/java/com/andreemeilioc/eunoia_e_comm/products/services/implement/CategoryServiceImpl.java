@@ -12,7 +12,7 @@ import com.andreemeilioc.eunoia_e_comm.products.repositories.CategorySpecificati
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.CategoryServiceContract;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -22,15 +22,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class CategoryServiceImpl implements CategoryServiceContract {
 
-    @Autowired
-    private CategoryRepository categoryRepository;
-    @Autowired
-    private CategoryMapper categoryMapper;
-    @Autowired
-    private ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+    private final CategoryMapper categoryMapper;
+    private final ProductRepository productRepository;
 
     @Override
     public Page<CategoryBasicResponse> getAllCategories(

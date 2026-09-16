@@ -10,7 +10,7 @@ import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ReviewProd
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ReviewProductWithDocumentResponse;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.ReviewProductServiceContract;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -20,12 +20,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/review-products")
 public class ReviewProductController {
 
-    @Autowired
-    private ReviewProductServiceContract reviewProductServiceContract;
+    private final ReviewProductServiceContract reviewProductServiceContract;
 
     @GetMapping("/product/{productId}")
     public ResponseEntity<GenericPageRestApiResponse<List<ReviewProductWithDocumentResponse>>> getAllReviewProducts(

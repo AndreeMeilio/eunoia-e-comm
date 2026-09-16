@@ -26,7 +26,7 @@ import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductWit
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -40,21 +40,16 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 
+@RequiredArgsConstructor
 @Service
 public class DiscountServiceImpl implements DiscountServiceContract {
 
-    @Autowired
-    private DiscountRepository discountRepository;
-    @Autowired
-    private DiscountMapper discountMapper;
-    @Autowired
-    private ProductMapper productMapper;
-    @Autowired
-    private AccountRepository accountRepository;
-    @Autowired
-    private ProductRepository productRepository;
-    @Autowired
-    private AuthUtils authUtils;
+    private final DiscountRepository discountRepository;
+    private final DiscountMapper discountMapper;
+    private final ProductMapper productMapper;
+    private final AccountRepository accountRepository;
+    private final ProductRepository productRepository;
+    private final AuthUtils authUtils;
 
     @Transactional
     @Override

@@ -30,6 +30,11 @@ public class AppSecurityConfig {
     private FilterRegistrationBean<JwtValidationFilter> jwtValidationFilterFilterRegistrationBean;
 
     @Bean
+    public AppAuthenticationEntryPoint appAuthenticationEntryPoint(){
+        return new AppAuthenticationEntryPoint();
+    }
+
+    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http){
         http
                 .authorizeHttpRequests(requests ->
@@ -129,7 +134,7 @@ public class AppSecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(handler ->
                         handler
-                                .authenticationEntryPoint(new AppAuthenticationEntryPoint())
+                                .authenticationEntryPoint(appAuthenticationEntryPoint())
                                 .accessDeniedHandler(new AppAccessDeniedHandler()))
                 .addFilterAfter(Objects.requireNonNull(jwtValidationFilterFilterRegistrationBean.getFilter()), ExceptionTranslationFilter.class);
 

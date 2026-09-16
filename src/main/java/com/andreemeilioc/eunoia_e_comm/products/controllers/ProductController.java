@@ -10,7 +10,7 @@ import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductWrit
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.ProductServiceContract;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -20,12 +20,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
 
-    @Autowired
-    private ProductServiceContract productServiceContract;
+    private final ProductServiceContract productServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<ProductBasicResponse>>> getAllProducts(

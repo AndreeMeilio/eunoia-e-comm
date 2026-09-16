@@ -12,23 +12,21 @@ import com.andreemeilioc.eunoia_e_comm.wishlists.models.dtos.responses.WishlistB
 import com.andreemeilioc.eunoia_e_comm.wishlists.models.entities.Wishlist;
 import com.andreemeilioc.eunoia_e_comm.wishlists.repositories.WishlistRepository;
 import com.andreemeilioc.eunoia_e_comm.wishlists.services.contract.WishlistServiceContract;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+@RequiredArgsConstructor
 @Service
 public class WishlistServiceImpl implements WishlistServiceContract {
-    @Autowired
-    private WishlistRepository wishlistRepository;
-    @Autowired
-    private ProductRepository productRepository;
-    @Autowired
-    private WishlistMapper wishlistMapper;
-    @Autowired
-    private AuthUtils authUtils;
+
+    private final WishlistRepository wishlistRepository;
+    private final ProductRepository productRepository;
+    private final WishlistMapper wishlistMapper;
+    private final AuthUtils authUtils;
 
     @Override
     public Page<WishlistBasicResponse> getAllAccountWishlist(

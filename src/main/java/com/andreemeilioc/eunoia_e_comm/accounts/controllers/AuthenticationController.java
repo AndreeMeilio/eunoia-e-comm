@@ -11,29 +11,24 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
+import com.andreemeilioc.eunoia_e_comm.core.utils.CookieUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
+@RequiredArgsConstructor
 public class AuthenticationController {
 
-    @Autowired
-    private AccountServiceContract accountServiceContract;
-    @Autowired
-    private AccountMapper accountMapper;
-    @Autowired
-    private JwtUtils jwtUtils;
-
-    @Value("${spring.app.jwtExpirationTime}")
-    private Long jwtExpirationTime;
+    private final AccountServiceContract accountServiceContract;
+    private final AccountMapper accountMapper;
+    private final JwtUtils jwtUtils;
+    private final CookieUtils cookieUtils;
 
     @GetMapping("/verify")
     public ResponseEntity<GenericRestApiResponse<Boolean>> verifyAccountEmailVerification(
@@ -60,27 +55,21 @@ public class AuthenticationController {
             @Valid @RequestBody AccountLoginRequest request
     ){
         final Account account = accountServiceContract.loginAccount(request);
-
-        String generateTokenJwt = jwtUtils.generateTokenForAuth(
+        final String generateTokenJwt = jwtUtils.generateTokenForAuth(
                 account.getId(),
                 account.getUsername(),
                 account.getAccountRoles()
         );
-        ResponseCookie responseCookie = ResponseCookie
-                .from("token", generateTokenJwt)
-                .path("/api")
-                .secure(true)
-                .httpOnly(true)
-                .maxAge(jwtExpirationTime)
-                .build();
-
         final GenericRestApiResponse<AccountEssentialAuthResponse> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
                 "The account has logged in successfuly",
                 accountMapper.accountEntityToEssentialAuthResponse(account)
         );
 
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, responseCookie.toString()).body(response);
+        return ResponseEntity.ok().header(
+                HttpHeaders.SET_COOKIE,
+                cookieUtils.generateCookie("token", generateTokenJwt).toString()
+        ).body(response);
     }
 
     @PostMapping("/send-verification")

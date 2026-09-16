@@ -8,20 +8,19 @@ import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.CategoryWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.CategoryBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.CategoryServiceContract;
-import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/categories")
 public class CategoryController {
 
-    @Autowired
-    private CategoryServiceContract categoryServiceContract;
+    private final CategoryServiceContract categoryServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<CategoryBasicResponse>>> getAllCategories(

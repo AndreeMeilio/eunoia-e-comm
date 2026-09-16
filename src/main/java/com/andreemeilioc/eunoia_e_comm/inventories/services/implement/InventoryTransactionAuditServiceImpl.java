@@ -12,7 +12,7 @@ import com.andreemeilioc.eunoia_e_comm.inventories.services.contract.InventoryTr
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,15 +23,13 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.Set;
 
+@RequiredArgsConstructor
 @Service
 public class InventoryTransactionAuditServiceImpl implements InventoryTransactionAuditServiceContract {
 
-    @Autowired
-    private ProductRepository productRepository;
-    @Autowired
-    private InventoryTransactionAuditRepository inventoryTransactionAuditRepository;
-    @Autowired
-    private InventoryTransactionAuditMapper inventoryTransactionAuditMapper;
+    private final ProductRepository productRepository;
+    private final InventoryTransactionAuditRepository inventoryTransactionAuditRepository;
+    private final InventoryTransactionAuditMapper inventoryTransactionAuditMapper;
 
     private final Set<InventoryReferenceType> orderAllowedType = Set.of(
             InventoryReferenceType.ORDER,

@@ -7,7 +7,6 @@ import com.andreemeilioc.eunoia_e_comm.carts.repositories.CartItemRepository;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
-import com.andreemeilioc.eunoia_e_comm.discounts.mappers.DiscountMapper;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
 import com.andreemeilioc.eunoia_e_comm.products.mappers.ProductMapper;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductStatusUpdateRequest;
@@ -24,7 +23,7 @@ import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductSpecificatio
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.ProductServiceContract;
 import com.andreemeilioc.eunoia_e_comm.wishlists.repositories.WishlistRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
@@ -41,27 +40,19 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 
+@RequiredArgsConstructor
 @Service
 public class ProductServiceImpl implements ProductServiceContract {
 
-    @Autowired
-    private ProductRepository productRepository;
-    @Autowired
-    private CategoryRepository categoryRepository;
-    @Autowired
-    private ProductMapper productMapper;
-    @Autowired
-    private AccountRepository accountRepository;
-    @Autowired
-    private WishlistRepository wishlistRepository;
-    @Autowired
-    private AuthUtils authUtils;
-    @Autowired
-    private ProductImageRepository productImageRepository;
-    @Autowired
-    private DocumentServiceContract documentServiceContract;
-    @Autowired
-    private CartItemRepository cartItemRepository;
+    private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+    private final ProductMapper productMapper;
+    private final AccountRepository accountRepository;
+    private final WishlistRepository wishlistRepository;
+    private final AuthUtils authUtils;
+    private final ProductImageRepository productImageRepository;
+    private final DocumentServiceContract documentServiceContract;
+    private final CartItemRepository cartItemRepository;
 
     @Value("${spring.app.products.resource.location}")
     private String productUploadDir;

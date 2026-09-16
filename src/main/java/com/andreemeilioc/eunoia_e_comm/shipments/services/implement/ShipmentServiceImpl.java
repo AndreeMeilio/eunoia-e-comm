@@ -9,20 +9,19 @@ import com.andreemeilioc.eunoia_e_comm.shipments.models.enums.ShipmentFeeTypeEnu
 import com.andreemeilioc.eunoia_e_comm.shipments.repositories.ShipmentRepository;
 import com.andreemeilioc.eunoia_e_comm.shipments.services.contract.ShipmentServiceContract;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+@RequiredArgsConstructor
 @Service
 public class ShipmentServiceImpl implements ShipmentServiceContract {
 
-    @Autowired
-    private ShipmentRepository shipmentRepository;
-    @Autowired
-    private ShipmentMapper shipmentMapper;
+    private final ShipmentRepository shipmentRepository;
+    private final ShipmentMapper shipmentMapper;
 
     @Override
     public Page<ShipmentBasicResponse> getAllShipment(

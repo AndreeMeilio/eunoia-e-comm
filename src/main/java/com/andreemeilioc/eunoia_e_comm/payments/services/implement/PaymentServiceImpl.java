@@ -9,20 +9,19 @@ import com.andreemeilioc.eunoia_e_comm.payments.models.enums.PaymentFeeTypeEnum;
 import com.andreemeilioc.eunoia_e_comm.payments.repositories.PaymentRepository;
 import com.andreemeilioc.eunoia_e_comm.payments.services.contract.PaymentServiceContract;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+@RequiredArgsConstructor
 @Service
 public class PaymentServiceImpl implements PaymentServiceContract {
 
-    @Autowired
-    private PaymentRepository paymentRepository;
-    @Autowired
-    private PaymentMapper paymentMapper;
+    private final PaymentRepository paymentRepository;
+    private final PaymentMapper paymentMapper;
 
     @Override
     public Page<PaymentBasicResponse> getAllPayment(Integer page, Integer size, String sortBy, String sortOrder) {

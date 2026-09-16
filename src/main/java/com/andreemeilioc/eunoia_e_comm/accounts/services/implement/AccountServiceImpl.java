@@ -18,7 +18,7 @@ import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
 import com.andreemeilioc.eunoia_e_comm.mailers.services.contract.EmailServiceContract;
 import io.jsonwebtoken.Claims;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -39,33 +39,22 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
+@RequiredArgsConstructor
 @Service
 public class AccountServiceImpl implements AccountServiceContract {
 
-    @Autowired
-    private AccountRepository accountRepository;
-    @Autowired
-    private RoleRepository roleRepository;
-    @Autowired
-    private AccountMapper accountMapper;
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-    @Autowired
-    private AccountProfileRepository accountProfileRepository;
-    @Autowired
-    private AuthenticationManager authenticationManager;
-    @Autowired
-    private NonActiveAccountMapper nonActiveAccountMapper;
-    @Autowired
-    private NonActiveAccountLogRepository nonActiveAccountLogRepository;
-    @Autowired
-    private AccountVerificationRepository accountVerificationRepository;
-    @Autowired
-    private EmailServiceContract emailServiceContract;
-    @Autowired
-    private AuthUtils authUtils;
-    @Autowired
-    private JwtUtils jwtUtils;
+    private final AccountRepository accountRepository;
+    private final RoleRepository roleRepository;
+    private final AccountMapper accountMapper;
+    private final PasswordEncoder passwordEncoder;
+    private final AccountProfileRepository accountProfileRepository;
+    private final AuthenticationManager authenticationManager;
+    private final NonActiveAccountMapper nonActiveAccountMapper;
+    private final NonActiveAccountLogRepository nonActiveAccountLogRepository;
+    private final AccountVerificationRepository accountVerificationRepository;
+    private final EmailServiceContract emailServiceContract;
+    private final AuthUtils authUtils;
+    private final JwtUtils jwtUtils;
 
     @Transactional
     @Override

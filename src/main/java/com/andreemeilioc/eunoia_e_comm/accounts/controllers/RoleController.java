@@ -12,7 +12,7 @@ import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,12 +20,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/accounts/role")
+@RequiredArgsConstructor
 public class RoleController {
 
-    @Autowired
-    private RoleServiceContract roleServiceContract;
-    @Autowired
-    private AccountServiceContract accountServiceContract;
+    private final RoleServiceContract roleServiceContract;
+    private final AccountServiceContract accountServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<RoleBasicResponse>>> getAllRoles(

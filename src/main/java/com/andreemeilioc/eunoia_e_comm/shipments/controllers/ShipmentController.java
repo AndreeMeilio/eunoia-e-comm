@@ -9,18 +9,18 @@ import com.andreemeilioc.eunoia_e_comm.shipments.models.dtos.requests.ShipmentWr
 import com.andreemeilioc.eunoia_e_comm.shipments.models.dtos.responses.ShipmentBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.shipments.services.contract.ShipmentServiceContract;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/shipments")
 public class ShipmentController {
 
-    @Autowired
-    private ShipmentServiceContract shipmentServiceContract;
+    private final ShipmentServiceContract shipmentServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<ShipmentBasicResponse>>> getAllShipments(

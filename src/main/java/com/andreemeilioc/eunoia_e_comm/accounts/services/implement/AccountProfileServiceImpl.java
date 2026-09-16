@@ -15,20 +15,17 @@ import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundE
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceUniqueException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+@RequiredArgsConstructor
 @Service
 public class AccountProfileServiceImpl implements AccountProfileServiceContract {
 
-    @Autowired
-    private AccountProfileRepository accountProfileRepository;
-    @Autowired
-    private AccountProfileMapper accountProfileMapper;
-    @Autowired
-    private AccountServiceContract accountServiceContract;
-    @Autowired
-    private AuthUtils authUtils;
+    private final AccountProfileRepository accountProfileRepository;
+    private final AccountProfileMapper accountProfileMapper;
+    private final AccountServiceContract accountServiceContract;
+    private final AuthUtils authUtils;
 
     @Transactional
     @Override

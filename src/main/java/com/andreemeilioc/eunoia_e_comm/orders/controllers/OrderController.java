@@ -9,19 +9,19 @@ import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.requests.*;
 import com.andreemeilioc.eunoia_e_comm.orders.models.dtos.responses.*;
 import com.andreemeilioc.eunoia_e_comm.orders.services.contracts.OrderServiceContract;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
 
-    @Autowired
-    private OrderServiceContract orderServiceContract;
+    private final OrderServiceContract orderServiceContract;
 
     @GetMapping("/account")
     public ResponseEntity<GenericPageRestApiResponse<List<OrderBasicResponse>>> getAllOrderByAccount(

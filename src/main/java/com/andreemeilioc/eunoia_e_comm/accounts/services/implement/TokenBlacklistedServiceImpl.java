@@ -7,20 +7,18 @@ import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.TokenBlacklis
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
 import io.jsonwebtoken.Claims;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.ZoneId;
 
+@RequiredArgsConstructor
 @Service
 public class TokenBlacklistedServiceImpl implements TokenBlacklistedServiceContract {
 
-    @Autowired
-    private TokenBlacklistedRepository tokenBlacklistedRepository;
-    @Autowired
-    private AuthUtils authUtils;
-    @Autowired
-    private JwtUtils jwtUtils;
+    private final TokenBlacklistedRepository tokenBlacklistedRepository;
+    private final AuthUtils authUtils;
+    private final JwtUtils jwtUtils;
 
     @Override
     public void addTokenIntoBlacklisted(String token) {

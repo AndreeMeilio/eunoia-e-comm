@@ -9,19 +9,19 @@ import com.andreemeilioc.eunoia_e_comm.accounts.repositories.RoleRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.RoleServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+@RequiredArgsConstructor
 @Service
 public class RoleServiceImpl implements RoleServiceContract {
-    @Autowired
-    private RoleRepository roleRepository;
-    @Autowired
-    private RoleMapper roleMapper;
+
+    private final RoleRepository roleRepository;
+    private final RoleMapper roleMapper;
 
     @Override
     public Page<RoleBasicResponse> getAllRoles(

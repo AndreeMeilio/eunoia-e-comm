@@ -8,26 +8,25 @@ import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.TokenBlacklis
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.enums.RestApiStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
+import com.andreemeilioc.eunoia_e_comm.core.utils.CookieUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/accounts/profile")
+@RequiredArgsConstructor
 public class AccountProfileController {
 
-    @Autowired
-    private AccountProfileServiceContract accountProfileServiceContract;
-    @Autowired
-    private TokenBlacklistedServiceContract tokenBlacklistedServiceContract;
-    @Autowired
-    private JwtUtils jwtUtils;
+    private final AccountProfileServiceContract accountProfileServiceContract;
+    private final TokenBlacklistedServiceContract tokenBlacklistedServiceContract;
+    private final JwtUtils jwtUtils;
+    private final CookieUtils cookieUtils;
 
     @GetMapping
     public ResponseEntity<GenericRestApiResponse<AccountProfileBasicResponse>> getDetailAccountProfile() throws JwtTokenException {
@@ -63,13 +62,6 @@ public class AccountProfileController {
             HttpServletRequest request
     ) {
         tokenBlacklistedServiceContract.addTokenIntoBlacklisted(jwtUtils.getTokenFromCookies(request));
-        final ResponseCookie cookie = ResponseCookie
-                .from("token", null)
-                .path("/api")
-                .secure(true)
-                .httpOnly(true)
-                .maxAge(0)
-                .build();
 
         final GenericRestApiResponse<Boolean> response = new GenericRestApiResponse<>(
                 RestApiStatusEnum.success,
@@ -77,7 +69,10 @@ public class AccountProfileController {
                 accountProfileServiceContract.changeEmailAccountProfile(email)
         );
 
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie.toString()).body(response);
+        return ResponseEntity.ok().header(
+                HttpHeaders.SET_COOKIE,
+                cookieUtils.clearCookie("token").toString()
+        ).body(response);
     }
 
     @DeleteMapping("/clear")

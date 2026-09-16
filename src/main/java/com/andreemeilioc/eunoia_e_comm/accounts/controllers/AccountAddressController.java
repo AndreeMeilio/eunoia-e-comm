@@ -11,7 +11,7 @@ import com.andreemeilioc.eunoia_e_comm.core.responses.GenericPageRestApiResponse
 import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,10 +19,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/accounts/address")
+@RequiredArgsConstructor
 public class AccountAddressController {
 
-    @Autowired
-    private AccountAddressServiceContract accountAddressServiceContract;
+    private final AccountAddressServiceContract accountAddressServiceContract;
 
     @GetMapping("/detail/{accountAddressId}")
     public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> getDetailAddress(

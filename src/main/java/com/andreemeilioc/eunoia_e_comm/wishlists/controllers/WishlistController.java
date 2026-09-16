@@ -9,18 +9,18 @@ import com.andreemeilioc.eunoia_e_comm.wishlists.models.dtos.requests.WishlistWr
 import com.andreemeilioc.eunoia_e_comm.wishlists.models.dtos.responses.WishlistBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.wishlists.services.contract.WishlistServiceContract;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/wishlists")
 public class WishlistController {
 
-    @Autowired
-    private WishlistServiceContract wishlistServiceContract;
+    private final WishlistServiceContract wishlistServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<WishlistBasicResponse>>> getAllAccountWishlists(

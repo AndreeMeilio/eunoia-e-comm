@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.core.configs.security;
 
+import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.implement.AccountUserDetailsService;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -35,16 +36,16 @@ public class AppAuthenticationConfig {
     }
 
     @Bean
-    public DaoAuthenticationProvider daoAuthenticationProvider(){
-        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider(userDetailsService());
+    public DaoAuthenticationProvider daoAuthenticationProvider(AccountRepository accountRepository){
+        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider(userDetailsService(accountRepository));
         daoAuthenticationProvider.setPasswordEncoder(passwordEncoder());
 
         return daoAuthenticationProvider;
     }
 
     @Bean
-    public UserDetailsService userDetailsService(){
-        return new AccountUserDetailsService();
+    public UserDetailsService userDetailsService(AccountRepository accountRepository){
+        return new AccountUserDetailsService(accountRepository);
     }
 
     @Bean

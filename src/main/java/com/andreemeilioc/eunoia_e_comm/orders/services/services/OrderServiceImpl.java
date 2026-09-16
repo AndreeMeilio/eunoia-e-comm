@@ -36,7 +36,7 @@ import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.shipments.models.entities.Shipment;
 import com.andreemeilioc.eunoia_e_comm.shipments.repositories.ShipmentRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -55,46 +55,28 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.*;
 
+@RequiredArgsConstructor
 @Service
 public class OrderServiceImpl implements OrderServiceContract{
-    @Autowired
-    private OrderRepository orderRepository;
-    @Autowired
-    private OrderItemRepository orderItemRepository;
-    @Autowired
-    private OrderPaymentRepository orderPaymentRepository;
-    @Autowired
-    private OrderShipmentRepository orderShipmentRepository;
-    @Autowired
-    private ProductRepository productRepository;
-    @Autowired
-    private ShipmentRepository shipmentRepository;
-    @Autowired
-    private PaymentRepository paymentRepository;
-    @Autowired
-    private CartRepository cartRepository;
-    @Autowired
-    private AccountAddressRepository addressRepository;
-    @Autowired
-    private OrderMapper orderMapper;
-    @Autowired
-    private AuthUtils authUtils;
-    @Autowired
-    private DiscountRepository discountRepository;
-    @Autowired
-    private DiscountServiceContract discountServiceContract;
-    @Autowired
-    private OrderStatusTraceRepository orderStatusTraceRepository;
-    @Autowired
-    private OrderStatusTraceDocumentRepository orderStatusTraceDocumentRepository;
-    @Autowired
-    private OrderDiscountRepository orderDiscountRepository;
-    @Autowired
-    private DocumentServiceContract documentServiceContract;
-    @Autowired
-    private InventoryTransactionAuditServiceContract inventoryTransactionAuditServiceContract;
-    @Autowired
-    private InventoryProductServiceContract inventoryProductServiceContract;
+    private final OrderRepository orderRepository;
+    private final OrderItemRepository orderItemRepository;
+    private final OrderPaymentRepository orderPaymentRepository;
+    private final OrderShipmentRepository orderShipmentRepository;
+    private final ProductRepository productRepository;
+    private final ShipmentRepository shipmentRepository;
+    private final PaymentRepository paymentRepository;
+    private final CartRepository cartRepository;
+    private final AccountAddressRepository addressRepository;
+    private final OrderMapper orderMapper;
+    private final AuthUtils authUtils;
+    private final DiscountRepository discountRepository;
+    private final DiscountServiceContract discountServiceContract;
+    private final OrderStatusTraceRepository orderStatusTraceRepository;
+    private final OrderStatusTraceDocumentRepository orderStatusTraceDocumentRepository;
+    private final OrderDiscountRepository orderDiscountRepository;
+    private final DocumentServiceContract documentServiceContract;
+    private final InventoryTransactionAuditServiceContract inventoryTransactionAuditServiceContract;
+    private final InventoryProductServiceContract inventoryProductServiceContract;
 
     @Value("${spring.app.payment.expirationTime}")
     private Long paymentExpirationTime;

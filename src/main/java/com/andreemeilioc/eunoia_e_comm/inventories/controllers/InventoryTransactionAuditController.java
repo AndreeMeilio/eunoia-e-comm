@@ -9,18 +9,18 @@ import com.andreemeilioc.eunoia_e_comm.inventories.models.dtos.requests.Inventor
 import com.andreemeilioc.eunoia_e_comm.inventories.models.dtos.responses.InventoryTransactionAuditBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.inventories.services.contract.InventoryTransactionAuditServiceContract;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/inventory-audits")
 public class InventoryTransactionAuditController {
 
-    @Autowired
-    private InventoryTransactionAuditServiceContract inventoryTransactionAuditServiceContract;
+    private final InventoryTransactionAuditServiceContract inventoryTransactionAuditServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<InventoryTransactionAuditBasicResponse>>> getAllInventoryAudit(

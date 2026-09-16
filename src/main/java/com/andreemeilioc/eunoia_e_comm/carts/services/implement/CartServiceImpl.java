@@ -21,7 +21,7 @@ import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import com.andreemeilioc.eunoia_e_comm.products.models.enums.ProductStatusEnum;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -30,22 +30,16 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+@RequiredArgsConstructor
 @Service
 public class CartServiceImpl implements CartServiceContract {
 
-    @Autowired
-    private CartRepository cartRepository;
-    @Autowired
-    private CartItemRepository cartItemRepository;
-    @Autowired
-    private ProductRepository productRepositry;
-    @Autowired
-    private AuthUtils authUtils;
-    @Autowired
-    private CartMapper cartMapper;
-
-    @Autowired
-    private DiscountServiceContract discountServiceContract;
+    private final CartRepository cartRepository;
+    private final CartItemRepository cartItemRepository;
+    private final ProductRepository productRepositry;
+    private final AuthUtils authUtils;
+    private final CartMapper cartMapper;
+    private final DiscountServiceContract discountServiceContract;
 
     @Transactional
     @Override

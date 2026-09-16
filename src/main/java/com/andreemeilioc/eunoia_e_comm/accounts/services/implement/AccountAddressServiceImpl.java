@@ -9,12 +9,11 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Address;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressRepository;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressSpecification;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountAddressServiceContract;
-import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -25,15 +24,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+@RequiredArgsConstructor
 @Service
 public class AccountAddressServiceImpl implements AccountAddressServiceContract {
 
-    @Autowired
-    private AccountAddressRepository accountAddressRepository;
-    @Autowired
-    private AccountAddressMapper accountAddressMapper;
-    @Autowired
-    private AuthUtils authUtils;
+    private final AccountAddressRepository accountAddressRepository;
+    private final AccountAddressMapper accountAddressMapper;
+    private final AuthUtils authUtils;
 
     @Override
     public Page<AccountAddressBasicResponse> getAllAccountAddress(

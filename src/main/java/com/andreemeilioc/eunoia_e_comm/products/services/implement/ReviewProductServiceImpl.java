@@ -18,7 +18,7 @@ import com.andreemeilioc.eunoia_e_comm.products.repositories.ReviewProductDocume
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ReviewProductRepository;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.ReviewProductServiceContract;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
@@ -36,22 +36,17 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
+@RequiredArgsConstructor
 @Service
 public class ReviewProductServiceImpl implements ReviewProductServiceContract {
-    @Autowired
-    private AuthUtils authUtils;
-    @Autowired
-    private ReviewProductRepository reviewProductRepository;
-    @Autowired
-    private ProductRepository productRepository;
-    @Autowired
-    private ReviewProductMapper reviewProductMapper;
-    @Autowired
-    private OrderItemRepository orderItemRepository;
-    @Autowired
-    private ReviewProductDocumentRepository reviewProductDocumentRepository;
-    @Autowired
-    private DocumentServiceContract documentServiceContract;
+
+    private final AuthUtils authUtils;
+    private final ReviewProductRepository reviewProductRepository;
+    private final ProductRepository productRepository;
+    private final ReviewProductMapper reviewProductMapper;
+    private final OrderItemRepository orderItemRepository;
+    private final ReviewProductDocumentRepository reviewProductDocumentRepository;
+    private final DocumentServiceContract documentServiceContract;
 
     @Value("${spring.app.review-documents.resource.location}")
     private String reviewProductDocumentFolderLocation;

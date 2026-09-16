@@ -12,18 +12,18 @@ import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.responses.MerchantO
 import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.responses.MerchantOnboardingRegisterResponse;
 import com.andreemeilioc.eunoia_e_comm.merchants.services.contract.MerchantOnboardingServiceContract;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/merchants/onboarding")
 public class MerchantOnboardingController {
 
-    @Autowired
-    private MerchantOnboardingServiceContract merchantOnboardingServiceContract;
+    private final MerchantOnboardingServiceContract merchantOnboardingServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<MerchantOnboardingEssentialResponse>>> getAllMerchantOnboardingRequest(

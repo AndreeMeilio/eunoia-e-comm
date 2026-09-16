@@ -7,16 +7,16 @@ import com.andreemeilioc.eunoia_e_comm.core.responses.GenericRestApiResponse;
 import com.andreemeilioc.eunoia_e_comm.core.utils.ResponseUtils;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductQuantityWritingRequest;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/carts")
 public class CartController {
 
-    @Autowired
-    private CartServiceContract cartServiceContract;
+    private final CartServiceContract cartServiceContract;
 
     @GetMapping("/account")
     public ResponseEntity<GenericRestApiResponse<CartWithItemsResponse>> getCartAccount(){

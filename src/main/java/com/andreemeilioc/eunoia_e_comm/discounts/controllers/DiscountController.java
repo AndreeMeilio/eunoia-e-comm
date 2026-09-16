@@ -10,18 +10,18 @@ import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.requests.DiscountWr
 import com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses.DiscountBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.discounts.services.contract.DiscountServiceContract;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/discounts")
 public class DiscountController {
 
-    @Autowired
-    private DiscountServiceContract discountServiceContract;
+    private final DiscountServiceContract discountServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<DiscountBasicResponse>>> getAllDiscount(

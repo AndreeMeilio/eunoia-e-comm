@@ -9,17 +9,18 @@ import com.andreemeilioc.eunoia_e_comm.payments.models.dtos.requests.PaymentWrit
 import com.andreemeilioc.eunoia_e_comm.payments.models.dtos.responses.PaymentBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.payments.services.contract.PaymentServiceContract;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/payments")
 public class PaymentController {
-    @Autowired
-    private PaymentServiceContract paymentServiceContract;
+
+    private final PaymentServiceContract paymentServiceContract;
 
     @GetMapping
     public ResponseEntity<GenericPageRestApiResponse<List<PaymentBasicResponse>>> getAllPayments(
