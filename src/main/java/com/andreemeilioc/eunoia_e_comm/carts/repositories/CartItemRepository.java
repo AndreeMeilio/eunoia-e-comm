@@ -31,6 +31,7 @@ public interface CartItemRepository extends JpaRepository<CartItem, String> {
         select ci
         from CartItem ci
         join fetch ci.product p
+        left join fetch p.images pi
         left join fetch ci.discount d
         where ci.cart = :cart
     """)

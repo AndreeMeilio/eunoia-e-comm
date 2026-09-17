@@ -28,6 +28,7 @@ public interface WishlistRepository extends JpaRepository<Wishlist, String>{
     @Query("""
         select wl from Wishlist wl
         left join fetch wl.product wlp
+        left join fetch wlp.images wlpi
         where wl.account = :account
     """)
     Set<Wishlist> findAllByAccountQuery(@Param("account") Account account);

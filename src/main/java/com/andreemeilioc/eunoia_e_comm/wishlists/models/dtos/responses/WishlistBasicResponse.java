@@ -1,5 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.wishlists.models.dtos.responses;
 
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductEssentialResponse;
 import lombok.*;
 
@@ -12,5 +13,5 @@ public class WishlistBasicResponse {
     private String id;
 
 //    private AccountBasicResponse account;
-    private ProductEssentialResponse product;
+    private ProductBasicResponse product;
 }

@@ -19,7 +19,7 @@ import java.math.BigDecimal;
         "stock",
         "status"
 })
-public class ProductWithDiscountResponse extends ProductEssentialResponse{
+public class ProductWithDiscountResponse extends ProductBasicResponse{
     private BigDecimal productUnitPriceBeforeDiscount;
     private BigDecimal productUnitPriceAfterDiscount;
 }
