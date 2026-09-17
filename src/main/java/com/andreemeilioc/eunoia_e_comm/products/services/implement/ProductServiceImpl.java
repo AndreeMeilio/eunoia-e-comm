@@ -39,6 +39,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 @RequiredArgsConstructor
 @Service
@@ -84,7 +85,7 @@ public class ProductServiceImpl implements ProductServiceContract {
 
         final Page<Product> products = productRepository.findAll(spec, pageable);
 
-        return products.map(product -> productMapper.productEntityToBasicResponse(product));
+        return products.map(productMapper::productEntityToBasicResponse);
     }
 
     @Override
@@ -106,6 +107,7 @@ public class ProductServiceImpl implements ProductServiceContract {
         return products.map(product -> productMapper.productEntityToBasicResponse(product));
     }
 
+    @Transactional
     @Override
     public ProductBasicResponse getDetailProduct(String productId) {
         return productMapper.productEntityToBasicResponse(

@@ -1,6 +1,6 @@
 package com.andreemeilioc.eunoia_e_comm.discounts.models.dtos.responses;
 
-import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductEssentialResponse;
 import lombok.*;
 
 import java.util.Set;
@@ -10,5 +10,5 @@ import java.util.Set;
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class DiscountWithAllowedProductResponse extends DiscountBasicResponse{
-    private Set<ProductBasicResponse> allowedProducts;
+    private Set<ProductEssentialResponse> allowedProducts;
 }

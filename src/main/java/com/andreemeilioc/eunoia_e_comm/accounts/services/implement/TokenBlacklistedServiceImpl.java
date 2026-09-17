@@ -35,7 +35,7 @@ public class TokenBlacklistedServiceImpl implements TokenBlacklistedServiceContr
 
     @Override
     public boolean checkForTokenBlacklisted(String accountId, String token) {
-        tokenBlacklistedRepository.deleteAllExpiredTokenBlackListedByAccount(accountId);
+//        tokenBlacklistedRepository.deleteAllExpiredTokenBlackListedByAccount(accountId);
 
         return tokenBlacklistedRepository.existsByToken(token);
     }

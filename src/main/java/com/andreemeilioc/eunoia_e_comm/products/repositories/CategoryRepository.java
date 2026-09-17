@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.products.repositories;
 
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Category;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
@@ -15,10 +16,12 @@ public interface CategoryRepository extends JpaRepository<Category, String> , Jp
 
     boolean existsByCategoryNameIgnoreCase(String categoryName);
 
+    @Transactional
     @Modifying
     @Query("update Product pd set pd.category = :category where pd.id in :products")
     void updateProductToSpecificCategory(@Param("category") Category category, @Param("products") List<String> products);
 
+    @Transactional
     @Modifying
     @Query("update Product pd set pd.category = null where pd.id in :products")
     void updateProductRemoveFromSpecificCategory(Category category, List<String> products);

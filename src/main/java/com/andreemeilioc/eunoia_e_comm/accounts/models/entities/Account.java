@@ -33,12 +33,9 @@ public class Account extends MetadataBaseWithVersionEntity implements UserDetail
             nullable = false
     )
     private String password;
-    @ColumnDefault("false")
-    private Boolean isDisabled;
-    @ColumnDefault("false")
-    private Boolean isBlacklisted;
-    @ColumnDefault("false")
-    private Boolean isVerified;
+    private Boolean isDisabled = false;
+    private Boolean isBlacklisted = false;
+    private Boolean isVerified = false;
 
     public Account(String accountId, String username, Set<Role> accountRoles) {
         super.setId(accountId);

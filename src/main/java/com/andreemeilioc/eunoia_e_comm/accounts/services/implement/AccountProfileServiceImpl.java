@@ -3,7 +3,6 @@ package com.andreemeilioc.eunoia_e_comm.accounts.services.implement;
 import com.andreemeilioc.eunoia_e_comm.accounts.mappers.AccountProfileMapper;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountProfileWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.AccountProfile;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountProfileRepository;
@@ -29,7 +28,7 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
 
     @Transactional
     @Override
-    public AccountProfileWritingResponse createAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException {
+    public AccountProfileBasicResponse createAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException {
         Account account = authUtils.getActiveAccount();
 
         if (account.getAccountProfile() != null) throw new ResourceUniqueException("Your account has already have profile account, use update profile instead");
@@ -40,23 +39,21 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
 
         account.setAccountProfile(accountProfile);
 
-        return accountProfileMapper.accountEntityToWritingResponseDto(accountProfile);
+        return accountProfileMapper.accountEntityToBasicReadingResponse(accountProfile);
     }
 
     @Override
     public AccountProfileBasicResponse getDetailAccountProfile() throws JwtTokenException {
         final Account account = authUtils.getActiveAccount();
 
-        checkAndGetAccountProfileExistence(account);
-
         return accountProfileMapper.accountEntityToBasicReadingResponse(
-                account.getAccountProfile()
+                checkAndGetAccountProfileExistence(account)
         );
     }
 
     @Transactional
     @Override
-    public AccountProfileWritingResponse updateAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException{
+    public AccountProfileBasicResponse updateAccountProfile(AccountProfileWritingRequest accountProfileRequest) throws JwtTokenException{
         final Account account = authUtils.getActiveAccount();
 
         AccountProfile accountProfile = checkAndGetAccountProfileExistence(account);
@@ -65,7 +62,7 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
         accountProfile.setAlias(accountProfileRequest.getAlias());
         accountProfile.setPhoneNumber(accountProfileRequest.getPhoneNumber());
 
-        return accountProfileMapper.accountEntityToWritingResponseDto(accountProfile);
+        return accountProfileMapper.accountEntityToBasicReadingResponse(accountProfile);
     }
 
     @Transactional
@@ -84,9 +81,9 @@ public class AccountProfileServiceImpl implements AccountProfileServiceContract 
 
     @Override
     public AccountProfile checkAndGetAccountProfileExistence(Account account){
-        if (account.getAccountProfile() == null) throw new ResourceNotFoundException("Account with id " + account.getId() + " doesn't have account profile data");
-
-        return account.getAccountProfile();
+        return accountProfileRepository.findByAccount(account).orElseThrow(
+                () -> new ResourceNotFoundException("Account with id " + account.getId() + " doesn't have account profile data")
+        );
     }
 
     @Transactional

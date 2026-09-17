@@ -4,13 +4,10 @@ import com.andreemeilioc.eunoia_e_comm.wishlists.models.dtos.requests.WishlistWr
 import com.andreemeilioc.eunoia_e_comm.wishlists.models.dtos.responses.WishlistBasicResponse;
 import org.springframework.data.domain.Page;
 
+import java.util.List;
+
 public interface WishlistServiceContract {
-    Page<WishlistBasicResponse> getAllAccountWishlist(
-            Integer page,
-            Integer size,
-            String sortBy,
-            String sortOrder
-    );
+    List<WishlistBasicResponse> getAllAccountWishlist();
     WishlistBasicResponse addProductToWishlist(WishlistWritingRequest request);
     Boolean removeProductToWishlist(WishlistWritingRequest request);
 }

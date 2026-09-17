@@ -59,18 +59,8 @@ public class AccountServiceImpl implements AccountServiceContract {
     @Transactional
     @Override
     public AccountEssentialAuthResponse registerAccount(AccountRegisterRequest request, RoleNameEnum roleAdded) {
-        // VERIFICATION EMAIL AND USERNAME IF ALREADY EXISTS OR BEING DISABLED OR BLACKLISTS
-        final Account checkExistsAccount = accountRepository.findByUsername(request.getUsername());
-        final AccountProfile checkExistsAccountProfileByEmail = accountProfileRepository.findByEmail(request.getEmail());
-
-        if (checkExistsAccount != null){
-            if (!checkExistsAccount.isAccountNonLocked()) throw new BussinessRequirementInvalidException("username is being used and it has been on the blacklist");
-            if (!checkExistsAccount.isEnabled()) throw new BussinessRequirementInvalidException("username is being used and currently disabled, please activate again");
-
-            throw new BussinessRequirementInvalidException("username has already been used by other");
-        }
-
-        if (checkExistsAccountProfileByEmail != null) throw new BussinessRequirementInvalidException("email has already been used by other");
+        if (accountRepository.existsByUsernameOrAccountProfileEmail(request.getUsername(), request.getEmail()))
+            throw new BussinessRequirementInvalidException("Username or Email has been used by other");
 
         // PROCESS NEW ACCOUNT
         AccountProfile accountProfile = accountProfileRepository.save(new AccountProfile(request.getEmail()));
@@ -81,7 +71,6 @@ public class AccountServiceImpl implements AccountServiceContract {
                 accountProfile
         ));
         if (roleAdded != null) account = accountAddRole(account, RoleNameEnum.ROLE_CUSTOMER);
-        account.setIsVerified(false);
 
         return accountMapper.accountEntityToEssentialAuthResponse(account);
     }
@@ -108,7 +97,10 @@ public class AccountServiceImpl implements AccountServiceContract {
                 () -> new ResourceNotFoundException("Account with email " + email + " has not found")
         );
 
-        accountVerificationRepository.deleteAllByAccountAndType(account, AccountVerificationType.EMAIL_VERIFICATION);
+        AccountVerification accountVerification = accountVerificationRepository.findByAccountAndType(
+                account,
+                AccountVerificationType.EMAIL_VERIFICATION
+        ).orElseGet(AccountVerification::new);
 
         final String codeVerification = authUtils.generateCodeVerification(account.getUsername(), email);
         final Map<String, String> dataClaims = Map.of(
@@ -116,15 +108,13 @@ public class AccountServiceImpl implements AccountServiceContract {
         );
         final String token = jwtUtils.generateTokenForData(email, dataClaims);
 
-        final AccountVerification accountVerificationData = new AccountVerification(
-                codeVerification,
-                LocalDateTime.now(),
-                null,
-                account,
-                AccountVerificationType.EMAIL_VERIFICATION
-        );
+        accountVerification.setCode(codeVerification);
+        accountVerification.setRequestedAt(LocalDateTime.now());
+        accountVerification.setVerifiedAt(null);
+        accountVerification.setAccount(account);
+        accountVerification.setType(AccountVerificationType.EMAIL_VERIFICATION);
 
-        accountVerificationRepository.save(accountVerificationData);
+        accountVerificationRepository.save(accountVerification);
         emailServiceContract.sendVerificationAccountToEmail(email, token);
 
         return true;
@@ -133,6 +123,7 @@ public class AccountServiceImpl implements AccountServiceContract {
     @Transactional
     @Override
     public Boolean verifyAccountVerification(String code) {
+        System.out.println(code);
         if (code == null || code.isEmpty())
             throw new BussinessRequirementInvalidException("Proses verification account has failed");
 
@@ -171,11 +162,9 @@ public class AccountServiceImpl implements AccountServiceContract {
     public Account accountAddRole(Account account, RoleNameEnum role) {
         Role roleData = roleRepository.findByRoleName(role).orElseThrow(() -> new ResourceNotFoundException("Role with roleName " + role.name() + " has not found"));
 
-        Optional<Account> checkForRoleInAccount = roleRepository.findByRoleNameAndAccountId(role, account.getId());
-        if (checkForRoleInAccount.isPresent()) throw new ResourceUniqueException("Role for this account has already been exist");
+        if (accountRepository.existsByIdAndAccountRolesContains(account.getId(), roleData)) throw new ResourceUniqueException("Role for this account has already been exist");
 
         account.getAccountRoles().add(roleData);
-        account = accountRepository.save(account);
         return account;
     }
 
@@ -192,8 +181,7 @@ public class AccountServiceImpl implements AccountServiceContract {
     public Account accountRemoveRole(Account account, RoleNameEnum role) {
         Role roleData = roleRepository.findByRoleName(role).orElseThrow(() -> new ResourceNotFoundException("Role with roleName " + role.name() + " has not found"));
 
-        Optional<Account> checkForRoleInAccount = roleRepository.findByRoleNameAndAccountId(role, account.getId());
-        if (checkForRoleInAccount.isEmpty()) throw new ResourceUniqueException("Role for this account has not been exist");
+        if (!accountRepository.existsByIdAndAccountRolesContains(account.getId(), roleData)) throw new ResourceUniqueException("Role for this account has not been exist");
 
         account.getAccountRoles().remove(roleData);
         account = accountRepository.save(account);
@@ -271,7 +259,7 @@ public class AccountServiceImpl implements AccountServiceContract {
 
         Page<NonActiveAccountLog> nonActiveAccountLogPage = nonActiveAccountLogRepository.findAll(specification, pageable);
 
-        return nonActiveAccountLogPage.map(log -> nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(log));
+        return nonActiveAccountLogPage.map(nonActiveAccountMapper::nonActiveAccountEntityToBasicResponse);
     }
 
     @Transactional

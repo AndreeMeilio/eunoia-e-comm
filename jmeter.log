@@ -54270,3 +54270,7 @@
 2026-09-16 12:14:41,950 INFO o.a.j.t.JMeterThread: Thread finished: Thread Group 1-941
 2026-09-16 12:14:41,950 INFO o.a.j.e.StandardJMeterEngine: Notifying test listeners of end of test
 2026-09-16 12:14:41,950 INFO o.a.j.g.u.JMeterMenuBar: setRunning(false, *local*)
+2026-09-17 01:13:38,819 INFO o.a.j.s.FileServer: Set new base='/home/andreemeilioc/Documents/iceberg_exploration/eunoia-e-comm'
+2026-09-17 01:13:54,925 INFO o.a.j.s.SaveService: Testplan (JMX) version: 2.2. Testlog (JTL) version: 2.2
+2026-09-17 01:13:55,090 INFO o.a.j.s.SaveService: Using SaveService properties version 5.0
+2026-09-17 01:13:55,124 INFO o.a.j.s.SaveService: Using SaveService properties file encoding UTF-8

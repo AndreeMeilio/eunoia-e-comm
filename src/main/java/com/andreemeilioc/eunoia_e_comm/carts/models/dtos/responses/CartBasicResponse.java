@@ -19,7 +19,6 @@ import java.math.BigDecimal;
 public class CartBasicResponse {
     @EqualsAndHashCode.Include
     private String id;
-    private AccountBasicResponse account;
     private Integer totalItems;
     private BigDecimal totalPrices;
 }

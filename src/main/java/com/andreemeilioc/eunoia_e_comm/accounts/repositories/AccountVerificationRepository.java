@@ -17,5 +17,4 @@ public interface AccountVerificationRepository extends JpaRepository<AccountVeri
     @Modifying
     void deleteAllByAccountAndType(Account account, AccountVerificationType type);
     Optional<AccountVerification> findByAccountAndType(Account account, AccountVerificationType type);
-
 }

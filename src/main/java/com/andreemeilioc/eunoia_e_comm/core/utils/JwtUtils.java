@@ -77,7 +77,6 @@ public class JwtUtils {
             List<Role> rolesEnum = roleList.stream().map(role -> new Role(RoleNameEnum.valueOf(role))).toList();
             System.out.println(rolesEnum);
 
-
             return new Account(accountId, claim.getSubject(), new HashSet<>(rolesEnum));
         } catch (IllegalArgumentException exception){
             throw new JwtTokenException("Token is null or empty");

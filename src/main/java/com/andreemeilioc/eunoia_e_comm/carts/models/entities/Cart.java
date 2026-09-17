@@ -19,7 +19,7 @@ import java.util.Set;
 @AllArgsConstructor
 public class Cart extends MetadataBaseEntity {
 
-    @OneToOne(orphanRemoval = true)
+    @OneToOne(orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "account_id")
     private Account account;
 

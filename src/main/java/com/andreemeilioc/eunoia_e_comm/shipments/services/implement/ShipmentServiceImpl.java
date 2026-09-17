@@ -38,7 +38,7 @@ public class ShipmentServiceImpl implements ShipmentServiceContract {
 
         final Page<Shipment> shipments = shipmentRepository.findAll(pageable);
 
-        return shipments.map(shipment -> shipmentMapper.shipmentEntityToBasicResponse(shipment));
+        return shipments.map(shipmentMapper::shipmentEntityToBasicResponse);
     }
 
     @Override

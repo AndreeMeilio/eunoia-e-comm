@@ -35,4 +35,11 @@ public interface DiscountRepository extends JpaRepository<Discount, String>, Jpa
     """)
     List<Discount> getDiscountTransactions(@Param("discountIds") Set<String> discountIds);
     boolean existsByIdAndSellerId(String discountId, String sellerId);
+
+    @Query("""
+        select di from Discount di
+        left join fetch di.allowedProducts
+        where di.id = :id
+    """)
+    Optional<Discount> findByIdWithProductAllowed(@Param("id") String discountId);
 }

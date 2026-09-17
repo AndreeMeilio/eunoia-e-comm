@@ -45,7 +45,7 @@ public class CartServiceImpl implements CartServiceContract {
     @Override
     public CartWithItemsResponse addItemToCart(ProductQuantityWritingRequest request) {
         final Account account = authUtils.getActiveAccount();
-        Product product = checkForProductAvailability(
+        final Product product = checkForProductAvailability(
                 productRepositry.findById(request.getProductId()).orElseThrow(
                         () -> new ResourceNotFoundException("Product with id " + request.getProductId() + " has not been found")
                 ),
@@ -65,9 +65,8 @@ public class CartServiceImpl implements CartServiceContract {
         cartItem.setQuantity(newQuantity);
         cartItem.setDiscount(discountServiceContract.checkForAvailabilityProductDiscount(request.getDiscountId(), product, newQuantity));
         cartItem = cartItemRepository.save(cartItem);
-        cart.getCartItems().add(cartItem);
 
-        Set<CartItemBasicResponse> items = convertingCartItemList(cart.getCartItems());
+        Set<CartItemBasicResponse> items = convertingCartItemList(cartItemRepository.getCartItemsWithProductAndDiscountByCart(cart));
         CartWithItemsResponse response = cartMapper.cartEntityToWithItemsResponse(cart);
         response.setItems(items);
         return calculatePrices(response);
@@ -80,15 +79,14 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
-        final Product product = productRepositry.findById(productId).orElseThrow(
-                () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
-        );
+        final Product product = productRepositry.getReferenceById(productId);
         final CartItem cartItem = cartItemRepository.findByCartAndProduct(cart, product).orElseThrow(
                 () -> new ResourceNotFoundException("Cart Item with cart id and product id of " + cart.getId() + " " + productId + " has not been found")
         );
-        cart.getCartItems().remove(cartItem);
 
-        Set<CartItemBasicResponse> items = convertingCartItemList(cart.getCartItems());
+        cartItemRepository.delete(cartItem);
+
+        Set<CartItemBasicResponse> items = convertingCartItemList(cartItemRepository.getCartItemsWithProductAndDiscountByCart(cart));
         CartWithItemsResponse response = cartMapper.cartEntityToWithItemsResponse(cart);
         response.setItems(items);
 
@@ -101,7 +99,7 @@ public class CartServiceImpl implements CartServiceContract {
         final Cart cart = cartRepository.findByAccount(account).orElseThrow(
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
-        final Set<CartItemBasicResponse> items = convertingCartItemList(cart.getCartItems());
+        final Set<CartItemBasicResponse> items = convertingCartItemList(cartItemRepository.getCartItemsWithProductAndDiscountByCart(cart));
 
         CartWithItemsResponse response = cartMapper.cartEntityToWithItemsResponse(cart);
         response.setItems(items);
@@ -117,7 +115,8 @@ public class CartServiceImpl implements CartServiceContract {
                 () -> new ResourceNotFoundException("Cart for account " + account.getUsername() + " has not been found")
         );
 
-        cart.getCartItems().clear();
+        cartItemRepository.deleteAllByCart(cart);
+
         return calculatePrices(cartMapper.cartEntityToWithItemsResponse(cart));
     }
 
@@ -136,14 +135,14 @@ public class CartServiceImpl implements CartServiceContract {
 
         Discount discount = discountServiceContract.checkForAvailabilityProductDiscount(request.getDiscountId(), cartItem.getProduct(), request.getQuantity());
 
-        if (request.getQuantity().compareTo(BigDecimal.ZERO) == 0){
-            cart.getCartItems().remove(cartItem);
+        if (request.getQuantity().compareTo(BigDecimal.ZERO) <= 0){
+            cartItemRepository.deleteCartItemWithSpecificProduct(cartItem.getProduct());
         } else {
             cartItem.setQuantity(request.getQuantity());
             cartItem.setDiscount(discount);
         }
 
-        Set<CartItemBasicResponse> items = convertingCartItemList(cart.getCartItems());
+        Set<CartItemBasicResponse> items = convertingCartItemList(cartItemRepository.getCartItemsWithProductAndDiscountByCart(cart));
         CartWithItemsResponse response = cartMapper.cartEntityToWithItemsResponse(cart);
         response.setItems(items);
 

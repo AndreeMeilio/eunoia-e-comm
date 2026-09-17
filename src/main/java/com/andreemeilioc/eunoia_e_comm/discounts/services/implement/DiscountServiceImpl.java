@@ -57,6 +57,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         final Account account = authUtils.getActiveAccount();
 
         Discount discount = discountMapper.discountWritingRequestToEntity(request);
+        discount.setType(DiscountTypeEnum.valueOf(request.getType()));
         discount.setSeller(account);
 
         Optional<Discount> discountDefault = null;
@@ -70,9 +71,12 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         }
 
         // PROCESS PRODUCT ALLOWED
-        processDiscountProductAdded(account, discount, request.getProductsAdded().getProductAddedType(), request.getProductsAdded().getProducts());
+        discount = discountRepository.save(discount);
 
-        return discountMapper.discountEntityToWithAllowedProductResponse(discountRepository.save(discount));
+        Discount processProductDiscount = processDiscountProductAdded(account, discount, request.getProductsAdded().getProductAddedType(), request.getProductsAdded().getProducts());
+        discount = processProductDiscount != null ? processProductDiscount : discount;
+
+        return discountMapper.discountEntityToWithAllowedProductResponse(discount);
     }
 
     @Override
@@ -85,7 +89,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
 
         final Page<Discount> discounts = discountRepository.findAll(pageable);
 
-        return discounts.map(discount -> discountMapper.discountEntityToBasicResponse(discount));
+        return discounts.map(discountMapper::discountEntityToBasicResponse);
     }
 
     @Override
@@ -111,13 +115,13 @@ public class DiscountServiceImpl implements DiscountServiceContract {
 
         final Page<Discount> discounts = discountRepository.findAll(spec, pageable);
 
-        return discounts.map(discount -> discountMapper.discountEntityToBasicResponse(discount));
+        return discounts.map(discountMapper::discountEntityToBasicResponse);
     }
 
     @Override
     public DiscountWithAllowedProductResponse getDetailDiscount(String discountId) {
         return discountMapper.discountEntityToWithAllowedProductResponse(
-                discountRepository.findById(discountId).orElseThrow(
+                discountRepository.findByIdWithProductAllowed(discountId).orElseThrow(
                         () -> new ResourceNotFoundException("The discount with id " + discountId + " has not been found")
                 )
         );
@@ -314,6 +318,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
             final DiscountProductAddedTypeEnum productAddedType = DiscountProductAddedTypeEnum.valueOf(type);
             if (!productAddedType.equals(DiscountProductAddedTypeEnum.NONE) && discount.getType().equals(DiscountTypeEnum.PRODUCT)) {
                 Set<Product> products = Collections.emptySet();
+
                 if (productAddedType.equals(DiscountProductAddedTypeEnum.ALL)) {
                     products = productRepository.findAllBySeller(seller);
                 } else if (productAddedType.equals(DiscountProductAddedTypeEnum.INCLUDE)) {
@@ -322,7 +327,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
                     products = productRepository.findAllBySellerAndIdNotIn(seller, productIds);
                 }
 
-                discount.setAllowedProducts(products);
+                discount.getAllowedProducts().addAll(products);
             }
 
             return discount;

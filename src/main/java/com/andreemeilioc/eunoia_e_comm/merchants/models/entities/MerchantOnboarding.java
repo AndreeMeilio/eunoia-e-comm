@@ -48,11 +48,11 @@ public class MerchantOnboarding extends MetadataBaseWithVersionEntity {
     private LocalDateTime requestedAt;
     private LocalDateTime reviewedAt;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "account_id")
     private Account account;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "review_by")
     private Account reviewBy;
 }

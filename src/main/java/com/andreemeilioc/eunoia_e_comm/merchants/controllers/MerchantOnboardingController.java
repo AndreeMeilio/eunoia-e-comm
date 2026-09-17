@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 @RequiredArgsConstructor
 @RestController
@@ -40,7 +41,7 @@ public class MerchantOnboardingController {
         );
     }
     @GetMapping("/me")
-    public ResponseEntity<GenericRestApiResponse<MerchantOnboardingCompletedResponse>> getDetailMerchantByAccount(){
+    public ResponseEntity<GenericRestApiResponse<List<MerchantOnboardingCompletedResponse>>> getDetailMerchantByAccount(){
         return ResponseUtils.okGenericResponse(
                 merchantOnboardingServiceContract.getDetailMerchantOnboardingRequestByAccount(),
                 "The merchant onboarding detail request has been successfully"
@@ -58,7 +59,7 @@ public class MerchantOnboardingController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<GenericRestApiResponse<MerchantOnboardingRegisterResponse>> registerMerchantRequest(
+    public ResponseEntity<GenericRestApiResponse<MerchantOnboardingEssentialResponse>> registerMerchantRequest(
             @Valid @RequestBody MerchantOnboardingRegisterRequest request
     ){
         return ResponseUtils.createdGenericResponse(
@@ -68,7 +69,7 @@ public class MerchantOnboardingController {
     }
 
     @PostMapping("/request")
-    public ResponseEntity<GenericRestApiResponse<MerchantOnboardingRegisterResponse>> accountMerchantRequest(
+    public ResponseEntity<GenericRestApiResponse<MerchantOnboardingEssentialResponse>> accountMerchantRequest(
             @Valid @RequestBody MerchantOnboardingRegisterRequest request
     ){
         return ResponseUtils.createdGenericResponse(

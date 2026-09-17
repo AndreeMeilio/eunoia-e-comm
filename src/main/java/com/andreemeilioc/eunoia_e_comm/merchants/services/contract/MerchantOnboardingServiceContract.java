@@ -5,9 +5,10 @@ import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.requests.MerchantOn
 import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.requests.MerchantOnboardingUpdateStatusRequest;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.responses.MerchantOnboardingCompletedResponse;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.responses.MerchantOnboardingEssentialResponse;
-import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.responses.MerchantOnboardingRegisterResponse;
-import com.andreemeilioc.eunoia_e_comm.merchants.models.enums.MerchantOnboardingStatus;
 import org.springframework.data.domain.Page;
+
+import java.util.List;
+import java.util.Set;
 
 public interface MerchantOnboardingServiceContract {
     Page<MerchantOnboardingEssentialResponse> getAllMerchantOnboardingRequest(
@@ -17,8 +18,8 @@ public interface MerchantOnboardingServiceContract {
             String sortOrder
     );
     MerchantOnboardingCompletedResponse getDetailMerchantOnboardingRequest(String merchantOnboardingRequestId);
-    MerchantOnboardingRegisterResponse merchantRequestRegister(MerchantOnboardingRegisterRequest request);
-    MerchantOnboardingRegisterResponse merchantRequestAccount(MerchantOnboardingEssentialRequest request);
-    MerchantOnboardingCompletedResponse getDetailMerchantOnboardingRequestByAccount();
+    MerchantOnboardingEssentialResponse merchantRequestRegister(MerchantOnboardingRegisterRequest request);
+    MerchantOnboardingEssentialResponse merchantRequestAccount(MerchantOnboardingEssentialRequest request);
+    List<MerchantOnboardingCompletedResponse> getDetailMerchantOnboardingRequestByAccount();
     MerchantOnboardingCompletedResponse updateOnboardingStatus(String merchantOnboardingId, MerchantOnboardingUpdateStatusRequest request);
 }

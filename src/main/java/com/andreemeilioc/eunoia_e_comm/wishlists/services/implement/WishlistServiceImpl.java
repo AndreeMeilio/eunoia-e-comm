@@ -19,6 +19,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Set;
+
 @RequiredArgsConstructor
 @Service
 public class WishlistServiceImpl implements WishlistServiceContract {
@@ -29,21 +32,11 @@ public class WishlistServiceImpl implements WishlistServiceContract {
     private final AuthUtils authUtils;
 
     @Override
-    public Page<WishlistBasicResponse> getAllAccountWishlist(
-            Integer page,
-            Integer size,
-            String sortBy,
-            String sortOrder
-    ) {
+    public List<WishlistBasicResponse> getAllAccountWishlist() {
         final Account account = authUtils.getActiveAccount();
-        final Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
-        );
 
-        final Page<Wishlist> wishlists = wishlistRepository.findAllByAccount(pageable, account);
-        return wishlists.map(wishlist -> wishlistMapper.wishlistEntityToBasicResponse(wishlist));
+        final Set<Wishlist> wishlists = wishlistRepository.findAllByAccountQuery(account);
+        return wishlists.stream().map(wishlistMapper::wishlistEntityToBasicResponse).toList();
     }
 
     @Override

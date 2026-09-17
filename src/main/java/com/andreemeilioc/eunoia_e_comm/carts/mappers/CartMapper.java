@@ -14,8 +14,7 @@ import org.mapstruct.Mappings;
 public interface CartMapper {
 
     @Mappings({
-            @Mapping(source = "cartItems", target = "items"),
-            @Mapping(source = "account.accountProfile.email", target = "account.email")
+            @Mapping(source = "cartItems", target = "items", ignore = true),
     })
     CartWithItemsResponse cartEntityToWithItemsResponse(Cart cart);
 

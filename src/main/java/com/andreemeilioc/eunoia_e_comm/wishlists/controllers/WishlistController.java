@@ -23,11 +23,9 @@ public class WishlistController {
     private final WishlistServiceContract wishlistServiceContract;
 
     @GetMapping
-    public ResponseEntity<GenericPageRestApiResponse<List<WishlistBasicResponse>>> getAllAccountWishlists(
-            @PageParam(defaultSortBy = "accountId") PageParamRequest param
-    ){
-        return ResponseUtils.pageResponse(
-                wishlistServiceContract.getAllAccountWishlist(param.getPage(), param.getSize(), param.getSortBy(), param.getSortOrder()),
+    public ResponseEntity<GenericRestApiResponse<List<WishlistBasicResponse>>> getAllAccountWishlists(){
+        return ResponseUtils.okGenericResponse(
+                wishlistServiceContract.getAllAccountWishlist(),
                 "The request for wishlists has been successfully"
         );
     }

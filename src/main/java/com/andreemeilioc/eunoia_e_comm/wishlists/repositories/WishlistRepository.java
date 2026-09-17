@@ -9,15 +9,26 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
+import java.util.Set;
 
 @Repository
 public interface WishlistRepository extends JpaRepository<Wishlist, String>{
     @Modifying
     @Transactional
     void deleteByAccountAndProduct(Account account, Product product);
+
     @Modifying
     @Transactional
     void deleteByProduct(Product product);
-    Page<Wishlist> findAllByAccount(Pageable pageable, Account account);
+
+    @Query("""
+        select wl from Wishlist wl
+        left join fetch wl.product wlp
+        where wl.account = :account
+    """)
+    Set<Wishlist> findAllByAccountQuery(@Param("account") Account account);
 }

@@ -14,6 +14,7 @@ import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -81,7 +82,7 @@ public class Discount extends MetadataBaseEntity {
         this.isDefault = isDefault;
     }
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "seller_id")
     private Account seller;
 
@@ -91,5 +92,5 @@ public class Discount extends MetadataBaseEntity {
             joinColumns = @JoinColumn(name = "discount_id"),
             inverseJoinColumns = @JoinColumn(name = "product_id")
     )
-    private Set<Product> allowedProducts;
+    private Set<Product> allowedProducts = new HashSet<>();
 }

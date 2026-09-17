@@ -9,9 +9,6 @@ import org.mapstruct.Mappings;
 @Mapper(componentModel = "spring")
 public interface WishlistMapper {
 
-    @Mappings({
-            @Mapping(source = "account.accountProfile.email", target = "account.email")
-    })
     WishlistBasicResponse wishlistEntityToBasicResponse(Wishlist wishlist);
 
 }

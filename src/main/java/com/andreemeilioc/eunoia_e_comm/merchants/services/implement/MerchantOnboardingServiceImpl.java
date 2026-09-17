@@ -14,7 +14,6 @@ import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.requests.MerchantOn
 import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.requests.MerchantOnboardingUpdateStatusRequest;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.responses.MerchantOnboardingCompletedResponse;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.responses.MerchantOnboardingEssentialResponse;
-import com.andreemeilioc.eunoia_e_comm.merchants.models.dtos.responses.MerchantOnboardingRegisterResponse;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.entities.MerchantOnboarding;
 import com.andreemeilioc.eunoia_e_comm.merchants.models.enums.MerchantOnboardingStatus;
 import com.andreemeilioc.eunoia_e_comm.merchants.repositories.MerchantOnboardingRepository;
@@ -28,6 +27,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service
@@ -47,12 +49,12 @@ public class MerchantOnboardingServiceImpl implements MerchantOnboardingServiceC
         );
 
         final Page<MerchantOnboarding> merchantOnboardingRequestPage = merchantOnboardingRepository.findAll(pageable);
-        return merchantOnboardingRequestPage.map(merchant -> merchantOnboardingMapper.merchantEntityToEssentialResponse(merchant));
+        return merchantOnboardingRequestPage.map(merchantOnboardingMapper::merchantEntityToEssentialResponse);
     }
 
     @Override
     public MerchantOnboardingCompletedResponse getDetailMerchantOnboardingRequest(String merchantOnboardingRequestId) {
-        final MerchantOnboarding merchantOnboarding = merchantOnboardingRepository.findById(merchantOnboardingRequestId).orElseThrow(
+        final MerchantOnboarding merchantOnboarding = merchantOnboardingRepository.findByIdCompletedWithCreatedByAndReviewBy(merchantOnboardingRequestId).orElseThrow(
                 () -> new ResourceNotFoundException("Merchant onboarding request with id " + merchantOnboardingRequestId + " has not found")
         );
         return merchantOnboardingMapper.merchantEntityToCompletedResponse(merchantOnboarding);
@@ -60,7 +62,7 @@ public class MerchantOnboardingServiceImpl implements MerchantOnboardingServiceC
 
     @Transactional
     @Override
-    public MerchantOnboardingRegisterResponse merchantRequestRegister(MerchantOnboardingRegisterRequest request) {
+    public MerchantOnboardingEssentialResponse merchantRequestRegister(MerchantOnboardingRegisterRequest request) {
         AccountBasicResponse accountCreation;
         try {
             accountCreation = accountServiceContract.registerAccount(request.getAccount(), null);
@@ -74,20 +76,18 @@ public class MerchantOnboardingServiceImpl implements MerchantOnboardingServiceC
 
     @Transactional
     @Override
-    public MerchantOnboardingRegisterResponse merchantRequestAccount(MerchantOnboardingEssentialRequest request) {
+    public MerchantOnboardingEssentialResponse merchantRequestAccount(MerchantOnboardingEssentialRequest request) {
         final Account account = authUtils.getActiveAccount();
 
         return processMerchantOnboardingRequest(account, request);
     }
 
     @Override
-    public MerchantOnboardingCompletedResponse getDetailMerchantOnboardingRequestByAccount() {
+    public List<MerchantOnboardingCompletedResponse> getDetailMerchantOnboardingRequestByAccount() {
         final Account account = authUtils.getActiveAccount();
-        return merchantOnboardingMapper.merchantEntityToCompletedResponse(
-                merchantOnboardingRepository.findFirstByAccountOrderByRequestedAtDesc(account).orElseThrow(
-                        () -> new ResourceNotFoundException("You don't have merchant onboarding request")
-                )
-        );
+        return merchantOnboardingRepository.findByIdCompletedWithCreatedByAndReviewByAccount(account).stream().map(
+                merchantOnboardingMapper::merchantEntityToCompletedResponse
+        ).toList();
     }
 
     @Transactional
@@ -111,7 +111,7 @@ public class MerchantOnboardingServiceImpl implements MerchantOnboardingServiceC
         return merchantOnboardingMapper.merchantEntityToCompletedResponse(merchantOnboarding);
     }
 
-    private MerchantOnboardingRegisterResponse processMerchantOnboardingRequest(Account account, MerchantOnboardingEssentialRequest request){
+    private MerchantOnboardingEssentialResponse processMerchantOnboardingRequest(Account account, MerchantOnboardingEssentialRequest request){
         if (merchantOnboardingRepository.existsByAccountAndOnboardingStatus(account, MerchantOnboardingStatus.PENDING))
             throw new BussinessRequirementInvalidException("You cannot register another merchant request while the previous status is PENDING");
 

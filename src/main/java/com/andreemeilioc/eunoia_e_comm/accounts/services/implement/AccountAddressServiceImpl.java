@@ -3,11 +3,9 @@ package com.andreemeilioc.eunoia_e_comm.accounts.services.implement;
 import com.andreemeilioc.eunoia_e_comm.accounts.mappers.AccountAddressMapper;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountAddressWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Address;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressRepository;
-import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountAddressSpecification;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountAddressServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
@@ -18,7 +16,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
@@ -41,30 +38,25 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
             String key
     ) throws JwtTokenException {
         final Account account = authUtils.getActiveAccount();
-
-        Specification<Address> spec = AccountAddressSpecification.accountEquals(account);
-        if (key != null && !key.isEmpty())
-            spec = spec.and(AccountAddressSpecification.searchAddressByKey(key));
-
         final Pageable pageable = PageRequest.of(
                 page,
                 size,
                 Sort.by(Sort.Direction.valueOf(sortOrder.toUpperCase()), sortBy)
         );
 
-        return accountAddressRepository.findAll(spec, pageable).map(address -> accountAddressMapper.accountAddressEntityToBasicResponseDto(address));
+        return accountAddressRepository.findAllByAccount(pageable, account).map(accountAddressMapper::accountAddressEntityToBasicResponseDto);
     }
 
     @Override
-    public AccountAddressWritingResponse createAccountAddress(AccountAddressWritingRequest request) throws JwtTokenException {
+    public AccountAddressBasicResponse createAccountAddress(AccountAddressWritingRequest request) throws JwtTokenException {
         final Account account = authUtils.getActiveAccount();
 
         Address address = accountAddressMapper.accountAddressWritingRequestToEntity(request);
 
-        address.setIsDefault(account.getAddresses().isEmpty());
+        address.setIsDefault(!accountAddressRepository.existsByAccount(account));
         address.setAccount(account);
 
-        return accountAddressMapper.accountAddressEntityToWritingResponseDto(accountAddressRepository.save(address));
+        return accountAddressMapper.accountAddressEntityToBasicResponseDto(accountAddressRepository.save(address));
     }
 
     @PreAuthorize("@accountAddressServiceSecurity.checkForOwnership(#accountAddressId)")
@@ -82,7 +74,7 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
     @PreAuthorize("@accountAddressServiceSecurity.checkForOwnership(#accountAddressId)")
     @Transactional
     @Override
-    public AccountAddressWritingResponse updateAccountAddress(AccountAddressWritingRequest request, String accountAddressId) {
+    public AccountAddressBasicResponse updateAccountAddress(AccountAddressWritingRequest request, String accountAddressId) {
         Address address = accountAddressRepository.findById(accountAddressId).orElseThrow(
                 () -> new ResourceNotFoundException("Account Address with id " + accountAddressId + " has not found")
         );
@@ -96,7 +88,7 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
         address.setLatitude(request.getLatitude());
         address.setLongitude(request.getLongitude());
 
-        return accountAddressMapper.accountAddressEntityToWritingResponseDto(address);
+        return accountAddressMapper.accountAddressEntityToBasicResponseDto(address);
     }
 
     @PreAuthorize("@accountAddressServiceSecurity.checkForOwnership(#accountAddressId)")
@@ -108,11 +100,12 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
                 () -> new ResourceNotFoundException("Account Address with id " + accountAddressId + " has not found")
         );
 
+        if (address.getIsDefault()){
+            Optional<Address> addressToBeTheNextDefault = accountAddressRepository.findFirstByAccountOrderByCreatedAtDesc(account);
+            addressToBeTheNextDefault.ifPresent(value -> value.setIsDefault(true));
+        }
+
         accountAddressRepository.delete(address);
-
-        Optional<Address> addressToBeTheNextDefault = accountAddressRepository.findFirstByAccountOrderByCreatedAtDesc(account);
-        addressToBeTheNextDefault.ifPresent(value -> value.setIsDefault(true));
-
         return true;
     }
 
@@ -121,14 +114,13 @@ public class AccountAddressServiceImpl implements AccountAddressServiceContract 
     @Override
     public AccountAddressBasicResponse updateDefaultAccountAddress(String accountAddressId) throws JwtTokenException{
         final Account account = authUtils.getActiveAccount();
+
+        accountAddressRepository.unsetAddressAccountDefault(account);
+
         Address address = accountAddressRepository.findById(accountAddressId).orElseThrow(
                 () -> new ResourceNotFoundException("Account Address with id " + accountAddressId + " has not found")
         );
-
-        Optional<Address> currentDefaultAddress = accountAddressRepository.findByAccountAndIsDefaultTrue(account);
-
         address.setIsDefault(true);
-        currentDefaultAddress.ifPresent(value -> value.setIsDefault(false));
 
         return accountAddressMapper.accountAddressEntityToBasicResponseDto(address);
     }

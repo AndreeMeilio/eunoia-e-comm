@@ -2,6 +2,7 @@ package com.andreemeilioc.eunoia_e_comm.documents.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.documents.services.contract.DocumentServiceContract;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.servlet.autoconfigure.MultipartProperties;
@@ -23,10 +24,11 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 
+@RequiredArgsConstructor
 @Service
 public class DocumentServiceImpl implements DocumentServiceContract {
-    @Autowired
-    private MultipartProperties multipartProperties;
+
+    private final MultipartProperties multipartProperties;
 
     @Value("${spring.app.allowed-images-extension}")
     private List<String> allowedImagesExtension;

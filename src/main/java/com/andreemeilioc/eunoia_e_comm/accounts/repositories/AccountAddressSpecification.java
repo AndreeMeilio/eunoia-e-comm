@@ -5,13 +5,13 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Address;
 import org.springframework.data.jpa.domain.Specification;
 
 public class AccountAddressSpecification {
-    public static Specification<Address> accountEquals(Account account){
+    public static Specification<Address> accountIdEquals(String accountId){
         return (root, query, criteriaBuilder) -> {
-           if (account == null) return null;
+           if (accountId == null) return null;
 
            return criteriaBuilder.equal(
-                   root.get("account"),
-                   account
+                   root.get("account").get("id"),
+                   accountId
            );
         };
     }

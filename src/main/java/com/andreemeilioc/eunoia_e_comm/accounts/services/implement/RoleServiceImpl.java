@@ -38,7 +38,7 @@ public class RoleServiceImpl implements RoleServiceContract {
 
         final Page<Role> roles = roleRepository.findAll(pageable);
 
-        return roles.map(role -> roleMapper.roleEntityToResponseDto(role));
+        return roles.map(roleMapper::roleEntityToResponseDto);
     }
 
     @Override

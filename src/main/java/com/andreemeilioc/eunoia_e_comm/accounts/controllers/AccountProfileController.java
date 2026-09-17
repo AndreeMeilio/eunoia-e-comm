@@ -2,7 +2,6 @@ package com.andreemeilioc.eunoia_e_comm.accounts.controllers;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountProfileWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountProfileWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountProfileServiceContract;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.TokenBlacklistedServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
@@ -37,7 +36,7 @@ public class AccountProfileController {
     }
 
     @PostMapping
-    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> createAccountProfile(
+    public ResponseEntity<GenericRestApiResponse<AccountProfileBasicResponse>> createAccountProfile(
             @Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest
     ) throws JwtTokenException{
         return ResponseUtils.createdGenericResponse(
@@ -47,7 +46,7 @@ public class AccountProfileController {
     }
 
     @PutMapping
-    public ResponseEntity<GenericRestApiResponse<AccountProfileWritingResponse>> updateAccountProfile(
+    public ResponseEntity<GenericRestApiResponse<AccountProfileBasicResponse>> updateAccountProfile(
             @Valid @RequestBody AccountProfileWritingRequest accountProfileWritingRequest
     ) throws JwtTokenException{
         return ResponseUtils.okGenericResponse(

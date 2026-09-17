@@ -2,7 +2,6 @@ package com.andreemeilioc.eunoia_e_comm.accounts.controllers;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.requests.AccountAddressWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressBasicResponse;
-import com.andreemeilioc.eunoia_e_comm.accounts.models.dtos.responses.AccountAddressWritingResponse;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountAddressServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.JwtTokenException;
 import com.andreemeilioc.eunoia_e_comm.core.requests.PageParam;
@@ -51,7 +50,7 @@ public class AccountAddressController {
     }
 
     @PostMapping
-    public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> createAddress(
+    public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> createAddress(
             @Valid @RequestBody AccountAddressWritingRequest request
     ) throws JwtTokenException {
         return ResponseUtils.createdGenericResponse(
@@ -61,7 +60,7 @@ public class AccountAddressController {
     }
 
     @PutMapping("/{accountAddressId}")
-    public ResponseEntity<GenericRestApiResponse<AccountAddressWritingResponse>> updateAddress(
+    public ResponseEntity<GenericRestApiResponse<AccountAddressBasicResponse>> updateAddress(
             @Valid @RequestBody AccountAddressWritingRequest request,
             @PathVariable(name = "accountAddressId") String id
     ){

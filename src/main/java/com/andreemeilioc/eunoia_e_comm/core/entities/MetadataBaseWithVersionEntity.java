@@ -11,9 +11,6 @@ import lombok.*;
 @MappedSuperclass
 @EqualsAndHashCode(callSuper = true)
 public abstract class MetadataBaseWithVersionEntity extends MetadataBaseEntity{
-    @Column(
-            columnDefinition = "bigint default 0"
-    )
     @Version
-    private Long version;
+    private Long version = 0L;
 }

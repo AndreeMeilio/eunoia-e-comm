@@ -71,7 +71,7 @@ public class Address extends MetadataBaseWithVersionEntity {
         this.isDefault = isDefault;
     }
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "account_id")
     private Account account;
 }

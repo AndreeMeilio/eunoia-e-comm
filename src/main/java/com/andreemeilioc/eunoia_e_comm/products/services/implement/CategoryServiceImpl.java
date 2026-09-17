@@ -48,7 +48,7 @@ public class CategoryServiceImpl implements CategoryServiceContract {
 
         final Page<Category> categories = categoryRepository.findAll(specification, pageable);
 
-        return categories.map(category -> categoryMapper.categoryEntityToBasicResponse(category));
+        return categories.map(categoryMapper::categoryEntityToBasicResponse);
     }
 
     @Override
@@ -104,6 +104,7 @@ public class CategoryServiceImpl implements CategoryServiceContract {
         return true;
     }
 
+    @Transactional
     @Override
     public CategoryBasicResponse addProductToCategory(String categoryId, List<String> products) {
         final Category category = categoryRepository.findById(categoryId).orElseThrow(
@@ -116,6 +117,7 @@ public class CategoryServiceImpl implements CategoryServiceContract {
         return categoryMapper.categoryEntityToBasicResponse(category);
     }
 
+    @Transactional
     @Override
     public CategoryBasicResponse removeProductFromCategory(String categoryId, List<String> products) {
         final Category category = categoryRepository.findById(categoryId).orElseThrow(

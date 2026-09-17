@@ -33,7 +33,7 @@ public class PaymentServiceImpl implements PaymentServiceContract {
 
         final Page<Payment> payments = paymentRepository.findAll(pageable);
 
-        return payments.map(payment -> paymentMapper.paymentEntityToBasicResponse(payment));
+        return payments.map(paymentMapper::paymentEntityToBasicResponse);
     }
 
     @Override
