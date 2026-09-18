@@ -12,7 +12,7 @@ import java.util.List;
 
 @Repository
 public interface ReviewProductDocumentRepository extends JpaRepository<ReviewProductDocuments, String> {
-    @Modifying
+    @Modifying(clearAutomatically = true)
     @Transactional
     @Query("delete from ReviewProductDocuments rp where rp.id in :reviewProductDocumentIds")
     void deleteReviewProductDocumentByQuery(@Param("reviewProductDocumentIds") List<String> reviewProductDocumentId);

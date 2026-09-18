@@ -207,7 +207,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
             documentServiceContract.deleteFileDocument(path.toString());
         } catch (IOException ignored){}
 
-        reviewProductDocumentRepository.deleteReviewProductDocumentByQuery(List.of(reviewProductDocument.getId()));
+        reviewProductDocumentRepository.delete(reviewProductDocument);
         return true;
     }
 

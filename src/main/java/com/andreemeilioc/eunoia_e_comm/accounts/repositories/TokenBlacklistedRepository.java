@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 public interface TokenBlacklistedRepository extends JpaRepository<TokenBlacklisted, String> {
     boolean existsByToken(String token);
 
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Transactional
     @Query("""
         delete from TokenBlacklisted tb

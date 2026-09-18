@@ -84,6 +84,7 @@ public class AppExceptionHandlerConfig {
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<GenericRestApiResponse<String>> runtimeExceptionHandler(RuntimeException exception){
+        System.out.println(exception);
         return new ResponseEntity<>(new GenericRestApiResponse<>(
                 RestApiStatusEnum.error,
                 "The api request has failed",

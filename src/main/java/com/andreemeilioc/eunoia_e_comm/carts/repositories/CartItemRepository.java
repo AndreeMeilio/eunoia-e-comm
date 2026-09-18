@@ -23,7 +23,7 @@ public interface CartItemRepository extends JpaRepository<CartItem, String> {
     void deleteCartItemWithSpecificProduct(Product product);
 
     @Transactional
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("delete from CartItem ci where ci.cart = :cart")
     void deleteAllByCart(@Param("cart") Cart cart);
 

@@ -75,7 +75,7 @@ public class Product extends MetadataBaseEntity {
     @OneToMany(mappedBy = "product")
     private Set<ReviewProduct> reviewProducts = new HashSet<>();
 
-    @OneToMany(mappedBy = "product", orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
     private Set<ProductImage> images = new HashSet<>();
 
     @ManyToMany(mappedBy = "allowedProducts")

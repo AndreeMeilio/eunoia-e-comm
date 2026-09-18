@@ -23,7 +23,11 @@ public interface WishlistRepository extends JpaRepository<Wishlist, String>{
 
     @Modifying
     @Transactional
-    void deleteByProduct(Product product);
+    @Query("""
+        delete from Wishlist wl
+        where wl.product = :product
+    """)
+    void deleteByProduct(@Param("product") Product product);
 
     @Query("""
         select wl from Wishlist wl

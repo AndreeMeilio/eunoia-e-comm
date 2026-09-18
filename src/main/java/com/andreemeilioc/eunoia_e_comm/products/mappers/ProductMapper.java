@@ -2,8 +2,10 @@ package com.andreemeilioc.eunoia_e_comm.products.mappers;
 
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.requests.ProductWritingRequest;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductBasicResponse;
+import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductImageBasicResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.dtos.responses.ProductWithDiscountResponse;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
+import com.andreemeilioc.eunoia_e_comm.products.models.entities.ProductImage;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Mappings;
@@ -18,4 +20,12 @@ public interface ProductMapper {
             @Mapping(source = "unitPrice", target = "productUnitPriceAfterDiscount")
     })
     ProductWithDiscountResponse productEntityToWithDiscountResponse(Product product);
+
+    ProductImageBasicResponse productImageEntityToBasicResponse(ProductImage productImage);
+
+    @Mappings({
+            @Mapping(target = "unitPrice", ignore = true),
+            @Mapping(target = "images", ignore = true)
+    })
+    ProductBasicResponse productEntityToBasicResponseIgnoreImages(Product product);
 }

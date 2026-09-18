@@ -33,6 +33,7 @@ public class ProductController {
             @RequestParam(name = "categoryName", required = false) String categoryName,
             @RequestParam(name = "sellerId", required = false) String sellerId
     ){
+        System.out.println("Product Get All Controller");
         return ResponseUtils.pageResponse(
                 productServiceContract.getAllProducts(
                         param.getPage(),

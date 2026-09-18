@@ -22,6 +22,7 @@ import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductRepository;
 import com.andreemeilioc.eunoia_e_comm.products.repositories.ProductSpecification;
 import com.andreemeilioc.eunoia_e_comm.products.services.contract.ProductServiceContract;
 import com.andreemeilioc.eunoia_e_comm.wishlists.repositories.WishlistRepository;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,10 +37,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service
@@ -77,15 +80,27 @@ public class ProductServiceImpl implements ProductServiceContract {
         Specification<Product> spec = Specification
                 .where(ProductSpecification.productCategoryName(categoryName))
                 .and(ProductSpecification.productSearchProductName(key))
-                .and(ProductSpecification.productBySeller(seller.get()));
+                .and(ProductSpecification.productBySeller(seller.orElse(null)));
 
         if (account.getAccountRoles().stream().noneMatch(role -> role.getRoleName().equals(RoleNameEnum.ROLE_SELLER) || role.getRoleName().equals(RoleNameEnum.ROLE_ADMIN))){
             spec = spec.and(ProductSpecification.statusActivationProduct(ProductStatusEnum.ACTIVE));
         }
-
         final Page<Product> products = productRepository.findAll(spec, pageable);
+        final Set<ProductImage> productImages = productImageRepository.findAllImagesProductByProduct(products.getContent());
 
-        return products.map(productMapper::productEntityToBasicResponse);
+        Map<Product, Set<ProductImage>> mappedProductImage = productImages.stream().collect(
+                Collectors.groupingBy(ProductImage::getProduct, Collectors.toSet())
+        );
+
+        return products.map(product -> {
+            ProductBasicResponse productBasicResponse = productMapper.productEntityToBasicResponseIgnoreImages(product);
+            productBasicResponse.setUnitPrice(product.getUnitPrice());
+            productBasicResponse.setImages(
+                    mappedProductImage.getOrDefault(product, Collections.emptySet()).stream().map(productMapper::productImageEntityToBasicResponse).collect(Collectors.toSet())
+            );
+
+            return productBasicResponse;
+        });
     }
 
     @Override
@@ -103,15 +118,27 @@ public class ProductServiceImpl implements ProductServiceContract {
         );
 
         final Page<Product> products = productRepository.findAll(spec, pageable);
+        final Set<ProductImage> productImages = productImageRepository.findAllImagesProductByProduct(products.getContent());
 
-        return products.map(product -> productMapper.productEntityToBasicResponse(product));
+        Map<Product, Set<ProductImage>> mappedProductImage = productImages.stream().collect(
+                Collectors.groupingBy(ProductImage::getProduct, Collectors.toSet())
+        );
+
+        return products.map(product -> {
+            ProductBasicResponse productBasicResponse = productMapper.productEntityToBasicResponseIgnoreImages(product);
+            productBasicResponse.setUnitPrice(product.getUnitPrice());
+            productBasicResponse.setImages(
+                    mappedProductImage.getOrDefault(product, Collections.emptySet()).stream().map(productMapper::productImageEntityToBasicResponse).collect(Collectors.toSet())
+            );
+
+            return productBasicResponse;
+        });
     }
 
-    @Transactional
     @Override
     public ProductBasicResponse getDetailProduct(String productId) {
         return productMapper.productEntityToBasicResponse(
-                productRepository.findById(productId).orElseThrow(
+                productRepository.getDetailById(productId).orElseThrow(
                         () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
                 )
         );
@@ -127,9 +154,14 @@ public class ProductServiceImpl implements ProductServiceContract {
         }
 
         final Account account = authUtils.getActiveAccount();
-        final Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow(
-                () -> new ResourceNotFoundException("Category with id " + request.getCategoryId() + " has not found")
-        );
+
+        Category category;
+        try {
+            category = categoryRepository.getReferenceById(request.getCategoryId());
+        } catch (EntityNotFoundException ignored){
+            throw new ResourceNotFoundException("Category with id " + request.getCategoryId() + " has not found");
+        }
+
         Product product = productMapper.productWritingRequestToEntity(request);
         product.setSeller(account);
         product.setCategory(category);
@@ -149,7 +181,7 @@ public class ProductServiceImpl implements ProductServiceContract {
                     }
                 }
 
-                product.setImages(new HashSet<>(productImageRepository.saveAll(productImages)));
+                product.getImages().addAll(new HashSet<>(productImageRepository.saveAll(productImages)));
             } catch (IOException ignored){
                 throw new BussinessRequirementInvalidException("the Product creation failed when uploading the images");
             }
@@ -162,9 +194,13 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public ProductBasicResponse updateProduct(ProductWritingRequest request, String productId) {
-        final Category category = categoryRepository.findById(request.getCategoryId()).orElseThrow(
-                () -> new ResourceNotFoundException("Category with id " + request.getCategoryId() + " has not found")
-        );
+        Category category;
+        try {
+            category = categoryRepository.getReferenceById(request.getCategoryId());
+        } catch (EntityNotFoundException ignored){
+            throw new ResourceNotFoundException("Category with id " + request.getCategoryId() + " has not found");
+        }
+
         Product product = productRepository.findById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
@@ -181,7 +217,7 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public Boolean deleteProduct(String productId) {
-        final Product product = productRepository.findById(productId).orElseThrow(
+        final Product product = productRepository.getDetailById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
 
@@ -196,7 +232,8 @@ public class ProductServiceImpl implements ProductServiceContract {
 
         wishlistRepository.deleteByProduct(product);
         cartItemRepository.deleteCartItemWithSpecificProduct(product);
-        productRepository.delete(product);
+        productImageRepository.deleteAllProductImageByProduct(product);
+        productRepository.deleteBulkProduct(product.getId());
         return true;
     }
 
@@ -204,7 +241,7 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public ProductBasicResponse updateProductStatus(String productId, ProductStatusUpdateRequest request) {
-        Product product = productRepository.findById(productId).orElseThrow(
+        Product product = productRepository.getDetailById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
 
@@ -221,7 +258,7 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public ProductBasicResponse addProductImages(List<MultipartFile> images, String productId) {
-        final Product product = productRepository.findById(productId).orElseThrow(
+        final Product product = productRepository.getDetailById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
 
@@ -251,7 +288,8 @@ public class ProductServiceImpl implements ProductServiceContract {
         return productMapper.productEntityToBasicResponse(product);
     }
 
-    @PreAuthorize("@productServiceSecurity.checkForOwnership(#productImageId)")
+    @PreAuthorize("@productServiceSecurity.checkForOwnershipImage(#productImageId)")
+    @Transactional
     @Override
     public Boolean deleteProductImage(String productImageId) {
         final ProductImage productImage = productImageRepository.findById(productImageId).orElseThrow(
@@ -272,7 +310,7 @@ public class ProductServiceImpl implements ProductServiceContract {
     @Transactional
     @Override
     public Boolean clearProductImages(String productId) {
-        final Product product = productRepository.findById(productId).orElseThrow(
+        final Product product = productRepository.getDetailById(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not found")
         );
 
@@ -285,7 +323,7 @@ public class ProductServiceImpl implements ProductServiceContract {
             }
         }
 
-        Objects.requireNonNull(product.getImages()).clear();
+        productImageRepository.deleteAllProductImageByProduct(product);
 
         return true;
     }
