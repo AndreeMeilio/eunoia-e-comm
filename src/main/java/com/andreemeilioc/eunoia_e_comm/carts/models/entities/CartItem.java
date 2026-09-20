@@ -2,6 +2,7 @@ package com.andreemeilioc.eunoia_e_comm.carts.models.entities;
 
 import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import com.andreemeilioc.eunoia_e_comm.discounts.models.entities.Discount;
+import com.andreemeilioc.eunoia_e_comm.orders.models.entities.OrderProductAndDiscountProductAvailabilityChecker;
 import com.andreemeilioc.eunoia_e_comm.products.models.entities.Product;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -17,7 +18,7 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CartItem extends MetadataBaseEntity {
+public class CartItem extends MetadataBaseEntity implements OrderProductAndDiscountProductAvailabilityChecker {
     @Column(
             nullable = false,
             precision = 19,
@@ -43,4 +44,19 @@ public class CartItem extends MetadataBaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cart_id")
     private Cart cart;
+
+    @Override
+    public String getProductIdChecker() {
+        return product.getId();
+    }
+
+    @Override
+    public String getDiscountIdChecker() {
+        return discount != null ? discount.getId() : null;
+    }
+
+    @Override
+    public BigDecimal getQuantityChecker() {
+        return quantity;
+    }
 }

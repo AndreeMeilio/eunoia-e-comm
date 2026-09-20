@@ -20,6 +20,6 @@ import java.util.Set;
         "images"
 })
 public class ProductBasicResponse extends ProductEssentialResponse{
-    private BigDecimal unitPrice;
+//    private BigDecimal unitPrice;
     private Set<ProductImageBasicResponse> images;
 }

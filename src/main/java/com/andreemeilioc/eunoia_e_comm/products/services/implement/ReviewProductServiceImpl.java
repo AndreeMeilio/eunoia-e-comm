@@ -1,6 +1,7 @@
 package com.andreemeilioc.eunoia_e_comm.products.services.implement;
 
 import com.andreemeilioc.eunoia_e_comm.accounts.models.entities.Account;
+import com.andreemeilioc.eunoia_e_comm.accounts.repositories.AccountRepository;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.BussinessRequirementInvalidException;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.ResourceNotFoundException;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
@@ -47,6 +48,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
     private final OrderItemRepository orderItemRepository;
     private final ReviewProductDocumentRepository reviewProductDocumentRepository;
     private final DocumentServiceContract documentServiceContract;
+    private final AccountRepository accountRepository;
 
     @Value("${spring.app.review-documents.resource.location}")
     private String reviewProductDocumentFolderLocation;
@@ -92,7 +94,7 @@ public class ReviewProductServiceImpl implements ReviewProductServiceContract {
             uploadWithDocument = true;
         }
 
-        final Account account = authUtils.getActiveAccount();
+        final Account account = accountRepository.getAccountAndProfileById(authUtils.getActiveAccountId());
         final Product product = productRepository.getReferenceById(productId);
 
         if (product.getSeller().equals(account))

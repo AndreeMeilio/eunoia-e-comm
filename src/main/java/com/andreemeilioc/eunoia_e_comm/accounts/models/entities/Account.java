@@ -52,6 +52,15 @@ public class Account extends MetadataBaseWithVersionEntity implements UserDetail
         this.accountProfile = accountProfile;
     }
 
+    public Account(String accountId, String username, Boolean isDisabled, Boolean isBlacklisted, Boolean isVerified, AccountProfile accountProfile) {
+        super.setId(accountId);
+        this.username = username;
+        this.isDisabled = isDisabled;
+        this.isBlacklisted = isBlacklisted;
+        this.isVerified = isVerified;
+        this.accountProfile = accountProfile;
+    }
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(
             name = "account_profile_id",

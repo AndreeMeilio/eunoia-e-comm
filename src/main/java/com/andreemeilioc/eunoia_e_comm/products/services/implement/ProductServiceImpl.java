@@ -201,7 +201,7 @@ public class ProductServiceImpl implements ProductServiceContract {
             throw new ResourceNotFoundException("Category with id " + request.getCategoryId() + " has not found");
         }
 
-        Product product = productRepository.findById(productId).orElseThrow(
+        Product product = productRepository.findByIdForUpdate(productId).orElseThrow(
                 () -> new ResourceNotFoundException("Product with id " + productId + " has not been found")
         );
 

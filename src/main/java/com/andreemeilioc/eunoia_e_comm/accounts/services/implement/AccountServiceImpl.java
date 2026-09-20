@@ -13,6 +13,7 @@ import com.andreemeilioc.eunoia_e_comm.accounts.models.enums.RoleNameEnum;
 import com.andreemeilioc.eunoia_e_comm.accounts.repositories.*;
 import com.andreemeilioc.eunoia_e_comm.accounts.services.contracts.AccountServiceContract;
 import com.andreemeilioc.eunoia_e_comm.core.configs.exceptions.*;
+import com.andreemeilioc.eunoia_e_comm.core.entities.MetadataBaseEntity;
 import com.andreemeilioc.eunoia_e_comm.core.utils.AuthUtils;
 import com.andreemeilioc.eunoia_e_comm.core.utils.JwtUtils;
 import com.andreemeilioc.eunoia_e_comm.mailers.services.contract.EmailServiceContract;
@@ -35,9 +36,9 @@ import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @RequiredArgsConstructor
 @Service
@@ -81,7 +82,6 @@ public class AccountServiceImpl implements AccountServiceContract {
         Authentication authentication = authenticationManager.authenticate(usernamePasswordAuthenticationToken);
 
         Account accountAuth = (Account) authentication.getPrincipal();
-        System.out.println(accountAuth.getId());
 
         if (checkForActiveAccount(Objects.requireNonNull(accountAuth))
         && checkForVerifiedAccount(accountAuth))
@@ -123,7 +123,6 @@ public class AccountServiceImpl implements AccountServiceContract {
     @Transactional
     @Override
     public Boolean verifyAccountVerification(String code) {
-        System.out.println(code);
         if (code == null || code.isEmpty())
             throw new BussinessRequirementInvalidException("Proses verification account has failed");
 
@@ -192,11 +191,11 @@ public class AccountServiceImpl implements AccountServiceContract {
     @Transactional
     @Override
     public NonActiveAccountBasicResponse blacklistAccount(String accountId, NonActiveAccountWritingRequest request) {
-        final Account actionBy = authUtils.getActiveAccount();
+        final Account actionBy = accountRepository.getAccountAndProfileById(authUtils.getActiveAccountId());
 
-        Account accountToBlacklisted = accountRepository.findById(accountId).orElseThrow(
-                () -> new ResourceNotFoundException("Account with id " + accountId + " has not found")
-        );
+        Account accountToBlacklisted = accountRepository.getAccountAndProfileById(accountId);
+        if (accountToBlacklisted == null) throw new ResourceNotFoundException("Account with id " + accountId + " has not found");
+
         accountToBlacklisted.setIsBlacklisted(true);
 
         return nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(
@@ -207,11 +206,11 @@ public class AccountServiceImpl implements AccountServiceContract {
     @Transactional
     @Override
     public NonActiveAccountBasicResponse openBlacklistAccount(String accountId, NonActiveAccountWritingRequest request) {
-        final Account actionBy = authUtils.getActiveAccount();
+        final Account actionBy = accountRepository.getAccountAndProfileById(authUtils.getActiveAccountId());
 
-        Account accountToBlacklisted = accountRepository.findById(accountId).orElseThrow(
-                () -> new ResourceNotFoundException("Account with id " + accountId + " has not found")
-        );
+        Account accountToBlacklisted = accountRepository.getAccountAndProfileById(accountId);
+        if (accountToBlacklisted == null) throw new ResourceNotFoundException("Account with id " + accountId + " has not found");
+
         accountToBlacklisted.setIsBlacklisted(false);
 
         return nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(
@@ -222,7 +221,7 @@ public class AccountServiceImpl implements AccountServiceContract {
     @Transactional
     @Override
     public NonActiveAccountBasicResponse deactivateAccount(NonActiveAccountWritingRequest request) {
-        Account account = authUtils.getActiveAccount();
+        Account account = accountRepository.getAccountAndProfileById(authUtils.getActiveAccountId());
         account.setIsDisabled(true);
         account.setIsVerified(false);
 
@@ -234,7 +233,7 @@ public class AccountServiceImpl implements AccountServiceContract {
     @Transactional
     @Override
     public NonActiveAccountBasicResponse activateAccount(NonActiveAccountWritingRequest request) {
-        Account account = authUtils.getActiveAccount();
+        Account account = accountRepository.getAccountAndProfileById(authUtils.getActiveAccountId());
         account.setIsDisabled(false);
 
         return nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(
@@ -258,8 +257,11 @@ public class AccountServiceImpl implements AccountServiceContract {
                 .and(NonActiveAccountLogSpesification.actionEquals(actionType));
 
         Page<NonActiveAccountLog> nonActiveAccountLogPage = nonActiveAccountLogRepository.findAll(specification, pageable);
+        Map<String, NonActiveAccountLog> completedWithAccountProfile = nonActiveAccountLogRepository.getAllNonActiveAccountLogCompletedByIdsIn(
+                nonActiveAccountLogPage.getContent().stream().map(NonActiveAccountLog::getId).toList()
+        ).stream().collect(Collectors.toMap(MetadataBaseEntity::getId, Function.identity()));
 
-        return nonActiveAccountLogPage.map(nonActiveAccountMapper::nonActiveAccountEntityToBasicResponse);
+        return nonActiveAccountLogPage.map(nonActiveAccountLog -> nonActiveAccountMapper.nonActiveAccountEntityToBasicResponse(completedWithAccountProfile.get(nonActiveAccountLog.getId())));
     }
 
     @Transactional

@@ -34,6 +34,7 @@ public interface DiscountServiceContract {
     DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId);
     Boolean deleteDiscount(String discountId);
     Discount checkForAvailabilityProductDiscount(String discountId, Product product, BigDecimal quantity);
+    Discount checkValidityDiscount(Discount discount, BigDecimal totalPurchase, String explicitId);
     ProductCalculatedDiscountResponse calculateProductDiscount(Product product, Discount discount);
     OrderCalculatedDiscountResponse calculateOrderDiscount(Order order, List<Discount> discounts, boolean isDefault);
     DiscountWithAllowedProductResponse updateProductAllowedDiscount(DiscountProductAddedRequest request, String discountId);

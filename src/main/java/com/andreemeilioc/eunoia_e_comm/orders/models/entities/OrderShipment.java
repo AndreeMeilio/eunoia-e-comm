@@ -64,7 +64,7 @@ public class OrderShipment extends MetadataBaseEntity {
     private Double latitude;
     private Double longitude;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "order_id")
     private Order order;
 }

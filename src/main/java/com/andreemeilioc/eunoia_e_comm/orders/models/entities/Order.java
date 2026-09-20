@@ -11,7 +11,9 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -60,7 +62,7 @@ public class Order extends MetadataBaseEntity {
     private Account account;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST, orphanRemoval = true)
-    private Set<OrderItem> orderItems = new HashSet<>();
+    private List<OrderItem> orderItems = new ArrayList<>();
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST, orphanRemoval = true)
     private Set<OrderPayment> orderPayments = new HashSet<>();
@@ -69,7 +71,7 @@ public class Order extends MetadataBaseEntity {
     private OrderShipment orderShipment;
 
     @OneToMany(mappedBy = "order", orphanRemoval = true, cascade = CascadeType.PERSIST)
-    private Set<OrderDiscount> orderDiscounts = new HashSet<>();
+    private List<OrderDiscount> orderDiscounts = new ArrayList<>();
 
     @OneToMany(mappedBy = "order", orphanRemoval = true)
     private Set<OrderStatusTrace> statusTraces = new HashSet<>();

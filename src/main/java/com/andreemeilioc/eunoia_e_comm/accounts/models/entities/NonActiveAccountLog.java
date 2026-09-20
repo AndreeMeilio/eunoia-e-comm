@@ -31,11 +31,11 @@ public class NonActiveAccountLog extends MetadataBaseEntity {
     )
     private String reason;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "account_id")
     private Account account;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "action_by")
     private Account actionBy;
 }

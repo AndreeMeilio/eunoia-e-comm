@@ -93,11 +93,11 @@ public class MerchantOnboardingServiceImpl implements MerchantOnboardingServiceC
     @Transactional
     @Override
     public MerchantOnboardingCompletedResponse updateOnboardingStatus(String merchantOnboardingId, MerchantOnboardingUpdateStatusRequest request) {
-        final Account reviewBy = authUtils.getActiveAccount();
+        final Account reviewBy = accountRepository.getAccountAndProfileById(authUtils.getActiveAccountId());
         MerchantOnboarding merchantOnboarding = merchantOnboardingRepository.findById(merchantOnboardingId).orElseThrow(
                 () -> new ResourceNotFoundException("Merchant onboarding request with id " + merchantOnboardingId + " has not found")
         );
-        Account account = merchantOnboarding.getAccount();
+        Account account = accountRepository.getAccountAndProfileById(merchantOnboarding.getAccount().getId());
 
         final MerchantOnboardingStatus newStatus = MerchantOnboardingStatus.valueOf(request.getStatus());
         merchantOnboarding.setReviewedAt(LocalDateTime.now());

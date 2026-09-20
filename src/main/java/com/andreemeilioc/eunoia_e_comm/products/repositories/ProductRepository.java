@@ -18,8 +18,20 @@ import java.util.Set;
 public interface ProductRepository extends JpaRepository<Product, String>, JpaSpecificationExecutor<Product> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Override
-    Optional<Product> findById(String s);
+    @Query("""
+        select pd from Product pd
+        where pd.id = :id
+    """)
+    Optional<Product> findByIdForUpdate(@Param("id") String s);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        select pd from Product pd
+        left join fetch pd.seller pds
+        left join fetch pd.category pdc
+        where pd.id in :ids
+    """)
+    Set<Product> findAllByIdInForUpdate(@Param("ids") List<String> ids);
 
     Set<Product> findAllBySeller(Account seller);
     Set<Product> findAllBySellerAndIdIn(Account seller, List<String> productIds);

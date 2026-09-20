@@ -132,7 +132,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
     @Override
     public DiscountBasicResponse updateDiscount(DiscountWritingRequest request, String discountId) {
         final Account account = authUtils.getActiveAccount();
-        Discount discount = discountRepository.findById(discountId).orElseThrow(
+        Discount discount = discountRepository.findByIdForUpdate(discountId).orElseThrow(
                 () -> new ResourceNotFoundException("The discount with id " + discountId + " has not been found")
         );
 
@@ -163,7 +163,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
     @Transactional
     @Override
     public Boolean deleteDiscount(String discountId) {
-        Discount discount = discountRepository.findById(discountId).orElseThrow(
+        Discount discount = discountRepository.findByIdForUpdate(discountId).orElseThrow(
                 () -> new ResourceNotFoundException("The discount with id " + discountId + " has not been found")
         );
 
@@ -221,7 +221,6 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         List<OrderDiscount> tempDiscounts = new ArrayList<>();
 
         BigDecimal totalPrice = order.getTotalPriceBeforeDiscount();
-        System.out.println(discounts.size());
         for (Discount discount : discounts){
             discount = checkValidityDiscount(discount, totalPrice, isDefault ? null : discount.getId());
             if (discount == null) continue;
@@ -235,7 +234,6 @@ public class DiscountServiceImpl implements DiscountServiceContract {
             tempOrderDiscount.setOrder(order);
 
             BigDecimal calculatedDiscount = processCalculateDiscount(totalPrice, discount);
-            System.out.println(calculatedDiscount);
             if (calculatedDiscount.compareTo(BigDecimal.ZERO) < 0){
                 totalPrice = BigDecimal.ZERO;
                 break;
@@ -245,7 +243,6 @@ public class DiscountServiceImpl implements DiscountServiceContract {
 
             tempDiscounts.add(tempOrderDiscount);
         }
-        System.out.println(totalPrice);
         order.setTotalPriceAfterDiscount(totalPrice);
 
         return new OrderCalculatedDiscountResponse(
@@ -259,7 +256,7 @@ public class DiscountServiceImpl implements DiscountServiceContract {
     @Override
     public DiscountWithAllowedProductResponse updateProductAllowedDiscount(DiscountProductAddedRequest request, String discountId) {
         final Account seller = authUtils.getActiveAccount();
-        Discount discount = discountRepository.findById(discountId).orElseThrow(
+        Discount discount = discountRepository.findByIdForUpdate(discountId).orElseThrow(
                 () -> new ResourceNotFoundException("Discount with id " + discountId + " has not found")
         );
         discount = processDiscountProductAdded(seller, discount, request.getProductAddedType(), request.getProducts());
@@ -274,7 +271,6 @@ public class DiscountServiceImpl implements DiscountServiceContract {
                     .multiply(
                             BigDecimal.valueOf(discount.getDiscountValue()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_DOWN)
                     );
-            System.out.println(discountAmount);
 
             if (
                     discount.getPercentageDiscountMaxAmount() != null
@@ -291,16 +287,12 @@ public class DiscountServiceImpl implements DiscountServiceContract {
                         .subtract(
                                 discountAmount
                         ).setScale(2, RoundingMode.HALF_UP);
-
-                System.out.println(newPrice);
             }
         } else {
             newPrice = beforeDiscount
                     .subtract(BigDecimal.valueOf(discount.getDiscountValue()))
                     .setScale(2, RoundingMode.HALF_UP);
         }
-
-        System.out.println(newPrice);
 
         return newPrice;
     }
@@ -343,7 +335,8 @@ public class DiscountServiceImpl implements DiscountServiceContract {
         return null;
     }
 
-    private Discount checkValidityDiscount(Discount discount, BigDecimal totalPurchase, String explicitId){
+    @Override
+    public Discount checkValidityDiscount(Discount discount, BigDecimal totalPurchase, String explicitId){
         // CHECK FOR MINIMUM PURCHASE PRODUCT
         if (
                 discount != null
